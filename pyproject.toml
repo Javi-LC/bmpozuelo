@@ -1,0 +1,28 @@
+[project]
+name = "bmpozuelo"
+version = "0.1.0"
+description = "Base tecnológica y CMS del club de balonmano"
+requires-python = ">=3.13,<3.15"
+dependencies = [
+  "Django>=5.2.18,<5.3",
+  "wagtail>=7.4.3,<7.5",
+  "django-environ>=0.12,<0.14",
+  "django-axes>=8.3.1,<9",
+  "psycopg[binary]>=3.2,<4",
+  "gunicorn>=23,<25",
+  "whitenoise>=6.9,<7",
+]
+
+[dependency-groups]
+dev = ["ruff>=0.14,<1", "pip-audit>=2.9,<3"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+exclude = ["**/migrations/**"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

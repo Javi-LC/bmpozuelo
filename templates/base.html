@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ page.seo_title|default:page.title }}{% endblock %}</title>
+  {% if page.search_description %}<meta name="description" content="{{ page.search_description }}">{% endif %}
+</head>
+<body>
+  <main id="contenido">{% block content %}{% endblock %}</main>
+</body>
+</html>
