@@ -9,6 +9,7 @@ Instala [uv](https://docs.astral.sh/uv/getting-started/installation/) y ejecuta 
 uv sync --frozen
 cp .env.example .env
 uv run python manage.py migrate
+uv run python manage.py bootstrap_club
 uv run python manage.py createsuperuser
 uv run python manage.py runserver
 ```
