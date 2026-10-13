@@ -9,7 +9,11 @@ class AdminLoginTests(TestCase):
         for i in range(5):
             self.client.post(
                 "/admin/login/",
-                {"username": user.username, "password": "wrong-secret-value"},
+                {
+                    "username": user.username,
+                    "password": "wrong-secret-value",
+                    "csrfmiddlewaretoken": "csrf-secret-value",
+                },
                 REMOTE_ADDR=f"192.0.2.{i}",
                 HTTP_USER_AGENT=f"agent-{i}",
             )
@@ -25,6 +29,13 @@ class AdminLoginTests(TestCase):
         for attempt in AccessAttempt.objects.all():
             self.assertIsNone(attempt.ip_address)
             self.assertNotIn("wrong-secret-value", attempt.post_data)
+            self.assertNotIn("csrf-secret-value", attempt.post_data)
+
+    def test_admin_avatars_do_not_contact_an_external_provider(self):
+        from wagtail.admin.templatetags.wagtailadmin_tags import avatar_url
+
+        user = get_user_model().objects.create_user("editor", email="editor@example.test")
+        self.assertTrue(avatar_url(user).startswith("/static/"))
 
     def test_editorial_roles_have_separate_publication_permissions(self):
         from django.contrib.auth.models import Group

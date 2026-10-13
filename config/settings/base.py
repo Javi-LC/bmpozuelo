@@ -94,7 +94,7 @@ AXES_LOCKOUT_PARAMETERS = ["username"]
 AXES_CLIENT_IP_CALLABLE = "accounts.privacy.no_client_ip"
 AXES_ENABLE_ACCESS_FAILURE_LOG = False
 AXES_DISABLE_ACCESS_LOG = True
-AXES_SENSITIVE_PARAMETERS = ["username", "password"]
+AXES_SENSITIVE_PARAMETERS = ["username", "password", "csrfmiddlewaretoken", "next"]
 # Decisión de minimización: límite por cuenta, independiente de IP, cookies y User-Agent.
 # El proxy debe añadir protección volumétrica; probado en accounts/tests.py.
 SILENCED_SYSTEM_CHECKS = ["axes.W006"]
@@ -106,6 +106,7 @@ USE_TZ = True
 WAGTAIL_I18N_ENABLED = True
 WAGTAIL_CONTENT_LANGUAGES = [("es", "Español")]
 WAGTAIL_SITE_NAME = "BM Pozuelo"
+WAGTAIL_GRAVATAR_PROVIDER_URL = None
 WAGTAILIMAGES_IMAGE_MODEL = "club.PublicImage"
 WAGTAILADMIN_BASE_URL = SITE_URL
 WAGTAILIMAGES_EXTENSIONS = ["jpg", "jpeg", "png", "webp"]
