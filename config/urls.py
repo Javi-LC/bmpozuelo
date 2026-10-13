@@ -5,7 +5,7 @@ from wagtail import urls as wagtail_urls
 from wagtail.admin import urls as wagtailadmin_urls
 
 from club.api import api_router
-from club.views import public_image, readiness
+from club.views import club_metadata, public_image, readiness
 
 
 @require_safe
@@ -14,6 +14,7 @@ def health(request):
 
 
 urlpatterns = [
+    path("api/v2/club/", club_metadata, name="club_metadata"),
     path("api/v2/", api_router.urls),
     path("health/live/", health, name="health_live"),
     path("health/ready/", readiness, name="health_ready"),

@@ -28,6 +28,6 @@ class PublicTeamField(serializers.Field):
         queryset = Page.objects.live().public().filter(pk=team.pk)
         if site:
             queryset = queryset.descendant_of(site.root_page, inclusive=True)
-        if not queryset.exists():
+        if not queryset.exists() or team.get_ancestors().filter(live=False).exists():
             return None
         return {"id": team.pk, "title": team.title}

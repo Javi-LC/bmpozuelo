@@ -77,6 +77,13 @@ class ClubBaseTests(TestCase):
         self.assertEqual(self.detail(self.news).status_code, 404)
         self.assertEqual(self.client.get("/api/v2/pages/?type=club.NewsPage").json()["items"], [])
 
+    def test_unpublished_section_hides_live_descendants(self):
+        self.news_section.unpublish()
+        self.news.refresh_from_db()
+        self.assertTrue(self.news.live)
+        self.assertEqual(self.detail(self.news).status_code, 404)
+        self.assertEqual(self.client.get("/api/v2/pages/?type=club.NewsPage").json()["items"], [])
+
     def test_public_api_never_unlocks_private_content_for_admin_session(self):
         admin = get_user_model().objects.create_superuser(
             "editor", "editor@example.test", "password"
@@ -102,6 +109,30 @@ class ClubBaseTests(TestCase):
         other = other_root.add_child(instance=Page(title="Contenido externo", slug="externo"))
         Site.objects.create(hostname="other.example.test", root_page=other_root)
         self.assertEqual(self.detail(other).status_code, 404)
+        self.assertEqual(
+            self.client.get(f"/api/v2/pages/{other.pk}/?site=other.example.test").status_code, 400
+        )
+        self.assertEqual(
+            self.client.get("/api/v2/pages/?site=unknown.example.test").status_code, 400
+        )
+
+    def test_club_metadata_exposes_only_explicit_public_fields(self):
+        response = self.client.get("/api/v2/club/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            set(response.json()),
+            {
+                "club_name",
+                "legal_name",
+                "tax_id",
+                "address",
+                "registry",
+                "contact_email",
+                "privacy_email",
+            },
+        )
+        self.assertEqual(self.client.post("/api/v2/club/", {}).status_code, 405)
+        self.assertFalse(response.cookies)
 
     def test_public_api_is_read_only_and_has_no_media_inventory(self):
         self.assertEqual(self.client.post("/api/v2/pages/", {}).status_code, 405)

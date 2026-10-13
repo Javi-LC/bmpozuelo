@@ -2,8 +2,33 @@ from django.db import connection
 from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.http import require_safe
+from wagtail.models import Site
 
-from .models import PublicRendition
+from .models import ClubSettings, PublicRendition
+
+
+@require_safe
+def club_metadata(request):
+    site = Site.find_for_request(request)
+    if site is None:
+        raise Http404
+    config = ClubSettings.for_site(site)
+    response = JsonResponse(
+        {
+            name: getattr(config, name)
+            for name in (
+                "club_name",
+                "legal_name",
+                "tax_id",
+                "address",
+                "registry",
+                "contact_email",
+                "privacy_email",
+            )
+        }
+    )
+    response["Cache-Control"] = "no-store"
+    return response
 
 
 @require_safe
