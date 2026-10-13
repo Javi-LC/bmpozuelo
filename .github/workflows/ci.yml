@@ -53,6 +53,11 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - run: docker build -t bmpozuelo:ci .
+      - name: Container runtime and backup smoke test
+        run: python .github/scripts/container_smoke.py
+      - name: Clean temporary containers
+        if: always()
+        run: docker compose --env-file .env.production down --remove-orphans
       - name: Validate proxy configuration
         env:
           DOMAIN: club.example.test
