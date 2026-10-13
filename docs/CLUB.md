@@ -1,0 +1,71 @@
+# Guía para el personal del club
+
+## Acceso y responsabilidades
+
+Entrar en la dirección del club seguida de `/admin/`, desde el acceso protegido que
+facilite el proveedor. Usar una cuenta propia; no compartir contraseñas. El administrador
+asigna el grupo de cada persona desde el panel de usuarios.
+
+| Rol | Qué puede hacer |
+| --- | --- |
+| Redacción del club | Crear y corregir borradores, gestionar imágenes públicas aprobadas |
+| Publicación del club | Lo anterior, publicar y retirar páginas |
+| Administrador técnico | Usuarios, configuración e infraestructura |
+
+Los grupos preexistentes de Wagtail pueden tener permisos distintos: usar los grupos
+del club y revisar permisos antes de asignarlos. Evitar superusuarios para la edición diaria.
+Configurar las tareas de moderación del panel con el grupo de publicación si se desea
+usar el botón de envío a aprobación; el grupo de redacción no tiene publicación directa.
+
+## Publicar contenido
+
+1. En **Páginas**, abrir la sección correspondiente: noticias, equipos, partidos o patrocinadores.
+2. Añadir el tipo de página de esa sección. Rellenar título, campos y contenido.
+3. Guardar borrador y previsualizar. El borrador no aparece en la API pública.
+4. La persona responsable revisa el contenido y lo publica. Si se programa una publicación
+   o retirada, el proveedor debe tener activa la tarea periódica de páginas programadas.
+
+El historial permite recuperar revisiones anteriores. Retirar una noticia no borra su historial.
+Retirar una sección también la oculta en la API, junto con sus contenidos, hasta que se republique.
+No borrar equipos con partidos históricos: conservarlos y retirar su publicación si corresponde.
+
+En un partido, los goles se rellenan cuando está **Finalizado**. Un cero es válido.
+Si se aplaza o cancela, cambiar el estado y retirar los marcadores. Confirmar la fecha y
+hora reales; la aplicación está configurada con la zona horaria de Madrid.
+
+## Imágenes y menores
+
+Antes de subir un archivo, confirmar que puede difundirse públicamente, incluyendo la
+licencia del fotógrafo y la legitimación sobre las personas identificables. Las miniaturas
+pueden ser públicas aunque la página esté en borrador. Este panel no es un archivo privado.
+
+Añadir crédito, una referencia interna del expediente o licencia y la confirmación de derechos.
+La referencia debe ser un código, no datos del menor ni el propio consentimiento.
+Los justificantes se conservan en el sistema privado aprobado por el club. Añadir también
+un texto alternativo al usar la imagen en una página.
+
+Ante una retirada, abrir la imagen y desmarcar su aprobación. Esto bloquea las nuevas
+peticiones a sus rendiciones y evita que se muestre en las páginas. Revisar además la noticia,
+los textos y cualquier copia en redes, CDN o frontend. Las copias descargadas por terceros
+no desaparecen automáticamente. Comunicar la solicitud al responsable de privacidad.
+
+No introducir aquí DNI, fechas de nacimiento completas, domicilios de deportistas,
+informes médicos, datos bancarios o consentimientos. No se ha habilitado publicación
+de documentos ni formularios de inscripción.
+
+## Identidad y páginas legales
+
+En **Configuración → Club settings**, completar denominación, NIF, domicilio, registro
+y correos oficiales. Revisar con el administrador si la etiqueta aparece traducida de otra forma.
+Los correos son públicos: usar direcciones funcionales del club.
+
+Las páginas de aviso legal, privacidad, cookies y accesibilidad están inicialmente en borrador.
+El responsable debe aportar textos adecuados a los tratamientos y servicios reales, registrar
+versión y fecha de revisión y publicarlos. No publicar una plantilla vacía ni inventar datos.
+
+## Cuándo llamar al proveedor
+
+Errores de acceso, cambios de dominio, correo o funcionalidades, restauraciones, caídas
+y actualizaciones corresponden al proveedor. El personal editorial no necesita ejecutar
+comandos para publicar contenido. Si una cuenta se bloquea por intentos fallidos, esperar
+30 minutos o pedir al administrador que la desbloquee mediante el procedimiento técnico.

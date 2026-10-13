@@ -1,0 +1,103 @@
+# Privacidad y obligaciones para España
+
+Fecha de revisión de fuentes: 13 de octubre de 2026. Alcance: web institucional
+con CMS, noticias, equipos, partidos y patrocinadores. No se han incluido inscripciones,
+venta de entradas, tienda, newsletter ni expedientes de deportistas.
+
+La base aporta medidas técnicas; el cumplimiento depende también del club, sus contenidos,
+proveedores y procesos. Las páginas legales están vacías y en borrador porque faltan
+la identidad jurídica, los tratamientos reales y sus condiciones. Debe revisarlas el responsable
+con su asesoría antes del lanzamiento. `check_launch` comprueba presencia, no validez jurídica.
+
+## Protección de datos
+
+Definir finalidad y base jurídica de cada tratamiento, informar de responsable, destinatarios,
+conservación y derechos, y formalizar los encargos con los proveedores. Aplicar minimización,
+seguridad y protección desde el diseño. La elección de alojamiento en el EEE es una medida
+del proyecto: también hay que revisar subencargados y posibles transferencias internacionales.
+Para incidentes, evaluar el riesgo y la obligación de notificar a la autoridad; cuando procede,
+el plazo del RGPD es de 72 horas desde que se tiene constancia. Documentar el procedimiento
+para derechos y el registro de actividades, valorar la necesidad de EIPD y si corresponde DPD
+según los tratamientos; el tamaño del club por sí solo no resuelve esos requisitos.
+[RGPD, arts. 5, 6, 12–14, 25, 28, 30, 32–35 y 37](https://www.boe.es/doue/2016/119/L00001-00088.pdf).
+
+La implementación no registra visitantes como socios ni crea perfiles. Conserva cuentas
+del personal, sesiones de administración, intentos de acceso y el historial editorial.
+No guarda IP en Axes; sí puede guardar nombres de cuenta e información técnica del intento.
+El alojamiento puede tener otros registros: deben inventariarse. No existe una autorización
+genérica para conservar cualquier dato porque esté en un log.
+
+## Menores e imágenes
+
+Cuando la base es el consentimiento, la LOPDGDD establece el régimen de los 14 años y
+de los representantes legales para los menores de esa edad, con las excepciones legales
+previstas. La publicación de menores exige proteger su interés superior. La inscripción
+deportiva no debe interpretarse como una autorización automática para cualquier difusión.
+Verificar legitimación, finalidad y alcance de cada publicación, y conservar la evidencia
+fuera del CMS público. Una casilla marcada por un editor no sustituye esa evidencia.
+[LOPDGDD, arts. 7 y 92](https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673).
+
+También interviene el derecho a la propia imagen y sus reglas específicas, incluidas las de
+menores. Las licencias de fotografías y logos deben permitir su uso. Revisar las autorizaciones
+con el responsable; no tratar la edad de consentimiento de datos como solución única para
+todos los derechos de imagen.
+[Ley Orgánica 1/1982, arts. 2, 3, 7 y 8](https://www.boe.es/buscar/act.php?id=BOE-A-1982-11196).
+
+Los originales solo son archivos internos de este despliegue. Las rendiciones de una imagen
+aprobada son públicas, incluso las miniaturas de edición. No subir fotos pendientes de
+autorización ni documentos personales. Al retirar la aprobación, el servidor devuelve 404
+para nuevas peticiones; revisar además textos, copias externas, cachés y derechos sobre el historial.
+
+## Aviso legal, cookies y terceros
+
+Completar identidad, domicilio, contacto y datos registrales y fiscales que correspondan.
+La LSSI regula la información del prestador y las cookies: las tecnologías opcionales
+necesitan la información y el consentimiento aplicables antes de usarlas; existe una excepción
+para almacenamiento técnico necesario en los términos del artículo 22.2.
+[LSSI, arts. 10 y 22](https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758).
+
+En esta base las visitas públicas y la API no crean cookies; el panel usa sesión y protección
+CSRF. No hay analítica ni embeds. Por esta configuración no se añade un banner de aceptación
+decorativo. Si el frontend incorpora cookies opcionales o tecnologías equivalentes, bloquearlas
+antes de consentir, ofrecer aceptación y rechazo con una presentación equivalente, permitir
+elección por finalidades y facilitar la retirada. Auditar también proveedores sin cookies.
+[Guía de cookies de la AEPD](https://www.aepd.es/guias/guia-cookies.pdf).
+
+Los vídeos, mapas, fuentes, CAPTCHA y widgets remotos pueden comunicar datos a terceros.
+Cada nueva integración cambia el inventario. Los formularios deben definir su base jurídica,
+información, campos mínimos, conservación, antispam y proceso de derechos. Marketing requiere
+su propio análisis y baja; no convertir una solicitud de contacto en suscripción automática.
+
+## Accesibilidad
+
+El proyecto exige como objetivo de calidad WCAG 2.2 AA; no declara que las plantillas mínimas
+constituyan una web ya evaluada. Si se añaden servicios de comercio electrónico, analizar
+la aplicación del título I de la Ley 11/2023 y las excepciones que realmente correspondan.
+[Ley 11/2023](https://www.boe.es/buscar/act.php?id=BOE-A-2023-11022).
+
+Si la web recibe financiación pública para diseño o mantenimiento, o presta servicios
+públicos en las condiciones previstas, revisar los requisitos de la disposición adicional
+primera del RD 1112/2018. No asumir que cualquier club privado está sujeto al mismo régimen,
+ni que cualquier subvención deportiva equivale a financiar la web.
+[RD 1112/2018](https://www.boe.es/buscar/act.php?id=BOE-A-2018-12699#da).
+
+## Inventario inicial y conservación propuesta
+
+Los plazos siguientes son decisiones operativas iniciales, no plazos legales universales.
+El club debe aprobarlos, reflejarlos en su documentación y ajustarlos cuando corresponda.
+
+| Información | Acceso | Propuesta y responsable |
+| --- | --- | --- |
+| Identidad jurídica y correos funcionales | Pública | Mantener actualizada; dirección del club |
+| Noticias y activos aprobados | Pública | Revisar cada temporada y retirar cuando cese su legitimación; publicación |
+| Cuentas del personal | Administración | Desactivar al terminar su función; revisar bajas y conservación del historial |
+| Sesiones | Backend | 8 horas y limpieza de caducadas diaria; proveedor |
+| Intentos de acceso | Backend | Eliminar los de más de 30 días con tarea diaria; proveedor |
+| Historial y auditoría Wagtail | Roles autorizados | Política específica de conservación y borrado; no se purga automáticamente |
+| Copias de BD y archivos | Proveedor autorizado | Propuesta: 30 días, cifradas, fuera del servidor y acceso limitado |
+| Evidencias de derechos | Sistema privado ajeno al CMS | Plazo definido por asesoría y acceso restringido |
+
+Un borrado debe considerar BD, archivos, revisiones, índices y copias. Registrar las retiradas
+que deban reaplicarse tras una restauración. No volver a publicar activos cuya aprobación
+se retiró después de la copia. El club debe nombrar un contacto para solicitudes e incidentes
+y asegurar que se atiende ese buzón.

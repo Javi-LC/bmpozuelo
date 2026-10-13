@@ -25,3 +25,18 @@ uv run ruff format --check .
 uv run python manage.py check
 uv run python manage.py test --settings=config.settings.test
 ```
+
+## Documentación
+
+- [Instrucciones para equipos y agentes](AGENTS.md)
+- [Arquitectura](docs/ARQUITECTURA.md)
+- [Contrato e integración del frontend](docs/FRONTEND.md)
+- [Guía del personal del club](docs/CLUB.md)
+- [Marco legal y privacidad en España](docs/LEGAL.md)
+- [Despliegue, copias y mantenimiento](docs/OPERACIONES.md)
+- [Condiciones de lanzamiento](docs/LANZAMIENTO.md)
+- [Seguridad y límites](SECURITY.md)
+
+API pública: `/api/v2/pages/` y `/api/v2/club/`. Las páginas legales nacen en borrador;
+el club debe completar y revisar sus datos y textos. La interfaz pública final corresponde
+al equipo de frontend.
