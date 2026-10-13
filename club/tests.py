@@ -146,7 +146,7 @@ class ClubBaseTests(TestCase):
         response = self.client.get(rendition.url)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Cache-Control"], "no-store")
-        response.close()
+        self.assertTrue(b"".join(response.streaming_content))
         image.approved_for_publication = False
         image.full_clean()
         image.save()

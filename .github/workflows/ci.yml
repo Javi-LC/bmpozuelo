@@ -1,0 +1,65 @@
+name: Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  application:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873
+        env:
+          POSTGRES_DB: bmpozuelo_ci
+          POSTGRES_USER: bmpozuelo
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U bmpozuelo -d bmpozuelo_ci"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://bmpozuelo:ci-only-password@localhost:5432/bmpozuelo_ci
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+        with:
+          version: "0.13.0"
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run python manage.py check --fail-level WARNING
+      - run: uv run python manage.py makemigrations --check --dry-run
+      - run: uv run python manage.py test --settings=config.settings.test --noinput
+      - run: uv run python manage.py test --settings=config.settings.postgres_test --noinput
+      - run: uv run python manage.py migrate --noinput
+      - run: uv run python manage.py bootstrap_club
+      - run: uv run python manage.py bootstrap_club
+      - run: uv run python manage.py collectstatic --noinput --settings=config.settings.build
+      - name: Dependency advisories
+        run: |
+          uv export --frozen --no-dev --format requirements-txt --no-hashes --no-emit-project -o /tmp/requirements.txt
+          uv run pip-audit --no-deps --disable-pip -r /tmp/requirements.txt
+
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - run: docker build -t bmpozuelo:ci .
+      - name: Validate proxy configuration
+        env:
+          DOMAIN: club.example.test
+          ACME_EMAIL: ops@example.test
+          ADMIN_CIDRS: "192.0.2.0/24"
+        run: |
+          docker run --rm -e DOMAIN -e ACME_EMAIL -e ADMIN_CIDRS \
+            -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" \
+            caddy:2-alpine@sha256:d8542f48d34a9cf4e4c11a478865229840e87e4c96ea3f439101f31a5d35f75f \
+            caddy validate --config /etc/caddy/Caddyfile

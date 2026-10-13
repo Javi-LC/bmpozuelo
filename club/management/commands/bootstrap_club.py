@@ -4,7 +4,7 @@ from django.conf import settings
 from django.contrib.auth.models import Group, Permission
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
-from wagtail.models import GroupPagePermission, Page, Site
+from wagtail.models import Collection, GroupCollectionPermission, GroupPagePermission, Page, Site
 
 from club.models import ClubSettings, HomePage, InfoPage, LegalPage, SectionPage
 
@@ -77,6 +77,13 @@ class Command(BaseCommand):
         ):
             group, _ = Group.objects.get_or_create(name=name)
             group.permissions.add(access_admin)
+            for codename in ("add_image", "change_image", "choose_image"):
+                permission = Permission.objects.get(
+                    content_type__app_label="wagtailimages", codename=codename
+                )
+                GroupCollectionPermission.objects.get_or_create(
+                    group=group, collection=Collection.get_first_root_node(), permission=permission
+                )
             for codename in codenames:
                 permission = Permission.objects.get(
                     content_type__app_label="wagtailcore", codename=codename

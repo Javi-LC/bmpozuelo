@@ -1,0 +1,12 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "docker:pinDigests", "helpers:pinGitHubActionDigests"],
+  "timezone": "Europe/Madrid",
+  "schedule": ["before 9am on monday"],
+  "automerge": false,
+  "dependencyDashboard": true,
+  "packageRules": [
+    {"matchPackageNames": ["Django"], "allowedVersions": ">=5.2.18 <5.3"},
+    {"matchPackageNames": ["wagtail"], "allowedVersions": ">=7.4.3 <7.5"}
+  ]
+}

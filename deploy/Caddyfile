@@ -1,0 +1,33 @@
+{
+	email {$ACME_EMAIL}
+	admin off
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 12MB
+	}
+	header {
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+	@private_media {
+		path /media/*
+		not path /media/images/*
+	}
+	respond @private_media 404
+
+	@blocked_admin {
+		path /admin /admin/*
+		not remote_ip {$ADMIN_CIDRS}
+	}
+	respond @blocked_admin 403
+
+	# Sin file_server ni volumen media: Django verifica la aprobación en cada petición.
+	# Sin access logs: los logs operativos siguen limitados por Compose.
+	reverse_proxy web:8000 {
+		header_up X-Forwarded-Proto https
+		header_up -X-Forwarded-Host
+	}
+}
