@@ -1,8 +1,3 @@
-# BM Pozuelo — base tecnológica
-
-Repositorio de la web de un club de balonmano en España. La implementación pública
-no tiene diseño: las plantillas mínimas son puntos de integración para el equipo de frontend.
-
 Python 3.14, Django 5.2 LTS y Wagtail 7.4 LTS. Panel editorial en español,
 PostgreSQL en producción y SQLite para desarrollo. Versiones reproducibles en `uv.lock`.
 
@@ -29,6 +24,3 @@ uv run ruff format --check .
 uv run python manage.py check
 uv run python manage.py test --settings=config.settings.test
 ```
-
-La gestión diaria de contenidos debe hacerse desde el panel. La infraestructura
-y las actualizaciones de seguridad requieren un responsable de mantenimiento.
