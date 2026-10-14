@@ -4,6 +4,11 @@ Fecha de revisión de fuentes: 13 de octubre de 2026. Alcance: web institucional
 con CMS, noticias, equipos, partidos y patrocinadores. No se han incluido inscripciones,
 venta de entradas, tienda, newsletter ni expedientes de deportistas.
 
+Actualización de alcance, 14/10/2026: el frontend facilitado incorpora fichas deportivas
+públicas mínimas, logos y una descarga municipal en blanco. Los controles de visibilidad
+de cada ficha se aplican al HTML y a la API. No se publican edades, medidas ni fichas de menores.
+La tienda es informativa; no hay compras, suscripciones ni inscripciones online.
+
 La base aporta medidas técnicas; el cumplimiento depende también del club, sus contenidos,
 proveedores y procesos. Las páginas legales están vacías y en borrador porque faltan
 la identidad jurídica, los tratamientos reales y sus condiciones. Debe revisarlas el responsable

@@ -1,1 +1,14 @@
-{% extends "base.html" %}{% block content %}<section class="dark"><div class="wrap page-heading"><div class="crumb"><a href="/">Inicio</a> / Noticias</div><h1 class="h2">Actualidad del club</h1></div></section><section class="wrap sec"><nav class="chips section-heading" aria-label="Filtrar noticias"><a class="chip {% if not selected_category %}on{% endif %}" href="?">Todas</a>{% for value,label in categories %}<a class="chip {% if selected_category == value %}on{% endif %}" href="?categoria={{ value }}">{{ label }}</a>{% endfor %}</nav><div class="grid g-auto news">{% for news_item in news %}{% include "club/partials/news_card.html" %}{% empty %}<p>No hay noticias publicadas en esta categoría.</p>{% endfor %}</div></section>{% endblock %}
+{% extends "base.html" %}{% block content %}
+<section class="dark">
+<div class="wrap page-heading">
+<div class="crumb">
+<a href="/">Inicio</a> / Noticias</div>
+<h1 class="h2">Actualidad del club</h1>
+</div>
+</section>
+<section class="wrap sec">
+<nav class="chips section-heading" aria-label="Filtrar noticias">
+<a class="chip {% if not selected_category %}on{% endif %}" href="?">Todas</a>{% for value,label in categories %}<a class="chip {% if selected_category == value %}on{% endif %}" href="?categoria={{ value }}">{{ label }}</a>{% endfor %}</nav>
+<div class="grid g-auto news">{% for news_item in news %}{% include "club/partials/news_card.html" %}{% empty %}<p>No hay noticias publicadas en esta categoría.</p>{% endfor %}</div>
+</section>
+{% endblock %}

@@ -1,13 +1,67 @@
 {% load static wagtailcore_tags wagtailimages_tags %}
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}{{ page.seo_title|default:page.title }}{% endblock %} · {{ club_settings.club_name|default:"BM Pozuelo" }}</title>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ page.seo_title|default:page.title }}
+{% endblock %} · {{ club_settings.club_name|default:"BM Pozuelo" }}</title>
 {% if page.search_description %}<meta name="description" content="{{ page.search_description }}">{% endif %}
-<link rel="stylesheet" href="{% static 'club/site.css' %}"><script src="{% static 'club/site.js' %}" defer></script></head><body>
+<link rel="stylesheet" href="{% static 'club/site.css' %}">
+<script src="{% static 'club/site.js' %}" defer>
+</script>
+</head>
+<body>
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
-<div class="topbar"><div class="wrap"><span class="addr">{{ club_settings.venue }} · Pozuelo de Calatrava (Ciudad Real)</span><nav aria-label="Redes sociales">{% if club_settings.instagram_url %}<a href="{{ club_settings.instagram_url }}" rel="noopener noreferrer">Instagram</a>{% endif %}{% if club_settings.twitter_url %}<a href="{{ club_settings.twitter_url }}" rel="noopener noreferrer">X</a>{% endif %}{% if club_settings.youtube_url %}<a href="{{ club_settings.youtube_url }}" rel="noopener noreferrer">YouTube</a>{% endif %}</nav></div></div>
-<header class="site"><div class="wrap"><a href="/" class="logo">{% if club_settings.crest.approved_for_publication %}{% image club_settings.crest max-130x130 format-webp as crest %}<img class="crest" src="{{ crest.url }}" width="52" height="52" alt="Escudo de BM Pozuelo">{% else %}<span class="crest">BM</span>{% endif %}<span><b>BM POZUELO</b><small>LAS ESPARTANAS</small></span></a>
-<button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="mainnav"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-<nav class="main" id="mainnav" aria-label="Principal"><a href="/" {% if page == club_home %}class="cur" aria-current="page"{% endif %}>Inicio</a>{% if club_information %}<a href="{% pageurl club_information %}" {% if page == club_information %}class="cur" aria-current="page"{% endif %}>Club</a>{% endif %}{% if navigation_sections.teams %}<a href="{% pageurl navigation_sections.teams %}" {% if page.section == 'teams' or page.season %}class="cur" aria-current="page"{% endif %}>Equipos</a>{% endif %}{% if navigation_sections.matches %}<a href="{% pageurl navigation_sections.matches %}" {% if page.section == 'matches' or page.opponent %}class="cur" aria-current="page"{% endif %}>Partidos</a>{% endif %}{% if navigation_sections.news %}<a href="{% pageurl navigation_sections.news %}" {% if page.section == 'news' or page.published_date %}class="cur" aria-current="page"{% endif %}>Noticias</a>{% endif %}{% if shop_information %}<a href="{% pageurl shop_information %}" {% if page == shop_information %}class="cur" aria-current="page"{% endif %}>Tienda</a>{% endif %}</nav>{% if membership_information %}<a class="hbtn" href="{% pageurl membership_information %}">ESCUELA Y CLUB</a>{% endif %}</div></header>
-<main id="contenido" tabindex="-1">{% block content %}{% endblock %}</main>
-{% if footer_sponsors %}<section class="partner-strip" aria-labelledby="partners-title"><div class="wrap"><h2 class="kicker" id="partners-title">PATROCINADORES Y COLABORADORES</h2><div class="sponsors">{% for sponsor in footer_sponsors %}<a href="{% pageurl sponsor %}" class="sponsor-logo">{% if sponsor.image.approved_for_publication %}{% image sponsor.image max-420x180 format-webp as logo %}<img src="{{ logo.url }}" width="{{ logo.width }}" height="{{ logo.height }}" loading="lazy" alt="{{ sponsor.title }}">{% else %}{{ sponsor.title }}{% endif %}</a>{% endfor %}</div></div></section>{% endif %}
-<footer class="site"><div class="wrap"><div class="cols"><div class="col"><span class="osw footer-name">{{ club_settings.club_name|default:"BM Pozuelo de Calatrava" }}</span><span>{{ club_settings.venue }}<br>Pozuelo de Calatrava, Ciudad Real</span>{% if club_settings.contact_email %}<a href="mailto:{{ club_settings.contact_email }}">{{ club_settings.contact_email }}</a>{% endif %}</div><div class="col"><span class="t">EL CLUB</span>{% if club_information %}<a href="{% pageurl club_information %}">Historia y junta directiva</a>{% endif %}{% if navigation_sections.teams %}<a href="{% pageurl navigation_sections.teams %}">Equipos y plantillas</a>{% endif %}{% if membership_information %}<a href="{% pageurl membership_information %}">Escuela e información</a>{% endif %}</div><div class="col"><span class="t">TEMPORADA</span>{% if navigation_sections.matches %}<a href="{% pageurl navigation_sections.matches %}">Calendario</a><a href="{% pageurl navigation_sections.matches %}?vista=resultados">Resultados</a>{% endif %}{% if navigation_sections.news %}<a href="{% pageurl navigation_sections.news %}">Actualidad</a>{% endif %}</div><div class="col"><span class="t">COLABORA CON EL CLUB</span>{% if navigation_sections.sponsors %}<a href="{% pageurl navigation_sections.sponsors %}">Patrocinadores y colaboradores</a>{% endif %}{% if shop_information %}<a href="{% pageurl shop_information %}">Información de tienda</a>{% endif %}</div></div><div class="legal"><span>© {% now "Y" %} {{ club_settings.club_name|default:"BM Pozuelo" }}</span><nav aria-label="Información legal">{% for legal in legal_pages %}<a href="{% pageurl legal %}">{{ legal.title }}</a>{% endfor %}</nav></div></div></footer></body></html>
+<div class="topbar">
+<div class="wrap">
+<span class="addr">{{ club_settings.venue }} · Pozuelo de Calatrava (Ciudad Real)</span>
+<nav aria-label="Redes sociales">{% if club_settings.instagram_url %}<a href="{{ club_settings.instagram_url }}" rel="noopener noreferrer">Instagram</a>{% endif %}{% if club_settings.twitter_url %}<a href="{{ club_settings.twitter_url }}" rel="noopener noreferrer">X</a>{% endif %}{% if club_settings.youtube_url %}<a href="{{ club_settings.youtube_url }}" rel="noopener noreferrer">YouTube</a>{% endif %}</nav>
+</div>
+</div>
+<header class="site">
+<div class="wrap">
+<a href="/" class="logo">{% if club_settings.crest.approved_for_publication %}{% image club_settings.crest max-130x130 format-webp as crest %}<img class="crest" src="{{ crest.url }}" width="52" height="52" alt="Escudo de BM Pozuelo">{% else %}<span class="crest">BM</span>{% endif %}<span>
+<b>BM POZUELO</b>
+<small>LAS ESPARTANAS</small>
+</span>
+</a>
+<button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="mainnav">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+<path d="M4 7h16M4 12h16M4 17h16"/>
+</svg>
+</button>
+<nav class="main" id="mainnav" aria-label="Principal">
+<a href="/" {% if page == club_home %}class="cur" aria-current="page"{% endif %}>Inicio</a>{% if club_information %}<a href="{% pageurl club_information %}" {% if page == club_information %}class="cur" aria-current="page"{% endif %}>Club</a>{% endif %}{% if navigation_sections.teams %}<a href="{% pageurl navigation_sections.teams %}" {% if page.section == 'teams' or page.season %}class="cur" aria-current="page"{% endif %}>Equipos</a>{% endif %}{% if navigation_sections.matches %}<a href="{% pageurl navigation_sections.matches %}" {% if page.section == 'matches' or page.opponent %}class="cur" aria-current="page"{% endif %}>Partidos</a>{% endif %}{% if navigation_sections.news %}<a href="{% pageurl navigation_sections.news %}" {% if page.section == 'news' or page.published_date %}class="cur" aria-current="page"{% endif %}>Noticias</a>{% endif %}{% if shop_information %}<a href="{% pageurl shop_information %}" {% if page == shop_information %}class="cur" aria-current="page"{% endif %}>Tienda</a>{% endif %}</nav>{% if membership_information %}<a class="hbtn" href="{% pageurl membership_information %}">ESCUELA Y CLUB</a>{% endif %}</div>
+</header>
+<main id="contenido" tabindex="-1">{% block content %}
+
+{% endblock %}</main>
+{% if footer_sponsors %}<section class="partner-strip" aria-labelledby="partners-title">
+<div class="wrap">
+<h2 class="kicker" id="partners-title">PATROCINADORES Y COLABORADORES</h2>
+<div class="sponsors">{% for sponsor in footer_sponsors %}<a href="{% pageurl sponsor %}" class="sponsor-logo">{% if sponsor.image.approved_for_publication %}{% image sponsor.image max-420x180 format-webp as logo %}<img src="{{ logo.url }}" width="{{ logo.width }}" height="{{ logo.height }}" loading="lazy" alt="{{ sponsor.title }}">{% else %}{{ sponsor.title }}{% endif %}</a>{% endfor %}</div>
+</div>
+</section>{% endif %}
+<footer class="site">
+<div class="wrap">
+<div class="cols">
+<div class="col">
+<span class="osw footer-name">{{ club_settings.club_name|default:"BM Pozuelo de Calatrava" }}</span>
+<span>{{ club_settings.venue }}<br>Pozuelo de Calatrava, Ciudad Real</span>{% if club_settings.contact_email %}<a href="mailto:{{ club_settings.contact_email }}">{{ club_settings.contact_email }}</a>{% endif %}</div>
+<div class="col">
+<span class="t">EL CLUB</span>{% if club_information %}<a href="{% pageurl club_information %}">Historia y junta directiva</a>{% endif %}{% if navigation_sections.teams %}<a href="{% pageurl navigation_sections.teams %}">Equipos y plantillas</a>{% endif %}{% if membership_information %}<a href="{% pageurl membership_information %}">Escuela e información</a>{% endif %}</div>
+<div class="col">
+<span class="t">TEMPORADA</span>{% if navigation_sections.matches %}<a href="{% pageurl navigation_sections.matches %}">Calendario</a>
+<a href="{% pageurl navigation_sections.matches %}?vista=resultados">Resultados</a>{% endif %}{% if navigation_sections.news %}<a href="{% pageurl navigation_sections.news %}">Actualidad</a>{% endif %}</div>
+<div class="col">
+<span class="t">COLABORA CON EL CLUB</span>{% if navigation_sections.sponsors %}<a href="{% pageurl navigation_sections.sponsors %}">Patrocinadores y colaboradores</a>{% endif %}{% if shop_information %}<a href="{% pageurl shop_information %}">Información de tienda</a>{% endif %}</div>
+</div>
+<div class="legal">
+<span>© {% now "Y" %} {{ club_settings.club_name|default:"BM Pozuelo" }}</span>
+<nav aria-label="Información legal">{% for legal in legal_pages %}<a href="{% pageurl legal %}">{{ legal.title }}</a>{% endfor %}</nav>
+</div>
+</div>
+</footer>
+</body>
+</html>

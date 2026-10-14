@@ -11,7 +11,7 @@ a un proveedor o responsable con acceso al alojamiento; son funciones distintas.
 | Wagtail 7.4 LTS | Edición, revisión, permisos, historial | Panel en español sin programar cada contenido |
 | PostgreSQL 18 | Persistencia en producción | Datos exportables con herramientas estándar |
 | SQLite | Desarrollo y pruebas rápidas | No permitido por el perfil de producción |
-| Django templates | Integración pública inicial | HTML mínimo, sin CSS, marca, tipografía ni diseño |
+| Django templates | Frontend público | HTML facilitado, conectado al CMS con recursos y fuentes locales |
 | API Wagtail v2 | Lectura por otros frontends | Solo contenidos públicos; contrato documentado |
 | Gunicorn / WhiteNoise | Aplicación y estáticos | Un proceso de despliegue sin servidor extra de estáticos |
 | Caddy | HTTPS y acceso al panel por redes autorizadas | Certificados automáticos; no sirve archivos media directamente |
@@ -58,8 +58,9 @@ guardan con zona horaria y se muestran según `Europe/Madrid`. El resultado pued
 `null` significa que no hay resultado, y solo se admiten marcadores en partidos finalizados.
 Un equipo con partidos relacionados no se elimina accidentalmente: la relación está protegida.
 
-No hay modelos de deportistas, expedientes, inscripciones, salud o pagos. Añadirlos
-requiere definir sus permisos, finalidad, conservación y separación del contenido público.
+Hay fichas deportivas públicas mínimas de nombre, dorsal, posición y retrato aprobado,
+con visibilidad individual. No hay expedientes, inscripciones, salud ni pagos. Añadir esos
+tratamientos requiere definir permisos, finalidad, conservación y separación del contenido público.
 
 ## Evolución
 

@@ -10,11 +10,13 @@ uv sync --frozen
 cp .env.example .env
 uv run python manage.py migrate
 uv run python manage.py bootstrap_club
+uv run python manage.py import_club_assets --publish
 uv run python manage.py createsuperuser
 uv run python manage.py runserver
 ```
 
-Panel: http://localhost:8000/admin/. No se crean cuentas ni contraseñas automáticas.
+Web: http://localhost:8000/. Panel: http://localhost:8000/admin/.
+No se crean cuentas ni contraseñas automáticas.
 `runserver` es solo para desarrollo. En PowerShell, usa `Copy-Item .env.example .env`.
 
 ## Comprobaciones
@@ -38,5 +40,5 @@ uv run python manage.py test --settings=config.settings.test
 - [Seguridad y límites](SECURITY.md)
 
 API pública: `/api/v2/pages/` y `/api/v2/club/`. Las páginas legales nacen en borrador;
-el club debe completar y revisar sus datos y textos. La interfaz pública final corresponde
-al equipo de frontend.
+el club debe completar y revisar sus datos y textos. El frontend facilitado está integrado
+con el CMS y los recursos curados. Ver [recursos e importación](docs/RECURSOS.md).

@@ -17,9 +17,9 @@ Modificar `templates/base.html` y `templates/club/`. Usar `pageurl`, `richtext` 
 de Wagtail para rutas, texto e imágenes. Usar los datos de `settings.club.ClubSettings`
 para identidad y contactos. Los contenidos vienen de `page`; no de constantes visuales.
 
-Las plantillas iniciales solo permiten comprobar el servidor y sustituir sus bloques.
-No son una propuesta de navegación ni una entrega de interfaz pública. Los campos específicos
-de equipos, partidos y patrocinadores están disponibles para construir su representación.
+Las plantillas integran el HTML facilitado por el usuario y sus recursos curados. Mantener
+la jerarquía del diseño al evolucionarlo. Las fichas y contenidos se editan desde Wagtail.
+Ver `RECURSOS.md` para procedencia, importación y estados aún pendientes.
 
 ## API
 
@@ -64,6 +64,13 @@ Los detalles incluyen los campos públicos del modelo. No hay endpoints de inven
 | `TeamPage` | Editorial + `category`, `season` |
 | `MatchPage` | Editorial + `team`, `opponent`, `competition`, `starts_at`, `venue`, `home_game`, `status`, `club_score`, `opponent_score` |
 | `SponsorPage` | Editorial + `website` |
+
+La integración del 14/10/2026 añade `headline`, `season_label` y `hero_image` a inicio;
+`category` a noticias; `competition`, `sponsor_name`, `roster` y `staff` a equipos;
+y `round_number`, `time_confirmed`, `source_label` y `opponent_badge` a partidos.
+Las fichas `roster` solo contienen `name`, `number`, `position` y `portrait`; `staff`,
+`role` y `name`. Las filas con `is_public=False` se excluyen del HTML y de la API.
+Si `time_confirmed=False`, mostrar la fecha y «Horario por confirmar», nunca la hora técnica.
 
 `body` es HTML expandido por Wagtail, no Markdown. Renderizar únicamente este contenido
 editorial con una política explícita de HTML permitido; nunca tratar texto de visitantes como HTML.

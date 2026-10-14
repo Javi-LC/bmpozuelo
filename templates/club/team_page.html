@@ -1,1 +1,10 @@
-{% extends "base.html" %}{% block content %}<section class="dark"><div class="wrap page-heading"><div class="crumb"><a href="/">Inicio</a> / <a href="/equipos/">Equipos</a></div><h1 class="h2">{{ page.title }}</h1></div></section>{% include "club/partials/team_content.html" with team=page %}{% endblock %}
+{% extends "base.html" %}{% block content %}
+<section class="dark">
+<div class="wrap page-heading">
+<div class="crumb">
+<a href="/">Inicio</a> / <a href="/equipos/">Equipos</a>
+</div>
+<h1 class="h2">{{ page.title }}</h1>
+</div>
+</section>{% include "club/partials/team_content.html" with team=page %}
+{% endblock %}

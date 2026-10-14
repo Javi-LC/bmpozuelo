@@ -1,1 +1,12 @@
-{% extends "base.html" %}{% load wagtailcore_tags wagtailimages_tags %}{% block content %}<section class="dark"><div class="wrap page-heading"><h1 class="h2">Patrocinadores y colaboradores</h1><p>Entidades que acompañan al club.</p></div></section><section class="wrap sec"><div class="grid g-auto sponsors-grid">{% for sponsor in children %}<a class="card" href="{% pageurl sponsor %}">{% if sponsor.image.approved_for_publication %}{% image sponsor.image max-600x250 format-webp as logo %}<img src="{{ logo.url }}" width="{{ logo.width }}" height="{{ logo.height }}" alt="{{ sponsor.title }}" loading="lazy">{% endif %}<h2>{{ sponsor.title }}</h2></a>{% endfor %}</div></section>{% endblock %}
+{% extends "base.html" %}{% load wagtailcore_tags wagtailimages_tags %}{% block content %}
+<section class="dark">
+<div class="wrap page-heading">
+<h1 class="h2">Patrocinadores y colaboradores</h1>
+<p>Entidades que acompañan al club.</p>
+</div>
+</section>
+<section class="wrap sec">
+<div class="grid g-auto sponsors-grid">{% for sponsor in children %}<a class="card" href="{% pageurl sponsor %}">{% if sponsor.image.approved_for_publication %}{% image sponsor.image max-600x250 format-webp as logo %}<img src="{{ logo.url }}" width="{{ logo.width }}" height="{{ logo.height }}" alt="{{ sponsor.title }}" loading="lazy">{% endif %}<h2>{{ sponsor.title }}</h2>
+</a>{% endfor %}</div>
+</section>
+{% endblock %}

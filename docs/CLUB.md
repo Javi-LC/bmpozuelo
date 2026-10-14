@@ -35,6 +35,15 @@ hora reales; la aplicación está configurada con la zona horaria de Madrid.
 
 ## Imágenes y menores
 
+La pantalla de edición de un equipo incluye **Plantilla pública** y **Cuerpo técnico**.
+Cada ficha tiene un control de visibilidad, desactivado por defecto para filas nuevas.
+Solo admite nombre, dorsal, posición confirmada y retrato aprobado; no almacenar fechas
+de nacimiento ni medidas. La junta directiva se edita desde la página del club y los hitos
+históricos desde la página de inicio. Los logos se cambian en las páginas de patrocinadores.
+
+Los partidos incluyen **Horario confirmado**: dejarlo desmarcado cuando solo se conoce
+la fecha. Las jornadas importadas de la guía no tienen horarios ni resultados inventados.
+
 Antes de subir un archivo, confirmar que puede difundirse públicamente, incluyendo la
 licencia del fotógrafo y la legitimación sobre las personas identificables. Las miniaturas
 pueden ser públicas aunque la página esté en borrador. Este panel no es un archivo privado.

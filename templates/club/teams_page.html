@@ -1,1 +1,12 @@
-{% extends "base.html" %}{% block content %}<section class="dark"><div class="wrap page-heading"><div class="crumb"><a href="/">Inicio</a> / Equipos</div><h1 class="h2">Equipos del club</h1><nav class="tabs" aria-label="Elegir equipo">{% for team in teams %}<a class="tab {% if team == selected_team %}on{% endif %}" href="?equipo={{ team.slug }}" {% if team == selected_team %}aria-current="true"{% endif %}>{{ team.title }}</a>{% endfor %}</nav></div></section>{% if selected_team %}{% include "club/partials/team_content.html" with team=selected_team %}{% else %}<div class="wrap sec"><p>El club aún no ha publicado equipos.</p></div>{% endif %}{% endblock %}
+{% extends "base.html" %}{% block content %}
+<section class="dark">
+<div class="wrap page-heading">
+<div class="crumb">
+<a href="/">Inicio</a> / Equipos</div>
+<h1 class="h2">Equipos del club</h1>
+<nav class="tabs" aria-label="Elegir equipo">{% for team in teams %}<a class="tab {% if team == selected_team %}on{% endif %}" href="?equipo={{ team.slug }}" {% if team == selected_team %}aria-current="true"{% endif %}>{{ team.title }}</a>{% endfor %}</nav>
+</div>
+</section>{% if selected_team %}{% include "club/partials/team_content.html" with team=selected_team %}{% else %}<div class="wrap sec">
+<p>El club aún no ha publicado equipos.</p>
+</div>{% endif %}
+{% endblock %}

@@ -2,9 +2,10 @@
 
 ## Objetivo y alcance
 
-Web real de un club de balonmano en España. Esta entrega es la base tecnológica,
-sin propuesta visual. El equipo de frontend decide el diseño. Mantener el panel
-estándar de Wagtail para que el club gestione contenidos sin programar.
+Web real de un club de balonmano en España. La base incorpora ahora el frontend HTML
+facilitado por el usuario, conservado en `resources/club/original-mockup.html`, integrado con el CMS.
+Conservar su jerarquía visual y sus recursos al modificarlo. Mantener el panel estándar
+de Wagtail para que el club gestione contenidos sin programar.
 
 Antes de trabajar, leer `README.md`, `docs/ARQUITECTURA.md`, `docs/FRONTEND.md` y
 `docs/LEGAL.md`. No interpretar una página legal publicada como certificación de cumplimiento.
@@ -43,6 +44,8 @@ No convertir un error de la API en datos deportivos inventados.
   No exponer el volumen `media` mediante un servidor de archivos o un bucket público.
 - Las referencias internas de autorización no se publican. Nunca subir consentimientos,
   DNI, información médica o datos de menores a este CMS o a fixtures del repositorio.
+  Las fichas deportivas públicas solo contienen nombre, dorsal, posición confirmada y retrato
+  aprobado, con controles individuales de visibilidad. No añadir fechas de nacimiento ni medidas.
 - No añadir registro, pagos, newsletter ni formularios de datos personales como parte de
   un cambio visual. Esos módulos necesitan requisitos y medidas propias documentadas.
 - Usar HTML semántico, teclado, foco visible, contraste, etiquetas, textos alternativos,
