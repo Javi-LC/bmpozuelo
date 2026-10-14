@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BM Pozuelo de Calatrava · Mockup web (Grupo Maven)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{--accent:#C8102E;--ink:#11141A;--ink2:#1B1F27;--line:#3A404B;--bg:#F4F2EE;--muted:#5B616B;--soft:#C9CED6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#15181D;font-family:'Barlow',system-ui,sans-serif}
+a{color:inherit;text-decoration:none}a:hover{opacity:.85}
+button{font-family:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding-left:24px;padding-right:24px}
+.osw{font-family:'Oswald',sans-serif;letter-spacing:1px}
+.up{text-transform:uppercase}
+.ph{background:repeating-linear-gradient(135deg,#2A2F38 0 12px,#232830 12px 24px);color:#B8BEC8;font-size:13px}
+.phl{background:repeating-linear-gradient(135deg,#E3DFD8 0 12px,#D9D4CB 12px 24px);color:#4E4A44;font-size:13px}
+.lbl{display:flex;align-items:flex-end;padding:14px}
+.btn{display:inline-block;padding:14px 24px;font-family:'Oswald',sans-serif;letter-spacing:1px;font-size:16px;border:0;cursor:pointer;text-align:center}
+.btn-a{background:var(--accent);color:#fff}
+.btn-o{border:2px solid currentColor;background:transparent}
+.btn-d{background:var(--ink);color:#fff}
+.kicker{font-family:'Oswald',sans-serif;font-size:14px;letter-spacing:3px}
+h1,h2,h3{margin:0}
+.h2{font-family:'Oswald',sans-serif;font-size:44px;text-transform:uppercase}
+.grid{display:grid;gap:16px}
+.g-auto{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.g-auto2{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.card{background:#fff}
+.dark{background:var(--ink);color:#fff}
+.page{display:none}.page.on{display:block}
+.sec{padding-top:64px;padding-bottom:64px}
+
+/* top bar + header */
+.topbar{background:#0B0D11;color:var(--soft);font-size:13px}
+.topbar .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;padding-top:8px;padding-bottom:8px}
+.topbar nav{display:flex;gap:16px}
+header.site{background:var(--ink);color:#fff;border-bottom:4px solid var(--accent);position:sticky;top:0;z-index:20}
+header.site .wrap{display:flex;align-items:center;gap:16px 24px;padding-top:12px;padding-bottom:12px}
+.logo{display:flex;align-items:center;gap:12px}
+.crest{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:1px}
+.logo b{display:block;font-family:'Oswald',sans-serif;font-size:20px;letter-spacing:.5px}
+.logo small{display:block;font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:2.5px;color:#B8BEC8}
+nav.main{flex:1;display:flex;justify-content:center;gap:24px;font-family:'Oswald',sans-serif;font-size:15px;letter-spacing:1px;text-transform:uppercase}
+nav.main a{padding:6px 0;border-bottom:2px solid transparent}
+nav.main a.cur{border-bottom-color:var(--accent)}
+.hright{display:flex;gap:10px;align-items:center}
+.hbtn{padding:12px 16px;border:1px solid var(--line);font-family:'Oswald',sans-serif;font-size:14px;letter-spacing:1px}
+.cart{height:44px;min-width:44px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);font-family:'Oswald',sans-serif;color:#fff;border:0;cursor:pointer}
+.burger{display:none;width:44px;height:44px;border:0;background:transparent;color:#fff;cursor:pointer;align-items:center;justify-content:center}
+@media (max-width:900px){
+  .burger{display:flex}
+  .hbtn{display:none}
+  header.site .wrap{flex-wrap:wrap;justify-content:space-between}
+  nav.main{display:none;order:5;flex-basis:100%;flex-direction:column;gap:0;font-size:20px}
+  nav.main.open{display:flex}
+  nav.main a{padding:14px 0;border-bottom:1px solid #262B33}
+  nav.main a.cur{color:var(--accent);border-bottom-color:#262B33}
+  .topbar .addr{display:none}
+}
+
+/* home */
+.hero .wrap{display:flex;flex-wrap:wrap;gap:40px;align-items:center;padding-top:56px;padding-bottom:72px}
+.hero .txt{flex:1 1 440px;display:flex;flex-direction:column;gap:20px}
+.hero h1{font-family:'Oswald',sans-serif;font-size:clamp(44px,6vw,72px);line-height:.98;text-transform:uppercase}
+.hero p{margin:0;font-size:19px;line-height:1.5;color:var(--soft);max-width:560px}
+.hero .img{flex:1 1 480px;min-height:400px}
+.tag{align-self:flex-start;padding:6px 12px;background:var(--accent);color:#fff}
+.dots{display:flex;gap:8px}.dots button{width:32px;height:4px;border:0;padding:0;background:var(--line);cursor:pointer}.dots button.on{background:#fff}
+.mc{margin-top:-36px;position:relative}
+.mc .card,.mc .dark{padding:24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 8px 24px rgba(17,20,26,.12)}
+.vs{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vs>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-weight:700}
+.badge{width:56px;height:56px;border-radius:50%}
+.small{font-size:15px;color:#3A404B;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:10px 14px;border:1px solid #C9C4BB;background:transparent;font-size:14px;font-weight:600;cursor:pointer}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.news a{display:flex;flex-direction:column}
+.news .img{height:200px}
+.news .b{padding:20px;display:flex;flex-direction:column;gap:10px}
+.news .cat{color:var(--accent)}
+.team{min-height:220px;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;color:#fff;gap:4px}
+.team b{font-family:'Oswald',sans-serif;font-size:26px;text-transform:uppercase;line-height:1.1;font-weight:600}
+.prod-d{background:var(--ink2);display:flex;flex-direction:column}
+.prod-d .img{height:240px;display:flex;align-items:center;justify-content:center}
+.prod-d .b{padding:16px;display:flex;flex-direction:column;gap:6px}
+.price{font-family:'Oswald',sans-serif;font-size:20px}
+.perk{border:1px solid var(--line);padding:20px;display:flex;gap:14px;align-items:center}
+.timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border-top:3px solid var(--ink)}
+.timeline div{padding:20px 20px 0 0;display:flex;flex-direction:column;gap:8px;line-height:1.45}
+.timeline b{font-family:'Oswald',sans-serif;font-size:40px;color:var(--accent)}
+.insta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.insta div{aspect-ratio:1/1}
+.sponsors{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.sponsors div{width:180px;height:72px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px}
+footer.site{background:#0B0D11;color:var(--soft)}
+footer.site .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:32px;padding-top:56px}
+footer.site .col{display:flex;flex-direction:column;gap:10px;font-size:15px}
+footer.site .t{font-family:'Oswald',sans-serif;letter-spacing:2px;color:#fff}
+footer.site .legal{border-top:1px solid #262B33;margin-top:40px;padding-top:20px;padding-bottom:24px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;font-size:13px}
+input,select{font-family:inherit;font-size:16px}
+.nl{display:flex;gap:8px}
+.nl input{flex:1;min-width:0;padding:12px;border:1px solid var(--line);background:var(--ink);color:#fff}
+
+/* equipos */
+.tabs{display:flex;flex-wrap:wrap;gap:4px}
+.tab{padding:14px 18px;border:0;cursor:pointer;font-family:'Oswald',sans-serif;font-size:15px;letter-spacing:1px;text-transform:uppercase;background:var(--ink2);color:#fff}
+.tab.on{background:var(--accent)}
+.stat{background:var(--ink);color:#fff;padding:16px;display:flex;flex-direction:column;gap:4px}
+.stat b{font-family:'Oswald',sans-serif;font-size:26px;font-weight:600}
+.stat span{font-size:13px;color:var(--soft)}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:16px}
+.player{display:flex;flex-direction:column;background:#fff}
+.player .img{height:240px;display:flex;align-items:flex-end;justify-content:space-between;padding:12px}
+.player .num{font-family:'Oswald',sans-serif;font-size:44px;font-weight:700;color:var(--accent)}
+.player .b{padding:14px 16px;display:flex;flex-direction:column;gap:4px;border-top:4px solid var(--accent)}
+.note{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;background:var(--bg);font-size:15px;line-height:1.45}
+.namelist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 24px}
+.namelist div{padding:12px 0;border-bottom:1px solid #E3DFD8;display:flex;gap:12px}
+.namelist span:first-child{font-family:'Oswald',sans-serif;color:var(--accent);width:36px}
+
+/* partidos */
+.score{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:24px 48px}
+.score .t{display:flex;align-items:center;gap:16px;font-family:'Oswald',sans-serif;font-size:28px;text-transform:uppercase}
+.score .n{font-family:'Oswald',sans-serif;font-size:clamp(56px,8vw,96px);font-weight:700;line-height:1}
+.play{width:72px;height:72px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;border:0;cursor:pointer}
+.lineups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;font-size:15px}
+.lineups div{display:flex;flex-direction:column;gap:8px;color:var(--soft)}
+.lineups strong{color:#fff}
+.lineups .hd{font-weight:700;color:#fff;padding-bottom:6px;border-bottom:2px solid var(--accent)}
+.match{background:#fff;padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.match .vsx{flex:1 1 260px;display:flex;align-items:center;gap:12px;font-size:17px;font-weight:600;flex-wrap:wrap}
+.match .mid{font-family:'Oswald',sans-serif;font-size:20px;padding:4px 10px;background:var(--ink);color:#fff}
+.seg{display:flex;gap:4px}.seg button{padding:12px 18px;border:0;cursor:pointer;font-family:'Oswald',sans-serif;letter-spacing:1px;font-size:15px;background:#fff;color:var(--ink)}.seg button.on{background:var(--accent);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{padding:12px;background:var(--ink);color:#fff;font-family:'Oswald',sans-serif;letter-spacing:1px;text-align:center}
+td{padding:12px;border-bottom:1px solid #E3DFD8;text-align:center}
+th:nth-child(2),td:nth-child(2),th:first-child,td:first-child{text-align:left}
+tr.us td{background:#FBE9EC;font-weight:700}
+
+/* tienda */
+.strip{background:#fff;border-bottom:1px solid #E3DFD8}
+.strip .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 24px;padding-top:16px;padding-bottom:16px;font-size:15px}
+.strip .wrap div{display:flex;gap:10px;align-items:center}
+.shop{display:flex;flex-wrap:wrap;gap:32px}
+.shop aside{flex:1 1 220px;display:flex;flex-direction:column;gap:6px}
+.shop aside button{text-align:left;padding:12px 14px;border:0;cursor:pointer;font-size:16px;font-weight:600;background:transparent}
+.shop aside button.on{background:var(--ink);color:#fff}
+.shop .main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.item{background:#fff;display:flex;flex-direction:column}
+.item .img{height:240px;display:flex;flex-direction:column;justify-content:space-between;padding:12px}
+.item .new{align-self:flex-start;padding:4px 8px;background:var(--accent);color:#fff;font-family:'Oswald',sans-serif;letter-spacing:1px}
+.item .b{padding:14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.item .ft{margin-top:auto;padding-top:8px;display:flex;justify-content:space-between;align-items:center}
+.add{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--ink);color:#fff;border:0;cursor:pointer}
+
+/* producto */
+.pd{display:flex;flex-wrap:wrap;gap:40px}
+.pd .gal{flex:1 1 520px;display:flex;flex-direction:column;gap:12px}
+.pd .gal .big{height:540px}
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.thumbs button{height:100px;border:2px solid transparent;cursor:pointer;display:flex;align-items:flex-end;padding:6px;font-size:11px}
+.thumbs button.on{border-color:var(--ink)}
+.pd .info{flex:1 1 420px;display:flex;flex-direction:column;gap:22px}
+.sizes{display:flex;flex-wrap:wrap;gap:8px}
+.sizes button{min-width:56px;height:48px;padding:0 12px;cursor:pointer;font-size:16px;font-weight:700;border:2px solid var(--ink);background:#fff;color:var(--ink)}
+.sizes button.on{background:var(--ink);color:#fff}
+.qty{display:flex;align-items:center;border:2px solid var(--ink);background:#fff}
+.qty button{width:48px;height:52px;border:0;background:transparent;font-size:22px;cursor:pointer}
+.qty span{width:36px;text-align:center;font-weight:700;font-size:18px}
+.acc{border-top:1px solid #C9C4BB}
+.acc details{border-bottom:1px solid #C9C4BB;padding:16px 0}
+.acc summary{font-weight:700;cursor:pointer}
+.acc p{margin:8px 0 0;font-size:15px;line-height:1.5;color:#3A404B}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:14px 20px;border-left:4px solid var(--accent);transition:transform .25s;z-index:50;font-weight:600}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.crumb{font-size:14px;color:var(--muted)}
+@media (max-width:600px){.h2{font-size:34px}.pd .gal .big{height:360px}.hero .img{min-height:240px}}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap"><span class="addr">Pabellón Municipal Las Espartanas · Pozuelo de Calatrava (Ciudad Real)</span><nav aria-label="Redes sociales"><a href="#">Instagram</a><a href="#">X</a><a href="#">Facebook</a><a href="#">YouTube</a></nav></div></div>
+
+<header class="site">
+<div class="wrap">
+<button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<a href="#inicio" class="logo"><span class="ph crest">ESCUDO</span><span><b>BM POZUELO</b><small>LAS ESPARTANAS</small></span></a>
+<nav class="main" id="mainnav" aria-label="Principal">
+<a href="#inicio" data-p="inicio">Inicio</a>
+<a href="#inicio" data-p="inicio" data-go="historia">Club</a>
+<a href="#equipos" data-p="equipos">Equipos</a>
+<a href="#partidos" data-p="partidos">Partidos</a>
+<a href="#inicio" data-p="inicio" data-go="noticias">Noticias</a>
+<a href="#tienda" data-p="tienda">Tienda</a>
+</nav>
+<div class="hright">
+<a href="#inicio" data-go="socios" class="hbtn">ÁREA DE SOCIOS</a>
+<button class="cart" id="cartBtn" aria-label="Carrito"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.5 11h11L21 7H6.5"/></svg><span id="cartCount">0</span></button>
+</div>
+</div>
+</header>
+
+<main>
+<!-- ================= INICIO ================= -->
+<section class="page" id="p-inicio">
+<div class="hero dark"><div class="wrap">
+<div class="txt">
+<span class="kicker tag" id="heroKicker">TEMPORADA 2026/27 · LIGA GUERRERAS IBERDROLA</span>
+<h1 id="heroTitle">Las Espartanas llegan a la élite</h1>
+<p id="heroText">Soliss BM Pozuelo de CVA debuta en la Liga Guerreras Iberdrola tras proclamarse campeón de la División de Honor Oro en mayo de 2026.</p>
+<div class="chips"><a href="#inicio" data-go="noticias" class="btn btn-a">LEER LA NOTICIA</a><a href="#producto" class="btn btn-o">CAMISETA DEL ASCENSO</a></div>
+<div class="dots" id="dots"></div>
+</div>
+<div class="ph img lbl" id="heroImg">FOTO DESTACADA · celebración del ascenso</div>
+</div></div>
+
+<div class="wrap mc"><div class="grid g-auto">
+<div class="card">
+<span class="osw" style="font-size:13px;letter-spacing:2px;color:var(--muted)">PRÓXIMO PARTIDO · JORNADA [Nº]</span>
+<div class="vs"><div><span class="ph badge"></span>Soliss BM Pozuelo</div><span class="osw" style="font-size:28px;color:var(--accent)">VS</span><div><span class="phl badge"></span>[RIVAL]</div></div>
+<div class="small">[DÍA, FECHA] · [HORA] · Pabellón Las Espartanas</div>
+<div style="display:flex;gap:8px"><a href="#partidos" class="btn btn-d" style="flex:1;padding:12px">CALENDARIO</a><a href="#" class="btn btn-o" style="flex:1;padding:12px;border-width:1px">CÓMO LLEGAR</a></div>
+</div>
+<div class="card">
+<span class="osw" style="font-size:13px;letter-spacing:2px;color:var(--muted)">ÚLTIMO RESULTADO</span>
+<div class="vs"><div>Soliss BM Pozuelo</div><span class="osw" style="font-size:36px;font-weight:700;white-space:nowrap">[00] – [00]</span><div>[RIVAL]</div></div>
+<div class="small">Liga Guerreras Iberdrola · [FECHA]</div>
+<a href="#partidos" class="btn btn-o" style="padding:12px;border-width:1px">CRÓNICA Y ESTADÍSTICAS</a>
+</div>
+<div class="dark">
+<span class="osw" style="font-size:13px;letter-spacing:2px;display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:50%;background:var(--accent)"></span>EN DIRECTO EN YOUTUBE</span>
+<div class="ph" style="flex:1;min-height:110px;display:flex;align-items:center;justify-content:center">Retransmisión / último vídeo del canal</div>
+<a href="#partidos" class="btn btn-a" style="padding:12px">MARCADOR Y ALINEACIONES</a>
+</div>
+</div></div>
+
+<div class="wrap sec" id="noticias" style="display:flex;flex-direction:column;gap:28px">
+<div class="row"><h2 class="h2">Actualidad</h2><div class="chips" id="newsChips"></div></div>
+<div class="grid g-auto news" id="newsGrid"></div>
+</div>
+
+<div class="wrap" style="padding-bottom:64px;display:flex;flex-direction:column;gap:28px">
+<div class="row"><h2 class="h2">Nuestros equipos</h2><a href="#equipos" class="osw" style="border-bottom:2px solid var(--accent)">VER TODAS LAS PLANTILLAS</a></div>
+<div class="grid g-auto" id="homeTeams"></div>
+</div>
+
+<div class="dark"><div class="wrap sec" style="display:flex;flex-direction:column;gap:28px">
+<div class="row"><div><div class="kicker" style="color:#B8BEC8">TIENDA OFICIAL</div><h2 class="h2">Viste de Espartana</h2></div><a href="#tienda" class="btn btn-a">IR A LA TIENDA</a></div>
+<div class="grid g-auto" id="homeProducts"></div>
+<div class="grid g-auto">
+<div class="perk"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z"/></svg><span><strong>Con cada pedido, un incentivo:</strong> regalo o descuento para tu próxima compra.</span></div>
+<div class="perk"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span><strong>Puntos Espartana:</strong> acumula puntos en cada compra y canjéalos por productos.</span></div>
+</div>
+</div></div>
+
+<div class="wrap sec" id="historia" style="display:flex;flex-direction:column;gap:32px">
+<div style="max-width:760px;display:flex;flex-direction:column;gap:10px">
+<div class="kicker" style="color:var(--accent)">HISTORIA Y LEGADO</div>
+<h2 class="h2">Un club hecho desde la cantera</h2>
+<p style="margin:0;font-size:18px;line-height:1.55;color:#3A404B">Más de 200 niños y niñas forman hoy la cantera del club. El apodo «Las Espartanas» nació del carácter competitivo de un grupo de jugadoras de base y acabó en el escudo y en el nombre del pabellón.</p>
+</div>
+<div class="timeline" id="timeline"></div>
+</div>
+
+<div id="socios" style="background:var(--accent);color:#fff"><div class="wrap row" style="padding-top:56px;padding-bottom:56px;gap:24px">
+<div style="flex:1 1 440px;display:flex;flex-direction:column;gap:12px"><h2 class="h2" style="line-height:1">Hazte socio o abonado</h2><p style="margin:0;font-size:18px;line-height:1.5">Entrada a los partidos en casa, avisos de cada jornada por correo y ventajas en la tienda oficial.</p></div>
+<div class="chips"><a href="#" class="btn" style="background:#fff;color:var(--ink)">QUIERO SER SOCIO</a><a href="#" class="btn btn-o">YA SOY SOCIO</a></div>
+</div></div>
+
+<div class="wrap sec" style="display:flex;flex-direction:column;gap:24px">
+<div class="row"><div><h2 class="h2" style="font-size:36px">Síguenos en Instagram</h2><span style="font-size:15px;color:var(--muted)">Las publicaciones del club aparecen aquí automáticamente</span></div><a href="#" class="osw" style="border-bottom:2px solid var(--accent)">@[USUARIO_DEL_CLUB]</a></div>
+<div class="insta" id="insta"></div>
+</div>
+
+<div style="background:#fff;border-top:1px solid #E3DFD8"><div class="wrap" style="padding-top:40px;padding-bottom:40px;display:flex;flex-direction:column;gap:20px;align-items:center">
+<span class="kicker" style="color:var(--muted)">PATROCINADORES Y COLABORADORES</span>
+<div class="sponsors"><div class="phl" style="font-weight:700">Soliss</div><div class="phl">[PATROCINADOR]</div><div class="phl">[PATROCINADOR]</div><div class="phl">Ayto. Pozuelo de Calatrava</div><div class="phl">[COLABORADOR]</div></div>
+</div></div>
+</section>
+
+<!-- ================= EQUIPOS ================= -->
+<section class="page" id="p-equipos">
+<div class="dark"><div class="wrap" style="padding-top:40px;display:flex;flex-direction:column;gap:24px">
+<div class="crumb" style="color:#B8BEC8">Inicio / Equipos / <span id="tCrumb"></span></div>
+<h1 class="h2" style="font-size:clamp(40px,5vw,56px);line-height:1">Equipos del club</h1>
+<div class="tabs" role="tablist" id="teamTabs"></div>
+</div></div>
+<div class="wrap" style="padding-top:40px;padding-bottom:40px;display:flex;flex-wrap:wrap;gap:32px">
+<div class="ph lbl" style="flex:2 1 520px;min-height:380px" id="tPhoto"></div>
+<div style="flex:1 1 320px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;flex-direction:column;gap:6px"><span class="kicker" style="color:var(--accent)" id="tComp"></span><h2 class="osw up" style="font-size:40px;line-height:1.05;letter-spacing:0" id="tName"></h2><span style="color:#3A404B" id="tSponsor"></span></div>
+<div class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px">
+<span class="osw" style="font-size:14px;letter-spacing:2px;color:var(--muted)">CUERPO TÉCNICO</span>
+<div class="kv"><span>Primer entrenador/a</span><strong>[NOMBRE]</strong></div>
+<div class="kv"><span>Segundo entrenador/a</span><strong>[NOMBRE]</strong></div>
+<div class="kv"><span>Delegado/a</span><strong>[NOMBRE]</strong></div>
+</div>
+<div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<div class="stat"><b>[Nº]</b><span>Posición</span></div><div class="stat"><b>[V-E-D]</b><span>Balance</span></div><div class="stat"><b>[GF]</b><span>Goles a favor</span></div>
+</div>
+<a href="#partidos" class="btn btn-a">CALENDARIO DE ESTE EQUIPO</a>
+</div>
+</div>
+<div class="wrap" style="padding-bottom:72px;display:flex;flex-direction:column;gap:24px">
+<h2 class="h2" style="font-size:36px">Plantilla</h2>
+<div id="roster"></div>
+</div>
+</section>
+
+<!-- ================= PARTIDOS ================= -->
+<section class="page" id="p-partidos">
+<div class="dark"><div class="wrap" style="padding-top:40px;padding-bottom:56px;display:flex;flex-direction:column;gap:28px">
+<div class="row"><div class="osw" style="display:flex;align-items:center;gap:10px;font-size:15px;letter-spacing:2px;flex-wrap:wrap"><span style="padding:6px 12px;background:var(--accent)">EN DIRECTO</span><span style="color:var(--soft)">LIGA GUERRERAS IBERDROLA · JORNADA [Nº] · <span id="clock">2ª PARTE 41:12</span></span></div><span style="font-size:14px;color:#B8BEC8">Marcador actualizado por el club</span></div>
+<div class="score"><div class="t"><span class="ph badge" style="width:72px;height:72px"></span>Soliss BM Pozuelo</div><div class="n"><span id="sH">24</span> <span style="color:var(--accent)">:</span> <span id="sA">22</span></div><div class="t">[RIVAL]<span class="ph badge" style="width:72px;height:72px"></span></div></div>
+<div style="text-align:center;font-size:13px;color:#8F96A1">Marcador de ejemplo para la demo: cambia solo cada pocos segundos</div>
+<div style="display:flex;flex-wrap:wrap;gap:24px">
+<div class="ph" style="flex:3 1 520px;min-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px"><button class="play" aria-label="Reproducir retransmisión"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button><span>Retransmisión del canal de YouTube del club</span></div>
+<div style="flex:2 1 320px;background:var(--ink2);padding:20px;display:flex;flex-direction:column;gap:14px">
+<span class="osw" style="letter-spacing:2px">ALINEACIONES</span>
+<div class="lineups" id="lineups"></div>
+<span style="font-size:13px;color:#8F96A1">Banquillo y cuerpo técnico desplegables</span>
+</div>
+</div>
+</div></div>
+<div class="wrap" style="padding-top:56px;padding-bottom:72px;display:flex;flex-wrap:wrap;gap:32px">
+<div style="flex:3 1 520px;display:flex;flex-direction:column;gap:20px">
+<div class="row"><h2 class="h2" style="font-size:40px">Calendario</h2><div class="seg" id="seg"><button data-v="next" class="on">PRÓXIMOS</button><button data-v="past">RESULTADOS</button></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="teamFilter" style="font-size:14px;color:var(--muted)">Equipo</label><select id="teamFilter" style="padding:12px;border:1px solid #C9C4BB;background:#fff;max-width:340px"><option>Primer equipo femenino</option><option>Primer equipo masculino</option><option>Filial femenino</option><option>Juveniles</option><option>Cantera</option></select></div>
+<div style="display:flex;flex-direction:column;gap:8px" id="matches"></div>
+</div>
+<div style="flex:2 1 340px;display:flex;flex-direction:column;gap:20px">
+<h2 class="h2" style="font-size:40px">Clasificación</h2>
+<div style="background:#fff;overflow-x:auto"><table><thead><tr><th scope="col">#</th><th scope="col">Equipo</th><th scope="col">PJ</th><th scope="col">DG</th><th scope="col">PTS</th></tr></thead><tbody id="standings"></tbody></table></div>
+<span style="font-size:13px;color:var(--muted)">Datos actualizados por el administrador del club tras cada jornada.</span>
+</div>
+</div>
+</section>
+
+<!-- ================= TIENDA ================= -->
+<section class="page" id="p-tienda">
+<div class="dark"><div class="wrap" style="padding-top:40px;padding-bottom:40px;display:flex;flex-wrap:wrap;gap:32px;align-items:center">
+<div style="flex:1 1 420px;display:flex;flex-direction:column;gap:14px"><span class="kicker" style="color:#B8BEC8">TIENDA OFICIAL</span><h1 class="osw up" style="font-size:clamp(40px,5vw,60px);line-height:1;letter-spacing:0">Camiseta del ascenso</h1><p style="margin:0;font-size:18px;line-height:1.5;color:var(--soft)">Edición especial para celebrar la llegada a la Liga Guerreras Iberdrola.</p><a href="#producto" class="btn btn-a" style="align-self:flex-start">COMPRAR AHORA</a></div>
+<div class="ph lbl" style="flex:1 1 400px;min-height:260px">FOTO CAMPAÑA · camiseta del ascenso</div>
+</div></div>
+<div class="strip"><div class="wrap">
+<div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z"/></svg>Regalo o descuento en cada pedido</div>
+<div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Suma Puntos Espartana</div>
+<div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>Recogida en el pabellón o envío a toda España</div>
+<div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Pago seguro con tarjeta (Redsys)</div>
+</div></div>
+<div class="wrap shop" style="padding-top:40px;padding-bottom:72px">
+<aside><h2 class="osw" style="font-size:22px;margin-bottom:8px">CATEGORÍAS</h2><div id="cats" style="display:flex;flex-direction:column;gap:6px"></div></aside>
+<div class="main">
+<div class="row"><span><strong id="count"></strong> productos · <span id="curCat"></span></span><div style="display:flex;align-items:center;gap:8px"><label for="sort" style="font-size:14px;color:var(--muted)">Ordenar por</label><select id="sort" style="padding:10px;border:1px solid #C9C4BB;background:#fff"><option value="new">Novedades</option><option value="az">Nombre A–Z</option></select></div></div>
+<div class="grid g-auto2" id="items"></div>
+</div>
+</div>
+</section>
+
+<!-- ================= PRODUCTO ================= -->
+<section class="page" id="p-producto">
+<div class="wrap" style="padding-top:32px;padding-bottom:56px;display:flex;flex-direction:column;gap:24px">
+<div class="crumb"><a href="#tienda">Tienda</a> / Camisetas / <span id="pCrumb">Camiseta oficial 2026/27</span></div>
+<div class="pd">
+<div class="gal"><div class="phl big lbl" id="bigImg">FOTO PRINCIPAL · Frontal</div><div class="thumbs" id="thumbs"></div></div>
+<div class="info">
+<div style="display:flex;flex-direction:column;gap:8px"><span class="kicker" style="color:var(--accent)">MERCHANDISING OFICIAL</span><h1 class="osw up" style="font-size:clamp(36px,4vw,48px);line-height:1.05;letter-spacing:0" id="pName">Camiseta oficial 2026/27</h1><span class="osw" style="font-size:34px">[PRECIO] €</span><span style="font-size:15px;color:#0F6B3A;font-weight:600">● Disponible · [STOCK] unidades</span></div>
+<div style="display:flex;flex-direction:column;gap:10px"><div class="kv"><strong>Talla: <span id="sizeLbl">M</span></strong><a href="#" style="font-size:14px;text-decoration:underline">Guía de tallas</a></div><div class="sizes" id="sizes"></div></div>
+<div style="display:flex;flex-direction:column;gap:10px"><label for="custom" style="font-weight:700">Personalización (opcional)</label><input id="custom" type="text" placeholder="Nombre y dorsal" style="padding:14px;border:1px solid #C9C4BB;background:#fff"></div>
+<div style="display:flex;gap:12px"><div class="qty"><button id="dec" aria-label="Quitar una unidad">−</button><span id="qty">1</span><button id="inc" aria-label="Añadir una unidad">+</button></div><button class="btn btn-a" id="addBtn" style="flex:1;font-size:18px">AÑADIR AL CARRITO</button></div>
+<div class="dark" style="padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;gap:12px;align-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1zm0 0c2-4 6-4 6-1s-6 1-6 1z"/></svg><span><strong>Incentivo de este pedido:</strong> [REGALO O DESCUENTO]</span></div>
+<div style="display:flex;gap:12px;align-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span>Con esta compra sumas <strong>[X] Puntos Espartana</strong></span></div>
+</div>
+<div class="acc">
+<details open><summary>Descripción</summary><p>[DESCRIPCIÓN DEL PRODUCTO: tejido, composición, cuidados]</p></details>
+<details><summary>Envío y recogida</summary><p>Recogida gratuita en el Pabellón Las Espartanas o envío a domicilio en toda España; los gastos de envío corren a cargo del comprador ([PRECIO ENVÍO] €).</p></details>
+<details><summary>Pago seguro</summary><p>Pago con tarjeta mediante TPV virtual Redsys. Conexión cifrada HTTPS.</p></details>
+</div>
+</div>
+</div>
+</div>
+<div class="wrap" style="padding-bottom:72px;display:flex;flex-direction:column;gap:20px">
+<h2 class="h2" style="font-size:32px">Completa tu equipación</h2>
+<div class="grid g-auto" id="related"></div>
+</div>
+</section>
+</main>
+
+<footer class="site"><div class="wrap">
+<div class="cols">
+<div class="col"><span class="osw" style="font-size:22px;color:#fff">BM POZUELO DE CALATRAVA</span><span style="line-height:1.5">Pabellón Municipal Las Espartanas<br>Pozuelo de Calatrava, Ciudad Real</span><span>[EMAIL DEL CLUB] · [TELÉFONO]</span></div>
+<div class="col"><span class="t">EL CLUB</span><a href="#inicio" data-go="historia">Historia</a><a href="#equipos">Equipos</a><a href="#partidos">Calendario y resultados</a><a href="#inicio" data-go="socios">Socios y abonados</a></div>
+<div class="col"><span class="t">TIENDA</span><a href="#tienda">Catálogo</a><a href="#">Envíos y devoluciones</a><a href="#">Pago seguro con tarjeta</a><a href="#">Puntos Espartana</a></div>
+<form class="col" id="nlForm"><span class="t">NEWSLETTER</span><label for="nlEmail">Recibe avisos de partidos y novedades</label><div class="nl"><input id="nlEmail" type="email" placeholder="tu@email.com" required><button class="btn btn-a" style="padding:12px 16px;font-size:15px">ENVIAR</button></div></form>
+</div>
+<div class="legal"><span>© 2026 Club Balonmano Pozuelo de Calatrava · Conexión segura HTTPS · Pagos con Redsys · Mockup del Grupo Maven</span><span style="display:flex;gap:16px"><a href="#">Aviso legal</a><a href="#">Privacidad</a><a href="#">Cookies</a></span></div>
+</div></footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cart=0;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200);}
+function addCart(n,name){cart+=n;$('#cartCount').textContent=cart;toast('Añadido al carrito: '+name+(n>1?' ×'+n:''));}
+$('#cartBtn').onclick=()=>toast(cart?('Tienes '+cart+' producto'+(cart>1?'s':'')+' en el carrito'):'Tu carrito está vacío');
+
+/* ---------- routing ---------- */
+const pages=['inicio','equipos','partidos','tienda','producto'];
+let pendingScroll=null;
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(a){pendingScroll=a.dataset.go;}});
+function route(){
+  let p=(location.hash||'#inicio').slice(1);if(!pages.includes(p))p='inicio';
+  pages.forEach(x=>$('#p-'+x).classList.toggle('on',x===p));
+  document.querySelectorAll('nav.main a').forEach(a=>a.classList.toggle('cur',a.dataset.p===(p==='producto'?'tienda':p)&&!a.dataset.go));
+  $('#mainnav').classList.remove('open');$('#burger').setAttribute('aria-expanded','false');
+  if(pendingScroll){const el=document.getElementById(pendingScroll);pendingScroll=null;if(el){setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),30);return;}}
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+$('#burger').onclick=()=>{const n=$('#mainnav');n.classList.toggle('open');$('#burger').setAttribute('aria-expanded',n.classList.contains('open'));};
+
+/* ---------- inicio ---------- */
+const slides=[
+ {k:'TEMPORADA 2026/27 · LIGA GUERRERAS IBERDROLA',t:'Las Espartanas llegan a la élite',p:'Soliss BM Pozuelo de CVA debuta en la Liga Guerreras Iberdrola tras proclamarse campeón de la División de Honor Oro en mayo de 2026.',i:'FOTO DESTACADA · celebración del ascenso'},
+ {k:'TIENDA OFICIAL',t:'Ya disponible la camiseta del ascenso',p:'La edición especial que pedía la afición, en la tienda online y en el pabellón.',i:'FOTO DESTACADA · camiseta del ascenso'},
+ {k:'CANTERA',t:'Más de 200 Espartanas y Espartanos',p:'Abiertas las inscripciones de la escuela de balonmano para la temporada 2026/27.',i:'FOTO DESTACADA · escuela de balonmano'}
+];
+let slide=0;
+function showSlide(i){slide=i;const s=slides[i];$('#heroKicker').textContent=s.k;$('#heroTitle').textContent=s.t;$('#heroText').textContent=s.p;$('#heroImg').textContent=s.i;
+  $('#dots').innerHTML=slides.map((_,j)=>`<button aria-label="Noticia ${j+1}" class="${j===i?'on':''}" data-i="${j}"></button>`).join('');}
+$('#dots').onclick=e=>{const b=e.target.closest('button');if(b){showSlide(+b.dataset.i);clearInterval(sl);}};
+showSlide(0);const sl=setInterval(()=>showSlide((slide+1)%slides.length),6000);
+
+const news=[
+ {cat:'Primer equipo',title:'Presentada la camiseta especial del ascenso a la Liga Guerreras Iberdrola'},
+ {cat:'Cantera',title:'Abiertas las inscripciones de la escuela de balonmano para la temporada 2026/27'},
+ {cat:'Club',title:'Campaña de socios y abonados: [TÍTULO DE LA CAMPAÑA]'},
+ {cat:'Primer equipo',title:'Crónica: Soliss BM Pozuelo – [RIVAL]'},
+ {cat:'Cantera',title:'Resultados del fin de semana de los equipos de base'},
+ {cat:'Club',title:'Nuevo acuerdo de patrocinio con [PATROCINADOR]'}
+];
+let newsCat='Todas';
+function renderNews(){
+  $('#newsChips').innerHTML=['Todas','Primer equipo','Cantera','Club'].map(c=>`<button class="chip ${c===newsCat?'on':''}" data-c="${c}">${c}</button>`).join('');
+  const list=(newsCat==='Todas'?news:news.filter(n=>n.cat===newsCat)).slice(0,3);
+  $('#newsGrid').innerHTML=list.map(n=>`<a href="#inicio" data-go="noticias" class="card"><div class="phl img lbl" style="font-size:12px">Foto de la noticia</div><div class="b"><div class="kicker cat" style="font-size:13px;letter-spacing:2px">${esc(n.cat.toUpperCase())}</div><h3 style="font-size:21px;line-height:1.3">${esc(n.title)}</h3><div style="font-size:14px;color:var(--muted)">[FECHA]</div></div></a>`).join('');
+}
+$('#newsChips').onclick=e=>{const b=e.target.closest('button');if(b){newsCat=b.dataset.c;renderNews();}};
+renderNews();
+
+const teamsHome=[['Primer equipo femenino','Liga Guerreras Iberdrola',0],['Primer equipo masculino','Primera Nacional',1],['Filial femenino','[CATEGORÍA A CONFIRMAR CON EL CLUB]',2],['Juvenil femenino','Campeón de España 2022',3],['Juvenil masculino','[COMPETICIÓN]',4],['Cantera y escuela','Alevín · Infantil · Cadete',5]];
+$('#homeTeams').innerHTML=teamsHome.map(t=>`<a href="#equipos" class="ph team" data-team="${t[2]}"><span style="font-size:12px;letter-spacing:1px">FOTO DE EQUIPO</span><b>${t[0]}</b><span style="font-size:15px;color:#E3E6EA">${t[1]}</span></a>`).join('');
+$('#homeTeams').addEventListener('click',e=>{const a=e.target.closest('a');if(a){selTeam=+a.dataset.team;renderTeam();}});
+
+const products=[
+ {cat:'Camisetas',name:'Camiseta oficial 2026/27',variant:'Tallas XS–XXL · infantil',isNew:true},
+ {cat:'Camisetas',name:'Camiseta del ascenso',variant:'Edición especial · tallas S–XXL',isNew:true},
+ {cat:'Bufandas',name:'Bufanda Las Espartanas',variant:'Talla única',isNew:false},
+ {cat:'Chándal',name:'Chándal oficial del club',variant:'Adulto e infantil',isNew:false},
+ {cat:'Mochilas',name:'Mochila del club',variant:'Talla única',isNew:false},
+ {cat:'Toallas',name:'Toalla Las Espartanas',variant:'[MEDIDAS]',isNew:true},
+ {cat:'Tazas',name:'Taza del club',variant:'Cerámica',isNew:true},
+ {cat:'Chapas y llaveros',name:'Pack de chapas',variant:'[Nº] unidades',isNew:false},
+ {cat:'Chapas y llaveros',name:'Llavero con escudo',variant:'Metálico',isNew:false}
+];
+$('#homeProducts').innerHTML=[0,1,2,6].map(i=>`<a href="#producto" class="prod-d" data-prod="${i}"><div class="ph img">Foto de producto</div><div class="b"><span style="font-weight:600;font-size:17px">${products[i].name}</span><span class="price">[PRECIO] €</span></div></a>`).join('');
+
+const timeline=[['2009','Fundación del club en torno a un proyecto de cantera impulsado por Eusebio Angulo.'],['2021','Subcampeonas de España en categoría juvenil femenina.'],['2022','Campeonas de España juveniles.'],['2026','Campeonas de División de Honor Oro y ascenso a la Liga Guerreras Iberdrola.']];
+$('#timeline').innerHTML=timeline.map(t=>`<div><b>${t[0]}</b><span>${t[1]}</span></div>`).join('');
+$('#insta').innerHTML=[1,2,3,4,5,6].map(n=>`<div class="phl lbl" style="font-size:12px">Publicación ${n}</div>`).join('');
+$('#nlForm').onsubmit=e=>{e.preventDefault();toast('¡Gracias! Te avisaremos de cada partido.');e.target.reset();};
+
+/* ---------- equipos ---------- */
+const teams=[
+ {short:'Femenino',name:'Primer equipo femenino',comp:'LIGA GUERRERAS IBERDROLA',sponsor:'Soliss BM Pozuelo de CVA',photos:true,g:'f'},
+ {short:'Masculino',name:'Primer equipo masculino',comp:'PRIMERA NACIONAL',sponsor:'[NOMBRE DE PATROCINIO]',photos:true,g:'m'},
+ {short:'Filial fem.',name:'Filial femenino sénior',comp:'[CATEGORÍA A CONFIRMAR]',sponsor:'[NOMBRE DE PATROCINIO]',photos:true,g:'f'},
+ {short:'Juvenil fem.',name:'Juvenil femenino',comp:'CAMPEÓN DE ESPAÑA 2022',sponsor:'',photos:true,g:'f'},
+ {short:'Juvenil masc.',name:'Juvenil masculino',comp:'[COMPETICIÓN]',sponsor:'',photos:true,g:'m'},
+ {short:'Cadete',name:'Cadete',comp:'CANTERA',sponsor:'',photos:false},
+ {short:'Infantil',name:'Infantil',comp:'CANTERA',sponsor:'',photos:false},
+ {short:'Alevín',name:'Alevín y escuela',comp:'CANTERA',sponsor:'',photos:false}
+];
+const positions=['Portería','Central','Lateral izquierdo','Lateral derecho','Extremo izquierdo','Extremo derecho','Pivote'];
+let selTeam=0;
+function renderTeam(){
+  const t=teams[selTeam];
+  $('#teamTabs').innerHTML=teams.map((x,i)=>`<button role="tab" aria-selected="${i===selTeam}" class="tab ${i===selTeam?'on':''}" data-i="${i}">${x.short}</button>`).join('');
+  $('#tCrumb').textContent=t.name;$('#tName').textContent=t.name;$('#tComp').textContent=t.comp;$('#tSponsor').textContent=t.sponsor;
+  $('#tPhoto').textContent='FOTO OFICIAL DEL EQUIPO · '+t.name;
+  const ps=Array.from({length:14},(_,i)=>({num:i+1,pos:positions[i%7]}));
+  if(t.photos){
+    $('#roster').innerHTML=`<div class="grid g-auto2">${ps.map(p=>`<a href="#equipos" class="player"><div class="phl img"><span style="font-size:12px">Foto ${t.g==='m'?'jugador':'jugadora'}</span><span class="num">${p.num}</span></div><div class="b"><span style="font-weight:700;font-size:17px">[NOMBRE Y APELLIDOS]</span><span style="font-size:14px;color:var(--muted)">${p.pos}</span><span style="font-size:13px;color:#3A404B">Partidos [—] · Goles [—]</span></div></a>`).join('')}</div>`;
+  }else{
+    $('#roster').innerHTML=`<div class="card" style="padding:24px;display:flex;flex-direction:column;gap:16px"><div class="note"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span>En los equipos de base solo se publica la foto de equipo y el nombre de cada jugador/a (sin fotos individuales de menores de 16 años).</span></div><div class="namelist">${ps.map(p=>`<div><span>${p.num}</span><span>[NOMBRE Y APELLIDOS]</span></div>`).join('')}</div></div>`;
+  }
+}
+$('#teamTabs').onclick=e=>{const b=e.target.closest('button');if(b){selTeam=+b.dataset.i;renderTeam();}};
+renderTeam();
+
+/* ---------- partidos ---------- */
+const pos=['POR','CEN','LI','LD','EI','ED','PIV'];
+const col=n=>`<div><span class="hd">${n}</span>${pos.map(p=>`<span><strong>[Nº]</strong> · [JUGADORA] <span style="color:#8F96A1">${p}</span></span>`).join('')}</div>`;
+$('#lineups').innerHTML=col('Soliss BM Pozuelo')+col('[RIVAL]');
+let view='next';const us='Soliss BM Pozuelo';
+function renderMatches(){
+  const m=[1,2,3,4,5].map(k=>{const home=k%2===1;return view==='next'
+   ?{j:k+5,h:home?us:'[RIVAL]',a:home?'[RIVAL]':us,mid:'VS',v:home?'Pabellón Las Espartanas':'[PABELLÓN RIVAL]',cta:k===1?'VER EN DIRECTO':'AÑADIR AL CALENDARIO'}
+   :{j:k,h:home?us:'[RIVAL]',a:home?'[RIVAL]':us,mid:'[00]-[00]',v:home?'Pabellón Las Espartanas':'[PABELLÓN RIVAL]',cta:'CRÓNICA Y VÍDEO'};});
+  $('#matches').innerHTML=m.map(x=>`<div class="match"><div style="display:flex;flex-direction:column;min-width:110px"><span class="osw" style="font-size:13px;color:var(--muted)">JORNADA [${x.j}]</span><span style="font-weight:700">[FECHA] · [HORA]</span></div><div class="vsx"><span>${x.h}</span><span class="mid">${x.mid}</span><span>${x.a}</span></div><span style="font-size:14px;color:#3A404B">${x.v}</span><button class="btn btn-o cta" style="padding:10px 14px;font-size:14px;border-width:1px">${x.cta}</button></div>`).join('');
+  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+}
+$('#seg').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;renderMatches();}};
+$('#matches').onclick=e=>{const b=e.target.closest('.cta');if(!b)return;if(b.textContent==='VER EN DIRECTO')window.scrollTo({top:0,behavior:'smooth'});else toast(b.textContent==='AÑADIR AL CALENDARIO'?'Partido añadido a tu calendario':'Abriendo crónica…');};
+$('#teamFilter').onchange=e=>toast('Mostrando: '+e.target.value);
+renderMatches();
+$('#standings').innerHTML=Array.from({length:8},(_,i)=>`<tr class="${i===4?'us':''}"><td>${i+1}</td><td>${i===4?us:'[EQUIPO]'}</td><td>[—]</td><td>[—]</td><td>[—]</td></tr>`).join('');
+let sH=24,sA=22,min=41,sec=12;
+setInterval(()=>{sec+=7;if(sec>=60){sec-=60;min++;}if(min>=60){min=31;sec=0;sH=24;sA=22;}
+ if(Math.random()<.18){Math.random()<.55?sH++:sA++;}
+ $('#sH').textContent=sH;$('#sA').textContent=sA;$('#clock').textContent='2ª PARTE '+min+':'+String(sec).padStart(2,'0');},3000);
+
+/* ---------- tienda ---------- */
+const cats=['Todo','Camisetas','Bufandas','Chándal','Mochilas','Toallas','Tazas','Chapas y llaveros'];
+let cat='Todo',sort='new';
+function renderShop(){
+  $('#cats').innerHTML=cats.map(c=>`<button class="${c===cat?'on':''}" data-c="${c}">${c}</button>`).join('');
+  let list=products.map((p,i)=>({...p,i})).filter(p=>cat==='Todo'||p.cat===cat);
+  if(sort==='az')list.sort((a,b)=>a.name.localeCompare(b.name,'es'));else list.sort((a,b)=>(b.isNew-a.isNew)||a.i-b.i);
+  $('#count').textContent=list.length;$('#curCat').textContent=cat;
+  $('#items').innerHTML=list.map(p=>`<div class="item"><a href="#producto" class="phl img" data-prod="${p.i}">${p.isNew?'<span class="new">NUEVO</span>':'<span></span>'}<span style="font-size:12px">Foto de producto</span></a><div class="b"><span style="font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">${p.cat}</span><a href="#producto" data-prod="${p.i}" style="font-weight:700;font-size:17px">${p.name}</a><span style="font-size:14px;color:#3A404B">${p.variant}</span><div class="ft"><span class="price" style="font-size:22px">[PRECIO] €</span><button class="add" data-add="${p.i}" aria-label="Añadir ${esc(p.name)} al carrito"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div></div>`).join('');
+}
+$('#cats').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.c;renderShop();}};
+$('#sort').onchange=e=>{sort=e.target.value;renderShop();};
+$('#items').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)addCart(1,products[+b.dataset.add].name);});
+renderShop();
+
+/* ---------- producto ---------- */
+let prod=0,size='M',qty=1,view2=0;
+const views=['Frontal','Espalda','Detalle','Puesta'];
+document.addEventListener('click',e=>{const a=e.target.closest('[data-prod]');if(a){prod=+a.dataset.prod;renderProduct();}});
+function renderProduct(){
+  const p=products[prod];$('#pName').textContent=p.name;$('#pCrumb').textContent=p.name;
+  document.querySelector('#p-producto .crumb').childNodes[2].textContent=' / '+p.cat+' / ';
+  const sizes=p.cat==='Camisetas'||p.cat==='Chándal'?['XS','S','M','L','XL','XXL','Infantil']:['Única'];
+  if(!sizes.includes(size))size=sizes[Math.min(2,sizes.length-1)];
+  $('#sizes').innerHTML=sizes.map(s=>`<button aria-pressed="${s===size}" class="${s===size?'on':''}" data-s="${s}">${s}</button>`).join('');
+  $('#sizeLbl').textContent=size;$('#qty').textContent=qty;
+  $('#thumbs').innerHTML=views.map((v,i)=>`<button class="phl ${i===view2?'on':''}" data-v="${i}" aria-label="Ver ${v}">${v}</button>`).join('');
+  $('#bigImg').textContent='FOTO PRINCIPAL · '+views[view2];
+  $('#related').innerHTML=products.map((x,i)=>({...x,i})).filter(x=>x.i!==prod).slice(2,6).map(x=>`<a href="#producto" class="card" data-prod="${x.i}" style="display:flex;flex-direction:column"><div class="phl" style="height:200px"></div><div style="padding:14px 16px;display:flex;flex-direction:column;gap:4px"><span style="font-weight:700">${x.name}</span><span class="price">[PRECIO] €</span></div></a>`).join('');
+}
+$('#sizes').onclick=e=>{const b=e.target.closest('button');if(b){size=b.dataset.s;renderProduct();}};
+$('#thumbs').onclick=e=>{const b=e.target.closest('button');if(b){view2=+b.dataset.v;renderProduct();}};
+$('#inc').onclick=()=>{qty=Math.min(qty+1,10);renderProduct();};
+$('#dec').onclick=()=>{qty=Math.max(qty-1,1);renderProduct();};
+$('#addBtn').onclick=()=>{addCart(qty,products[prod].name+' (talla '+size+')');qty=1;renderProduct();};
+renderProduct();
+
+route();
+})();
+</script>
+</body>
+</html>

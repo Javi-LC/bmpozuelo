@@ -1,0 +1,737 @@
+{
+  "source": "Material facilitado el 14/10/2026; guía RFEBM 2026/27, páginas 76–80 y Extras.txt",
+  "images": {
+    "club-poster": {
+      "file": "images/club-poster.webp",
+      "source": "Guía RFEBM, página 76",
+      "sha256": "56b68c9fb3baed0d10b67559b4d58db809f5f0060c483712f832a6c8ee08e336"
+    },
+    "club-crest": {
+      "file": "images/club-crest.png",
+      "source": "Guía RFEBM, página 77",
+      "sha256": "5ec0df278476972ad6966714c3d2b4afae67b735de652f6df37d708f9bda9f65"
+    },
+    "player-1": {
+      "file": "images/player-1.webp",
+      "source": "assets/SOLISS_POZUELO-FOTOS GUIA-20261014T063800Z-1-001/SOLISS_POZUELO-FOTOS GUIA/1-PAULA_QUILES.jpg",
+      "sha256": "10648f2634aa4f7eaeb88088654f390139aacbb838b36a5c8d2a849ef09b8466"
+    },
+    "player-2": {
+      "file": "images/player-2.webp",
+      "source": "assets/SOLISS_POZUELO-FOTOS GUIA-20261014T063800Z-1-001/SOLISS_POZUELO-FOTOS GUIA/2-VIOLETA_TRIGUERO.jpg",
+      "sha256": "89383c70c8c9fac9fac3a5203605fc9eba89de1fe283bf63d7fbc82103a276af"
+    },
+    "player-3": {
+      "file": "images/player-3.webp",
+      "source": "assets/SOLISS_POZUELO-FOTOS GUIA-20261014T063800Z-1-001/SOLISS_POZUELO-FOTOS GUIA/3-MARIA_LAGUNA.jpg",
+      "sha256": "3a75a1b508a968c7a158856e0a93722b60838c6d5f7447d5a5cde893766aea1c"
+    },
+    "player-4": {
+      "file": "images/player-4.webp",
+      "source": "assets/SOLISS_POZUELO-FOTOS GUIA-20261014T063800Z-1-001/SOLISS_POZUELO-FOTOS GUIA/4-DANIELA_VAUCHER.jpg",
+      "sha256": "ea1b9363967105225be03c738ded5ef9e392886964bfaa3a34d3efa49b340958"
+    },
+    "player-7": {
+      "file": "images/player-7.webp",
+      "source": "assets/SOLISS_POZUELO-FOTOS GUIA-20261014T063800Z-1-001/SOLISS_POZUELO-FOTOS GUIA/7-PAULA_MOYA.jpg",
+      "sha256": "5f73c5097d1331affbb78c6ab7775b663a51c6cc79a92e7f9dbe630e6b2998b2"
+    },
+    "player-9": {
+      "file": "images/player-9.webp",
+      "source": "assets/SOLISS_POZUELO-FOTOS GUIA-20261014T063800Z-1-001/SOLISS_POZUELO-FOTOS GUIA/9-MARTINA_LAYUS.jpg",
+      "sha256": "5b72258256d43f3baf2ad1e5acca79f4fa5b14f59eb3fb5d073da929eb5237dd"
+    },
+    "player-11": {
+      "file": "images/player-11.webp",
+      "source": "assets/SOLISS_POZUELO-FOTOS GUIA-20261014T063800Z-1-001/SOLISS_POZUELO-FOTOS GUIA/11-NOELIA_DELFA.jpg",
+      "sha256": "2dd83d54b11fccee25e96c170c13f2b7544f45f60bc5be84ce4bb991d2484016"
+    },
+    "player-13": {
+      "file": "images/player-13.webp",
+      "source": "assets/SOLISS_POZUELO-FOTOS GUIA-20261014T063800Z-1-001/SOLISS_POZUELO-FOTOS GUIA/13-SOL_AZCUNE.jpg",
+      "sha256": "79f5442f360524dfc3dfc436dfde2600c781c68e008c36b32efa62c67644e90a"
+    },
+    "player-16": {
+      "file": "images/player-16.webp",
+      "source": "assets/SOLISS_POZUELO-FOTOS GUIA-20261014T063800Z-1-001/SOLISS_POZUELO-FOTOS GUIA/16-ELENA_DIAZ.jpg",
+      "sha256": "c0a8f268a602ed27ca927994d628e7d80210ae452d3510a88c0a8400662041ec"
+    },
+    "player-17": {
+      "file": "images/player-17.webp",
+      "source": "assets/SOLISS_POZUELO-FOTOS GUIA-20261014T063800Z-1-001/SOLISS_POZUELO-FOTOS GUIA/17-ANDREA_SUAREZ.jpg",
+      "sha256": "0f85a93369a77cbc372afc86f5caed125d81372c55a6d468e42d922992d04ba1"
+    },
+    "player-18": {
+      "file": "images/player-18.webp",
+      "source": "assets/SOLISS_POZUELO-FOTOS GUIA-20261014T063800Z-1-001/SOLISS_POZUELO-FOTOS GUIA/18-LUCIA_CHUMILLAS.jpg",
+      "sha256": "95e0c90bcb8e288d38b6d72fb308470e3a6ff59f2b74770ed6c5558812420dce"
+    },
+    "player-20": {
+      "file": "images/player-20.webp",
+      "source": "assets/SOLISS_POZUELO-FOTOS GUIA-20261014T063800Z-1-001/SOLISS_POZUELO-FOTOS GUIA/20-MARIA_MONTORO.jpg",
+      "sha256": "542b99757d7becb0cf733d08dc4b3cc28fc88e554e1bcb462e4d5c711f53e3f3"
+    },
+    "player-22": {
+      "file": "images/player-22.webp",
+      "source": "assets/SOLISS_POZUELO-FOTOS GUIA-20261014T063800Z-1-001/SOLISS_POZUELO-FOTOS GUIA/22-DAVINIA_SOBRINO.jpg",
+      "sha256": "176ebd1db900346c6bad0547113ffa631b40846014d167e864d248c773436ef2"
+    },
+    "player-23": {
+      "file": "images/player-23.webp",
+      "source": "assets/SOLISS_POZUELO-FOTOS GUIA-20261014T063800Z-1-001/SOLISS_POZUELO-FOTOS GUIA/23-MARTINA_HOH.jpg",
+      "sha256": "ed3f49da5b274d740110e65ad1020308b89b479ebccd6b849f74bb540b706ce1"
+    },
+    "player-25": {
+      "file": "images/player-25.webp",
+      "source": "assets/SOLISS_POZUELO-FOTOS GUIA-20261014T063800Z-1-001/SOLISS_POZUELO-FOTOS GUIA/25-ANTONIA_SANCHEZ.jpg",
+      "sha256": "db52b185a114583cf87bf94eeb3b56161028ebe3571c311d31cdea6f3200f84e"
+    },
+    "player-26": {
+      "file": "images/player-26.webp",
+      "source": "assets/SOLISS_POZUELO-FOTOS GUIA-20261014T063800Z-1-001/SOLISS_POZUELO-FOTOS GUIA/26-LUCIA_DALLE_CRODE.jpg",
+      "sha256": "477d65ffdbdc134561480a78987b2f452df659ae8ae994cdd4c110a0225a6189"
+    },
+    "player-94": {
+      "file": "images/player-94.webp",
+      "source": "assets/SOLISS_POZUELO-FOTOS GUIA-20261014T063800Z-1-001/SOLISS_POZUELO-FOTOS GUIA/94-SOFIA_BALLADA.jpg",
+      "sha256": "1a3a3e22bc90e9e3cd9cc0f2591aaecba2d36a0ef87370d6021e056f34f9c038"
+    },
+    "sponsor-soliss": {
+      "file": "images/sponsor-soliss.webp",
+      "source": "assets/drive-download-20261014T063952Z-1-001/soliss/soliss.svg",
+      "sha256": "9aeac4de4286a161e221f2b0dd00cfc124e2962468a9ac0b48992bd70cc0e5bb"
+    },
+    "sponsor-ayuntamiento": {
+      "file": "images/sponsor-ayuntamiento.webp",
+      "source": "assets/drive-download-20261014T063952Z-1-001/AytoPozuelo.svg",
+      "sha256": "413bd5732301196a334b3241f1e02a310a1aaf81561b5bc90e2a3a4e284f95c2"
+    },
+    "sponsor-diputacion": {
+      "file": "images/sponsor-diputacion.webp",
+      "source": "assets/drive-download-20261014T063952Z-1-001/diputacion/nuevolodiputa-color.svg",
+      "sha256": "28b7c668c1895f2f9c89417d50d97d7c171f6d4c753c6de7ef791d50339433c0"
+    },
+    "sponsor-jccm": {
+      "file": "images/sponsor-jccm.webp",
+      "source": "assets/drive-download-20261014T063952Z-1-001/jccm/logo_jccm/LOGO JCCM/LOGO JCCM.png",
+      "sha256": "6e6f59eae8f1fbe7b53baeb6df8e51f61deb37f199c9c8cea422c4859c219a0d"
+    },
+    "sponsor-limobel": {
+      "file": "images/sponsor-limobel.webp",
+      "source": "assets/drive-download-20261014T063952Z-1-001/limobel-logo.svg",
+      "sha256": "4329b23e92eca49f2157189cc0a159bc0d7b1baf7bc06b5a56bf47f08c4a7faa"
+    },
+    "sponsor-enermat": {
+      "file": "images/sponsor-enermat.webp",
+      "source": "assets/drive-download-20261014T063952Z-1-001/EnermatV.svg",
+      "sha256": "1b94bb771df382f9a29e0c48c745fae4968f14cff1f784238256231eb5dc7722"
+    },
+    "sponsor-fisiomar": {
+      "file": "images/sponsor-fisiomar.webp",
+      "source": "assets/drive-download-20261014T063952Z-1-001/Fisiomar.svg",
+      "sha256": "c9c3d05f6f79d2a664e7d776a3f06c16c42f358b28cc08038b9bf5444bea9674"
+    },
+    "sponsor-croqueta": {
+      "file": "images/sponsor-croqueta.webp",
+      "source": "assets/drive-download-20261014T063952Z-1-001/DOÑA CROQUETA.png",
+      "sha256": "df5ef6097ea629aa035cf9a2dddecbdfd110b1ced5976488fe5998c8369f4ba4"
+    },
+    "sponsor-agritasa": {
+      "file": "images/sponsor-agritasa.webp",
+      "source": "assets/drive-download-20261014T063952Z-1-001/Hyundai_AgritasaR.svg",
+      "sha256": "513664a054a2aa15d022f0bc9a90f42591504c6241afd73a2d0e40689fc083ae"
+    },
+    "sponsor-calatrava": {
+      "file": "images/sponsor-calatrava.webp",
+      "source": "assets/drive-download-20261014T063952Z-1-001/CALATRAVA/CalatravaSabor.png",
+      "sha256": "f8a0eddcfb708990ba00c24d0cf7dc12d2466a123a90a53c4b34242d0a7f878e"
+    },
+    "sponsor-cardiorreal": {
+      "file": "images/sponsor-cardiorreal.webp",
+      "source": "assets/drive-download-20261014T063952Z-1-001/Cardiorreal.svg",
+      "sha256": "cfa7e1e49c6ad4ac80a79721a8ebf792200cab6f920818092bcc323d3c797e3b"
+    },
+    "sponsor-nimon": {
+      "file": "images/sponsor-nimon.webp",
+      "source": "assets/drive-download-20261014T063952Z-1-001/Nimon.svg",
+      "sha256": "2edfa68a39322a7c2da71560c9793d29b332696ec5c1b154954bd402120506c5"
+    },
+    "sponsor-pistachero": {
+      "file": "images/sponsor-pistachero.webp",
+      "source": "assets/drive-download-20261014T063952Z-1-001/ELPISTACHERO.svg",
+      "sha256": "6f0eefa4614a7072f5bf644b3e6aab9e1bb5aa9ef799d54383fe82b5012e1614"
+    },
+    "sponsor-soldaming": {
+      "file": "images/sponsor-soldaming.webp",
+      "source": "assets/drive-download-20261014T063952Z-1-001/SoldamingSq.svg",
+      "sha256": "64299ee6f745cabba5ca32703ecf2583169035c1813a37c2298553f95c9274e1"
+    },
+    "sponsor-profuego": {
+      "file": "images/sponsor-profuego.webp",
+      "source": "assets/drive-download-20261014T063952Z-1-001/Profuego/Profuego1.svg",
+      "sha256": "6951d2df1745d343ea81ba83dd2d89cd83d72521b16cc5ca570052d836ad48fa"
+    },
+    "sponsor-bodegas-lozano": {
+      "file": "images/sponsor-bodegas-lozano.webp",
+      "source": "assets/drive-download-20261014T063952Z-1-001/BodegasLozanoN.svg",
+      "sha256": "83c9359b6cdd971ac0ad192aacbe55d4d91c3dc88b73b80d81661c55b094aea5"
+    },
+    "sponsor-rentacar": {
+      "file": "images/sponsor-rentacar.webp",
+      "source": "assets/drive-download-20261014T063952Z-1-001/Rentacar.svg",
+      "sha256": "a4f94eb08c41d8038a7c53aab797aa2c4ad2107b5a82ae4fe8949cfb897619bf"
+    },
+    "sponsor-farmacia": {
+      "file": "images/sponsor-farmacia.webp",
+      "source": "assets/drive-download-20261014T063952Z-1-001/FarmaciaSanchezRuiz.svg",
+      "sha256": "89a2e9d9f881354f8043c542573e73cc01d6d90bb33b5fd1400e59c66d80df6c"
+    },
+    "sponsor-uclm": {
+      "file": "images/sponsor-uclm.webp",
+      "source": "assets/drive-download-20261014T063952Z-1-001/UCLM/Variante 2/LOGOMARCA_UCLM_2021.png",
+      "sha256": "c977765b9a611646dc749d8516e348c4baf064f8ca92bd08c782f188ab67609a"
+    },
+    "opponent-0": {
+      "file": "images/opponent-0.webp",
+      "source": "assets/LGI-20261014T063902Z-1-001/LGI/CostaDelSol.svg",
+      "sha256": "588b57b3fc5c6175206638d72a1161a1b11f81bfe87cd3ecc95ccb3c0945100e"
+    },
+    "opponent-1": {
+      "file": "images/opponent-1.webp",
+      "source": "assets/LGI-20261014T063902Z-1-001/LGI/lobas_ovd.svg",
+      "sha256": "9c794003037e32e41a7c2413d37bf0cee704d3886ea97f362f86e83e8e12c27e"
+    },
+    "opponent-2": {
+      "file": "images/opponent-2.webp",
+      "source": "assets/LGI-20261014T063902Z-1-001/LGI/BeraBeraW.svg",
+      "sha256": "938c2d436b58559e9ed3629260c1addb06036d8abbe3e06e247d9d32105f2e83"
+    },
+    "opponent-3": {
+      "file": "images/opponent-3.webp",
+      "source": "assets/LGI-20261014T063902Z-1-001/LGI/SportingRioja.svg",
+      "sha256": "ac05aba54e887d6cbe1003d7e83b8c4338b04becc0cbdd77b5b7165cb538c670"
+    },
+    "opponent-4": {
+      "file": "images/opponent-4.webp",
+      "source": "assets/LGI-20261014T063902Z-1-001/LGI/Elda.svg",
+      "sha256": "3c0df30ac854e0cf800ddfcef6797f096e12a55d6863c094eddd34f30a52ebae"
+    },
+    "opponent-5": {
+      "file": "images/opponent-5.webp",
+      "source": "assets/LGI-20261014T063902Z-1-001/LGI/Morvedre.svg",
+      "sha256": "61ef7b85d6fb520b203aac9e9be5bd46043f276b43161fda211a859fa8d75ee0"
+    },
+    "opponent-6": {
+      "file": "images/opponent-6.webp",
+      "source": "assets/LGI-20261014T063902Z-1-001/LGI/GranCanaria.svg",
+      "sha256": "e8e9328fe5efc6d2111e1969773849029b8a36c2c10fe238ed47b8966403464e"
+    },
+    "opponent-7": {
+      "file": "images/opponent-7.webp",
+      "source": "assets/LGI-20261014T063902Z-1-001/LGI/Elche_CF_logo.svg",
+      "sha256": "fb958c96c0ed817b803e13c02360196ba58db5a42b11629c04262f6b34735b88"
+    },
+    "opponent-8": {
+      "file": "images/opponent-8.webp",
+      "source": "assets/LGI-20261014T063902Z-1-001/LGI/PorriÑoW.svg",
+      "sha256": "5b766fc18c94736be66164ad0529cd2c0545e529f263038daf4676f85fabe370"
+    },
+    "opponent-9": {
+      "file": "images/opponent-9.webp",
+      "source": "assets/LGI-20261014T063902Z-1-001/LGI/Zonzamas_Lanzarote.svg",
+      "sha256": "38d19ce110a1174b002e94d6314f45a6bcc4eb17f012e2f18dea4cba338224c3"
+    },
+    "opponent-10": {
+      "file": "images/opponent-10.webp",
+      "source": "assets/LGI-20261014T063902Z-1-001/LGI/AtleticoGuardes.svg",
+      "sha256": "6649ea32d009e5ace3c6c3047cc188380c119c446bd5092c13c139598b526a80"
+    },
+    "opponent-11": {
+      "file": "images/opponent-11.webp",
+      "source": "assets/LGI-20261014T063902Z-1-001/LGI/BetiOnak.svg",
+      "sha256": "fcd11e1e22efa9e08d633c4e5adc417e5932910d1dc87b6ccb78b350e4164dae"
+    },
+    "opponent-12": {
+      "file": "images/opponent-12.webp",
+      "source": "assets/LGI-20261014T063902Z-1-001/LGI/Granollers.svg",
+      "sha256": "bf219dcaa9fa42f1890b18a3c9eed23bad88ed7d288ad525f6e418d68d1034a8"
+    }
+  },
+  "roster": [
+    {
+      "number": 1,
+      "name": "Paula Quiles",
+      "position": "Portería",
+      "image": "player-1"
+    },
+    {
+      "number": 2,
+      "name": "Violeta Triguero",
+      "position": "",
+      "image": "player-2"
+    },
+    {
+      "number": 3,
+      "name": "María Laguna",
+      "position": "",
+      "image": "player-3"
+    },
+    {
+      "number": 4,
+      "name": "Daniela Vaucher",
+      "position": "",
+      "image": "player-4"
+    },
+    {
+      "number": 7,
+      "name": "Paula Moya",
+      "position": "",
+      "image": "player-7"
+    },
+    {
+      "number": 9,
+      "name": "Martina Layus",
+      "position": "",
+      "image": "player-9"
+    },
+    {
+      "number": 11,
+      "name": "Noelia Delfa",
+      "position": "Central",
+      "image": "player-11"
+    },
+    {
+      "number": 13,
+      "name": "Sol Azcune",
+      "position": "Pivote",
+      "image": "player-13"
+    },
+    {
+      "number": 16,
+      "name": "Elena Díaz",
+      "position": "",
+      "image": "player-16"
+    },
+    {
+      "number": 17,
+      "name": "Andrea Suárez",
+      "position": "Portería",
+      "image": "player-17"
+    },
+    {
+      "number": 18,
+      "name": "Lucía Chumillas",
+      "position": "Extremo",
+      "image": "player-18"
+    },
+    {
+      "number": 20,
+      "name": "María Montoro",
+      "position": "",
+      "image": "player-20"
+    },
+    {
+      "number": 22,
+      "name": "Davinia Sobrino",
+      "position": "",
+      "image": "player-22"
+    },
+    {
+      "number": 23,
+      "name": "Martina Hoh",
+      "position": "Lateral",
+      "image": "player-23"
+    },
+    {
+      "number": 25,
+      "name": "Antonia Sánchez “Mini”",
+      "position": "",
+      "image": "player-25"
+    },
+    {
+      "number": 26,
+      "name": "Lucía Dalle Crode",
+      "position": "Extremo",
+      "image": "player-26"
+    },
+    {
+      "number": 94,
+      "name": "Sofía Ballada",
+      "position": "Lateral",
+      "image": "player-94"
+    }
+  ],
+  "sponsors": [
+    {
+      "slug": "soliss",
+      "name": "Soliss",
+      "image": "sponsor-soliss"
+    },
+    {
+      "slug": "ayuntamiento",
+      "name": "Ayuntamiento de Pozuelo de Calatrava",
+      "image": "sponsor-ayuntamiento"
+    },
+    {
+      "slug": "diputacion",
+      "name": "Diputación de Ciudad Real",
+      "image": "sponsor-diputacion"
+    },
+    {
+      "slug": "jccm",
+      "name": "Junta de Comunidades de Castilla-La Mancha",
+      "image": "sponsor-jccm"
+    },
+    {
+      "slug": "limobel",
+      "name": "Limobel",
+      "image": "sponsor-limobel"
+    },
+    {
+      "slug": "enermat",
+      "name": "Enermat Renovables",
+      "image": "sponsor-enermat"
+    },
+    {
+      "slug": "fisiomar",
+      "name": "Fisiomar",
+      "image": "sponsor-fisiomar"
+    },
+    {
+      "slug": "croqueta",
+      "name": "Doña Croqueta",
+      "image": "sponsor-croqueta"
+    },
+    {
+      "slug": "agritasa",
+      "name": "Hyundai Agritasa",
+      "image": "sponsor-agritasa"
+    },
+    {
+      "slug": "calatrava",
+      "name": "Campo de Calatrava",
+      "image": "sponsor-calatrava"
+    },
+    {
+      "slug": "cardiorreal",
+      "name": "Cardiorreal",
+      "image": "sponsor-cardiorreal"
+    },
+    {
+      "slug": "nimon",
+      "name": "Nimon",
+      "image": "sponsor-nimon"
+    },
+    {
+      "slug": "pistachero",
+      "name": "El Pistachero",
+      "image": "sponsor-pistachero"
+    },
+    {
+      "slug": "soldaming",
+      "name": "Soldaming",
+      "image": "sponsor-soldaming"
+    },
+    {
+      "slug": "profuego",
+      "name": "Profuego",
+      "image": "sponsor-profuego"
+    },
+    {
+      "slug": "bodegas-lozano",
+      "name": "Bodegas Lozano",
+      "image": "sponsor-bodegas-lozano"
+    },
+    {
+      "slug": "rentacar",
+      "name": "Rentacar",
+      "image": "sponsor-rentacar"
+    },
+    {
+      "slug": "farmacia",
+      "name": "Farmacia Sánchez Ruiz",
+      "image": "sponsor-farmacia"
+    },
+    {
+      "slug": "uclm",
+      "name": "Universidad de Castilla-La Mancha",
+      "image": "sponsor-uclm"
+    }
+  ],
+  "calendar": [
+    {
+      "round": 1,
+      "date": "09/09/26",
+      "home": true,
+      "opponent": "Costa del Sol Málaga",
+      "badge": "opponent-0"
+    },
+    {
+      "round": 2,
+      "date": "12/09/26",
+      "home": false,
+      "opponent": "Lobas Alimerka Oviedo",
+      "badge": "opponent-1"
+    },
+    {
+      "round": 3,
+      "date": "16/09/26",
+      "home": true,
+      "opponent": "Super Amara Bera Bera",
+      "badge": "opponent-2"
+    },
+    {
+      "round": 4,
+      "date": "03/10/26",
+      "home": false,
+      "opponent": "Grafometal S. La Rioja",
+      "badge": "opponent-3"
+    },
+    {
+      "round": 5,
+      "date": "10/10/26",
+      "home": true,
+      "opponent": "Elda Prestigio",
+      "badge": "opponent-4"
+    },
+    {
+      "round": 6,
+      "date": "14/10/26",
+      "home": false,
+      "opponent": "Balonmano Morvedre",
+      "badge": "opponent-5"
+    },
+    {
+      "round": 7,
+      "date": "31/10/26",
+      "home": true,
+      "opponent": "Rocasa Gran Canaria",
+      "badge": "opponent-6"
+    },
+    {
+      "round": 8,
+      "date": "07/11/26",
+      "home": false,
+      "opponent": "Balonmano Elche",
+      "badge": "opponent-7"
+    },
+    {
+      "round": 9,
+      "date": "14/11/26",
+      "home": true,
+      "opponent": "Conservas O. Zendal Porriño",
+      "badge": "opponent-8"
+    },
+    {
+      "round": 10,
+      "date": "18/11/26",
+      "home": false,
+      "opponent": "Zonzamas Plus Car Lanzarote",
+      "badge": "opponent-9"
+    },
+    {
+      "round": 11,
+      "date": "19/12/26",
+      "home": true,
+      "opponent": "Atlético Guardés",
+      "badge": "opponent-10"
+    },
+    {
+      "round": 12,
+      "date": "02/01/27",
+      "home": true,
+      "opponent": "Replasa Beti-Onak",
+      "badge": "opponent-11"
+    },
+    {
+      "round": 13,
+      "date": "09/01/27",
+      "home": false,
+      "opponent": "KH-7 Granollers",
+      "badge": "opponent-12"
+    },
+    {
+      "round": 14,
+      "date": "16/01/27",
+      "home": false,
+      "opponent": "Costa del Sol Málaga",
+      "badge": "opponent-0"
+    },
+    {
+      "round": 15,
+      "date": "23/01/27",
+      "home": true,
+      "opponent": "Lobas Alimerka Oviedo",
+      "badge": "opponent-1"
+    },
+    {
+      "round": 16,
+      "date": "30/01/27",
+      "home": false,
+      "opponent": "Super Amara Bera Bera",
+      "badge": "opponent-2"
+    },
+    {
+      "round": 17,
+      "date": "06/02/27",
+      "home": true,
+      "opponent": "Grafometal S. La Rioja",
+      "badge": "opponent-3"
+    },
+    {
+      "round": 18,
+      "date": "13/02/27",
+      "home": false,
+      "opponent": "Elda Prestigio",
+      "badge": "opponent-4"
+    },
+    {
+      "round": 19,
+      "date": "20/02/27",
+      "home": true,
+      "opponent": "Balonmano Morvedre",
+      "badge": "opponent-5"
+    },
+    {
+      "round": 20,
+      "date": "27/02/27",
+      "home": false,
+      "opponent": "Rocasa Gran Canaria",
+      "badge": "opponent-6"
+    },
+    {
+      "round": 21,
+      "date": "13/03/27",
+      "home": true,
+      "opponent": "Balonmano Elche",
+      "badge": "opponent-7"
+    },
+    {
+      "round": 22,
+      "date": "20/03/27",
+      "home": false,
+      "opponent": "Conservas O. Zendal Porriño",
+      "badge": "opponent-8"
+    },
+    {
+      "round": 23,
+      "date": "27/03/27",
+      "home": true,
+      "opponent": "Zonzamas Plus Car Lanzarote",
+      "badge": "opponent-9"
+    },
+    {
+      "round": 24,
+      "date": "17/04/27",
+      "home": false,
+      "opponent": "Atlético Guardés",
+      "badge": "opponent-10"
+    },
+    {
+      "round": 25,
+      "date": "24/04/27",
+      "home": false,
+      "opponent": "Replasa Beti-Onak",
+      "badge": "opponent-11"
+    },
+    {
+      "round": 26,
+      "date": "01/05/27",
+      "home": true,
+      "opponent": "KH-7 Granollers",
+      "badge": "opponent-12"
+    }
+  ],
+  "staff": [
+    {
+      "role": "Entrenador",
+      "name": "Eusebio Angulo"
+    },
+    {
+      "role": "Ayudante",
+      "name": "Javier López"
+    },
+    {
+      "role": "Entrenadora de porteras",
+      "name": "Marijana Ašanin"
+    },
+    {
+      "role": "Oficial",
+      "name": "Eusebio Angulo Bocharán"
+    },
+    {
+      "role": "Preparador físico",
+      "name": "Santiago Muñoz"
+    },
+    {
+      "role": "Delegado",
+      "name": "Fabián Laguna"
+    }
+  ],
+  "board": [
+    {
+      "role": "Presidente",
+      "name": "Eusebio Angulo Sánchez-Herrera"
+    },
+    {
+      "role": "Vicepresidenta",
+      "name": "Carmen Cabrera"
+    },
+    {
+      "role": "Secretaria",
+      "name": "Mari Santos Ocaña"
+    },
+    {
+      "role": "Tesorera",
+      "name": "Charo Izquierdo"
+    },
+    {
+      "role": "Vocales",
+      "name": "Felix Triguero"
+    },
+    {
+      "role": "Vocales",
+      "name": "Javier Bocharán"
+    },
+    {
+      "role": "Vocales",
+      "name": "María Chipirra"
+    },
+    {
+      "role": "Vocales",
+      "name": "Fabián Laguna"
+    },
+    {
+      "role": "Vocales",
+      "name": "Maria Dolores Contreras"
+    },
+    {
+      "role": "Vocales",
+      "name": "Maximiliano Vera"
+    },
+    {
+      "role": "Vocales",
+      "name": "Javier López"
+    },
+    {
+      "role": "Vocales",
+      "name": "José Alcazar"
+    },
+    {
+      "role": "Vocales",
+      "name": "Vitorio"
+    },
+    {
+      "role": "Vocales",
+      "name": "Eusebio Angulo Bocharán"
+    },
+    {
+      "role": "Vocales",
+      "name": "Pilar Gracia"
+    },
+    {
+      "role": "Vocales",
+      "name": "Mateo Sanz"
+    }
+  ]
+}
