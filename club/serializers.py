@@ -31,3 +31,23 @@ class PublicTeamField(serializers.Field):
         if not queryset.exists() or team.get_ancestors().filter(live=False).exists():
             return None
         return {"id": team.pk, "title": team.title}
+
+
+class PublicRosterField(serializers.Field):
+    def to_representation(self, manager):
+        return [
+            {
+                "name": row.name,
+                "number": row.number,
+                "position": row.position,
+                "portrait": ApprovedImageField().to_representation(row.portrait)
+                if row.portrait
+                else None,
+            }
+            for row in manager.filter(is_public=True).select_related("portrait")
+        ]
+
+
+class PublicStaffField(serializers.Field):
+    def to_representation(self, manager):
+        return [{"role": row.role, "name": row.name} for row in manager.filter(is_public=True)]

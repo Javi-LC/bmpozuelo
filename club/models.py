@@ -2,14 +2,21 @@ from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
 from django.utils import timezone
-from wagtail.admin.panels import FieldPanel
+from modelcluster.fields import ParentalKey
+from wagtail.admin.panels import FieldPanel, InlinePanel
 from wagtail.api import APIField
 from wagtail.contrib.settings.models import BaseSiteSetting, register_setting
 from wagtail.fields import RichTextField
 from wagtail.images.models import AbstractImage, AbstractRendition, Image
-from wagtail.models import Page
+from wagtail.models import Orderable, Page
 
-from .serializers import ApprovedImageField, PublicRichTextField, PublicTeamField
+from .serializers import (
+    ApprovedImageField,
+    PublicRichTextField,
+    PublicRosterField,
+    PublicStaffField,
+    PublicTeamField,
+)
 
 TEXT_FEATURES = ["h2", "h3", "bold", "italic", "ol", "ul", "link"]
 
@@ -23,6 +30,18 @@ class ClubSettings(BaseSiteSetting):
     registry = models.CharField("Datos registrales", max_length=300, blank=True)
     contact_email = models.EmailField("Correo público", blank=True)
     privacy_email = models.EmailField("Correo para derechos de protección de datos", blank=True)
+    venue = models.CharField("Pabellón", max_length=200, blank=True)
+    instagram_url = models.URLField("Instagram", blank=True)
+    twitter_url = models.URLField("X", blank=True)
+    youtube_url = models.URLField("YouTube", blank=True)
+    crest = models.ForeignKey(
+        "club.PublicImage",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name="Escudo público del club",
+    )
     panels = [
         FieldPanel(name)
         for name in (
@@ -33,6 +52,11 @@ class ClubSettings(BaseSiteSetting):
             "registry",
             "contact_email",
             "privacy_email",
+            "venue",
+            "instagram_url",
+            "twitter_url",
+            "youtube_url",
+            "crest",
         )
     ]
 
@@ -74,26 +98,73 @@ class PublicRendition(AbstractRendition):
 
 class HomePage(Page):
     introduction = models.TextField("Introducción", blank=True)
+    headline = models.CharField("Titular principal", max_length=150, blank=True)
+    season_label = models.CharField("Temporada y competición", max_length=150, blank=True)
+    hero_image = models.ForeignKey(
+        "club.PublicImage",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name="Imagen de portada",
+    )
     template = "club/home_page.html"
     max_count = 1
     parent_page_types = ["wagtailcore.Page"]
     subpage_types = ["club.InfoPage", "club.LegalPage", "club.SectionPage"]
-    content_panels = Page.content_panels + [FieldPanel("introduction")]
-    api_fields = [APIField("introduction")]
+    content_panels = Page.content_panels + [
+        FieldPanel("introduction"),
+        FieldPanel("headline"),
+        FieldPanel("season_label"),
+        FieldPanel("hero_image"),
+        InlinePanel("milestones", label="Historia del club"),
+    ]
+    api_fields = [
+        APIField("introduction"),
+        APIField("headline"),
+        APIField("season_label"),
+        APIField("hero_image", serializer=ApprovedImageField()),
+    ]
 
     def get_context(self, request, *args, **kwargs):
         context = super().get_context(request, *args, **kwargs)
         context["children"] = self.get_children().live().public().specific()
+        from .presentation import homepage_context
+
+        context.update(homepage_context(request))
         return context
 
 
 class InfoPage(Page):
+    class Purpose(models.TextChoices):
+        INFORMATION = "information", "Información general"
+        CLUB = "club", "Historia y junta directiva"
+        MEMBERSHIP = "membership", "Escuela e inscripción"
+        SHOP = "shop", "Información de tienda"
+
     body = RichTextField("Contenido", features=TEXT_FEATURES, blank=True)
+    purpose = models.CharField(
+        "Uso del contenido",
+        max_length=20,
+        choices=Purpose.choices,
+        default=Purpose.INFORMATION,
+    )
     template = "club/info_page.html"
     parent_page_types = ["club.HomePage"]
     subpage_types = []
-    content_panels = Page.content_panels + [FieldPanel("body")]
+    content_panels = Page.content_panels + [
+        FieldPanel("body"),
+        FieldPanel("purpose"),
+        InlinePanel("board_members", label="Junta directiva"),
+    ]
     api_fields = [APIField("body", serializer=PublicRichTextField())]
+
+    def get_template(self, request, *args, **kwargs):
+        return {
+            self.Purpose.CLUB: "club/club_page.html",
+            self.Purpose.MEMBERSHIP: "club/membership_page.html",
+            self.Purpose.SHOP: "club/shop_page.html",
+        }.get(self.purpose, self.template)
 
 
 class LegalPage(InfoPage):
@@ -136,7 +207,18 @@ class SectionPage(Page):
     def get_context(self, request, *args, **kwargs):
         context = super().get_context(request, *args, **kwargs)
         context["children"] = self.get_children().live().public().specific()
+        from .presentation import section_context
+
+        context.update(section_context(self, request))
         return context
+
+    def get_template(self, request, *args, **kwargs):
+        return {
+            self.Section.TEAMS: "club/teams_page.html",
+            self.Section.MATCHES: "club/matches_page.html",
+            self.Section.NEWS: "club/news_index.html",
+            self.Section.SPONSORS: "club/sponsors_page.html",
+        }.get(self.section, self.template)
 
 
 class EditorialPage(Page):
@@ -186,13 +268,27 @@ class EditorialPage(Page):
 
 
 class NewsPage(EditorialPage):
+    class Category(models.TextChoices):
+        FIRST_TEAM = "first_team", "Primer equipo"
+        ACADEMY = "academy", "Cantera"
+        CLUB = "club", "Club"
+
+    category = models.CharField(
+        "Categoría", max_length=20, choices=Category.choices, default="club"
+    )
     published_date = models.DateField("Fecha de la noticia", default=timezone.localdate)
     section_name = SectionPage.Section.NEWS
-    api_fields = EditorialPage.api_fields + [APIField("published_date")]
-    content_panels = EditorialPage.content_panels + [FieldPanel("published_date")]
+    api_fields = EditorialPage.api_fields + [APIField("published_date"), APIField("category")]
+    content_panels = EditorialPage.content_panels + [
+        FieldPanel("published_date"),
+        FieldPanel("category"),
+    ]
+    template = "club/news_page.html"
 
 
 class TeamPage(EditorialPage):
+    competition = models.CharField("Competición", max_length=150, blank=True)
+    sponsor_name = models.CharField("Denominación de patrocinio", max_length=150, blank=True)
     category = models.CharField("Categoría", max_length=100)
     season = models.CharField(
         "Temporada",
@@ -200,8 +296,31 @@ class TeamPage(EditorialPage):
         validators=[RegexValidator(r"^\d{4}/\d{4}$", "Usa el formato 2026/2027.")],
     )
     section_name = SectionPage.Section.TEAMS
-    api_fields = EditorialPage.api_fields + [APIField("category"), APIField("season")]
-    content_panels = EditorialPage.content_panels + [FieldPanel("category"), FieldPanel("season")]
+    api_fields = EditorialPage.api_fields + [
+        APIField("category"),
+        APIField("season"),
+        APIField("competition"),
+        APIField("sponsor_name"),
+        APIField("roster", serializer=PublicRosterField()),
+        APIField("staff", serializer=PublicStaffField()),
+    ]
+    content_panels = EditorialPage.content_panels + [
+        FieldPanel("category"),
+        FieldPanel("season"),
+        FieldPanel("competition"),
+        FieldPanel("sponsor_name"),
+        InlinePanel("roster", label="Plantilla pública"),
+        InlinePanel("staff", label="Cuerpo técnico"),
+    ]
+    template = "club/team_page.html"
+
+    @property
+    def public_roster(self):
+        return self.roster.filter(is_public=True).select_related("portrait")
+
+    @property
+    def public_staff(self):
+        return self.staff.filter(is_public=True)
 
     def clean(self):
         super().clean()
@@ -223,6 +342,17 @@ class MatchPage(EditorialPage):
     opponent = models.CharField("Rival", max_length=150)
     competition = models.CharField("Competición", max_length=150, blank=True)
     starts_at = models.DateTimeField("Fecha y hora")
+    time_confirmed = models.BooleanField("Horario confirmado", default=False)
+    round_number = models.PositiveSmallIntegerField("Jornada", null=True, blank=True)
+    source_label = models.CharField("Fuente del calendario", max_length=200, blank=True)
+    opponent_badge = models.ForeignKey(
+        "club.PublicImage",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name="Escudo del rival",
+    )
     venue = models.CharField("Instalación", max_length=200)
     home_game = models.BooleanField("El club juega como local", default=True)
     status = models.CharField(
@@ -233,6 +363,7 @@ class MatchPage(EditorialPage):
     section_name = SectionPage.Section.MATCHES
     api_fields = EditorialPage.api_fields + [
         APIField("team", serializer=PublicTeamField()),
+        APIField("opponent_badge", serializer=ApprovedImageField()),
         *[
             APIField(name)
             for name in (
@@ -244,6 +375,9 @@ class MatchPage(EditorialPage):
                 "status",
                 "club_score",
                 "opponent_score",
+                "time_confirmed",
+                "round_number",
+                "source_label",
             )
         ],
     ]
@@ -259,8 +393,13 @@ class MatchPage(EditorialPage):
             "status",
             "club_score",
             "opponent_score",
+            "time_confirmed",
+            "round_number",
+            "source_label",
+            "opponent_badge",
         )
     ]
+    template = "club/match_page.html"
 
     def clean(self):
         super().clean()
@@ -292,3 +431,42 @@ class SponsorPage(EditorialPage):
     section_name = SectionPage.Section.SPONSORS
     api_fields = EditorialPage.api_fields + [APIField("website")]
     content_panels = EditorialPage.content_panels + [FieldPanel("website")]
+
+
+class StoryMilestone(Orderable):
+    page = ParentalKey(HomePage, on_delete=models.CASCADE, related_name="milestones")
+    year = models.PositiveSmallIntegerField("Año")
+    description = models.CharField("Hito", max_length=300)
+    panels = [FieldPanel("year"), FieldPanel("description")]
+
+
+class BoardMember(Orderable):
+    page = ParentalKey(InfoPage, on_delete=models.CASCADE, related_name="board_members")
+    role = models.CharField("Cargo", max_length=100)
+    name = models.CharField("Nombre público", max_length=200)
+    panels = [FieldPanel("role"), FieldPanel("name")]
+
+
+class PublicRosterMember(Orderable):
+    page = ParentalKey(TeamPage, on_delete=models.CASCADE, related_name="roster")
+    name = models.CharField("Nombre público", max_length=150)
+    number = models.PositiveSmallIntegerField("Dorsal", null=True, blank=True)
+    position = models.CharField("Posición confirmada", max_length=100, blank=True)
+    portrait = models.ForeignKey(
+        PublicImage,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name="Fotografía pública aprobada",
+    )
+    is_public = models.BooleanField("Mostrar en la plantilla pública", default=False)
+    panels = [FieldPanel(name) for name in ("name", "number", "position", "portrait", "is_public")]
+
+
+class PublicTeamStaff(Orderable):
+    page = ParentalKey(TeamPage, on_delete=models.CASCADE, related_name="staff")
+    role = models.CharField("Cargo", max_length=100)
+    name = models.CharField("Nombre público", max_length=150)
+    is_public = models.BooleanField("Mostrar en el cuerpo técnico", default=False)
+    panels = [FieldPanel("role"), FieldPanel("name"), FieldPanel("is_public")]

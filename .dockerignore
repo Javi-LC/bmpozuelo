@@ -10,4 +10,5 @@ __pycache__
 media
 staticfiles
 backups
+assets
 docs

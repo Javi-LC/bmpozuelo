@@ -1,12 +1,13 @@
 {% extends "base.html" %}
 {% load wagtailcore_tags wagtailimages_tags %}
 {% block content %}
-<h1>{{ page.title }}</h1>
-<p>{{ page.summary }}</p>
+<section class="dark"><div class="wrap page-heading"><h1 class="h2">{{ page.title }}</h1><p>{{ page.summary }}</p></div></section>
+<article class="wrap sec rich-content info-content">
 {% if page.image.approved_for_publication %}
   {% image page.image max-1600x1600 format-webp as rendition %}
-  <img src="{{ rendition.url }}" width="{{ rendition.width }}" height="{{ rendition.height }}" alt="{{ page.image_alt }}">
+  <img class="article-image" src="{{ rendition.url }}" width="{{ rendition.width }}" height="{{ rendition.height }}" alt="{{ page.image_alt }}">
   <p>{{ page.image.credit }}</p>
 {% endif %}
 {{ page.body|richtext }}
+</article>
 {% endblock %}

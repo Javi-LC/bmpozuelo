@@ -15,3 +15,5 @@ backups/
 htmlcov/
 .DS_Store
 Thumbs.db
+# Archivo original facilitado; se versionan los recursos curados en resources/ y static/.
+/assets/
