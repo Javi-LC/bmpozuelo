@@ -3,21 +3,28 @@ PostgreSQL en producción y SQLite para desarrollo. Versiones reproducibles en `
 
 ## Arranque local
 
-Instala [uv](https://docs.astral.sh/uv/getting-started/installation/) y ejecuta desde esta carpeta:
+La primera instalación requiere acceso a Internet y [uv](https://docs.astral.sh/uv/getting-started/installation/).
+Quien tenga acceso al repositorio puede clonar y arrancar la web en su equipo:
 
 ```sh
+git clone https://github.com/Javi-LC/bmpozuelo.git
+cd bmpozuelo
 uv sync --frozen
 cp .env.example .env
 uv run python manage.py migrate
 uv run python manage.py bootstrap_club
 uv run python manage.py import_club_assets --publish
-uv run python manage.py createsuperuser
 uv run python manage.py runserver
 ```
 
 Web: http://localhost:8000/. Panel: http://localhost:8000/admin/.
-No se crean cuentas ni contraseñas automáticas.
-`runserver` es solo para desarrollo. En PowerShell, usa `Copy-Item .env.example .env`.
+En PowerShell, sustituye `cp .env.example .env` por `Copy-Item .env.example .env`.
+El arranque usa SQLite y los recursos incluidos en `resources/club/` y `static/club/`.
+La carpeta de originales `assets/` solo se necesita para regenerar los recursos curados.
+
+Para entrar al panel, crea una cuenta local con `uv run python manage.py createsuperuser`.
+En las siguientes sesiones basta con ejecutar `uv run python manage.py runserver` desde el clon.
+`runserver` es solo para desarrollo.
 
 ## Comprobaciones
 
