@@ -43,7 +43,7 @@ class Command(BaseCommand):
         content_path = source / "content.json"
         if not content_path.is_file():
             raise CommandError("Falta el manifiesto de recursos curados.")
-        content = json.loads(content_path.read_text())
+        content = json.loads(content_path.read_text(encoding="utf-8"))
         # Validar todos los archivos antes de escribir BD o almacenamiento.
         for entry in content["images"].values():
             file = (source / entry["file"]).resolve()
