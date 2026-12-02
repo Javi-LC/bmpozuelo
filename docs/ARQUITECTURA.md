@@ -50,6 +50,7 @@ administrativo protegido, la configuración no se considera lista para publicaci
 | `TeamPage` | Categoría, temporada e información pública | Sección equipos |
 | `MatchPage` | Equipo, rival, hora, instalación, estado y resultado | Sección partidos |
 | `SponsorPage` | Información, logo y URL | Sección patrocinadores |
+| `ProductPage` | Ficha, imagen, precio y disponibilidad del catálogo informativo | Hija de la página de tienda |
 | `PublicImage` | Activo público, crédito y referencia de derechos | Original privado; rendiciones verificadas |
 | `ClubSettings` | Identidad legal y contactos públicos | Ajustes del sitio |
 

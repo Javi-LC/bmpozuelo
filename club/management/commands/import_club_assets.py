@@ -12,6 +12,7 @@ from django.utils import timezone
 from wagtail.models import Collection, Site
 
 from club.models import (
+    SHOP_INTRO_PLACEHOLDER,
     BoardMember,
     ClubSettings,
     HomePage,
@@ -151,13 +152,7 @@ class Command(BaseCommand):
             "tienda",
             "Tienda del club",
             "shop",
-            (
-                "<h2>La tienda está en preparación</h2>"
-                "<p>Este espacio reunirá la equipación y el merchandising del club "
-                "cuando se confirme "
-                "el catálogo, los precios y la disponibilidad.</p>"
-                "<p>Por ahora no se realizan compras, reservas ni pagos a través de esta web.</p>"
-            ),
+            SHOP_INTRO_PLACEHOLDER,
             options["publish"],
         )
 

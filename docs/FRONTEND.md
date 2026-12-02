@@ -36,6 +36,7 @@ Las operaciones de escritura responden 405.
 | `?type=club.TeamPage&fields=*` | Equipos con categoría y temporada |
 | `?type=club.MatchPage&fields=*&order=starts_at` | Partidos con fecha y estado |
 | `?type=club.SponsorPage&fields=*` | Patrocinadores |
+| `?type=club.ProductPage&fields=*` | Productos publicados del catálogo informativo |
 | `?type=club.LegalPage&fields=*` | Textos legales publicados |
 | `?child_of={id}&fields=*` | Hijos públicos de una página |
 | `?limit=20&offset=20` | Paginación; máximo 50 por petición |
@@ -64,6 +65,11 @@ Los detalles incluyen los campos públicos del modelo. No hay endpoints de inven
 | `TeamPage` | Editorial + `category`, `season` |
 | `MatchPage` | Editorial + `team`, `opponent`, `competition`, `starts_at`, `venue`, `home_game`, `status`, `club_score`, `opponent_score` |
 | `SponsorPage` | Editorial + `website` |
+| `ProductPage` | Editorial + `price`, `availability` |
+
+El precio del catálogo se entrega como decimal en euros o `null` cuando se omite.
+La portada y la prioridad editorial de noticias se configuran en Wagtail para el HTML.
+El orden cronológico sigue disponible en la API de noticias con `order=-published_date`.
 
 La integración del 14/10/2026 añade `headline`, `season_label` y `hero_image` a inicio;
 `category` a noticias; `competition`, `sponsor_name`, `roster` y `staff` a equipos;

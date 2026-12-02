@@ -1,15 +1,19 @@
+from decimal import Decimal
+
 from django.core.exceptions import ValidationError
-from django.core.validators import RegexValidator
+from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
+from django.http import Http404
 from django.utils import timezone
 from modelcluster.fields import ParentalKey
 from wagtail.admin.panels import FieldPanel, InlinePanel
 from wagtail.api import APIField
 from wagtail.contrib.settings.models import BaseSiteSetting, register_setting
-from wagtail.fields import RichTextField
+from wagtail.fields import RichTextField, StreamField
 from wagtail.images.models import AbstractImage, AbstractRendition, Image
 from wagtail.models import Orderable, Page
 
+from .homepage import STANDARD_SECTIONS, TEXT_FEATURES, HomepageSections, default_homepage_sections
 from .serializers import (
     ApprovedImageField,
     PublicRichTextField,
@@ -18,11 +22,19 @@ from .serializers import (
     PublicTeamField,
 )
 
-TEXT_FEATURES = ["h2", "h3", "bold", "italic", "ol", "ul", "link"]
+SHOP_INTRO_PLACEHOLDER = (
+    "<h2>La tienda está en preparación</h2>"
+    "<p>Este espacio reunirá la equipación y el merchandising del club "
+    "cuando se confirme el catálogo, los precios y la disponibilidad.</p>"
+    "<p>Por ahora no se realizan compras, reservas ni pagos a través de esta web.</p>"
+)
 
 
 @register_setting
 class ClubSettings(BaseSiteSetting):
+    class Meta:
+        verbose_name = "Datos del club"
+
     club_name = models.CharField("Nombre público", max_length=150, default="BM Pozuelo")
     legal_name = models.CharField("Denominación legal", max_length=200, blank=True)
     tax_id = models.CharField("NIF", max_length=20, blank=True)
@@ -108,6 +120,14 @@ class HomePage(Page):
         related_name="+",
         verbose_name="Imagen de portada",
     )
+    homepage_sections = StreamField(
+        HomepageSections(block_counts={name: {"max_num": 1} for name in STANDARD_SECTIONS}),
+        verbose_name="Bloques de la portada",
+        help_text="Usa los controles de cada bloque para moverlo o quitarlo. Añade «Texto libre» "
+        "para crear un aviso. El titular principal se muestra siempre arriba.",
+        blank=True,
+        default=default_homepage_sections,
+    )
     template = "club/home_page.html"
     max_count = 1
     parent_page_types = ["wagtailcore.Page"]
@@ -117,6 +137,7 @@ class HomePage(Page):
         FieldPanel("headline"),
         FieldPanel("season_label"),
         FieldPanel("hero_image"),
+        FieldPanel("homepage_sections"),
         InlinePanel("milestones", label="Historia del club"),
     ]
     api_fields = [
@@ -125,6 +146,9 @@ class HomePage(Page):
         APIField("season_label"),
         APIField("hero_image", serializer=ApprovedImageField()),
     ]
+
+    class Meta:
+        verbose_name = "Portada"
 
     def get_context(self, request, *args, **kwargs):
         context = super().get_context(request, *args, **kwargs)
@@ -151,13 +175,49 @@ class InfoPage(Page):
     )
     template = "club/info_page.html"
     parent_page_types = ["club.HomePage"]
-    subpage_types = []
+    subpage_types = ["club.ProductPage"]
     content_panels = Page.content_panels + [
         FieldPanel("body"),
         FieldPanel("purpose"),
         InlinePanel("board_members", label="Junta directiva"),
     ]
     api_fields = [APIField("body", serializer=PublicRichTextField())]
+
+    class Meta:
+        verbose_name = "Página informativa"
+
+    def clean(self):
+        super().clean()
+        if (
+            self.pk
+            and self.purpose != self.Purpose.SHOP
+            and ProductPage.objects.child_of(self).exists()
+        ):
+            raise ValidationError(
+                {"purpose": "Mueve o elimina los productos antes de cambiar el uso."}
+            )
+
+    def route(self, request, path_components):
+        if path_components and not self.live:
+            raise Http404
+        return super().route(request, path_components)
+
+    def get_context(self, request, *args, **kwargs):
+        context = super().get_context(request, *args, **kwargs)
+        if self.purpose == self.Purpose.SHOP:
+            from .presentation import visible
+
+            products = list(
+                visible(ProductPage, request)
+                .child_of(self)
+                .select_related("image")
+                .order_by("path")
+            )
+            context["products"] = products
+            context["shop_intro"] = (
+                "" if self.body == SHOP_INTRO_PLACEHOLDER and products else self.body
+            )
+        return context
 
     def get_template(self, request, *args, **kwargs):
         return {
@@ -168,6 +228,8 @@ class InfoPage(Page):
 
 
 class LegalPage(InfoPage):
+    subpage_types = []
+
     class Kind(models.TextChoices):
         NOTICE = "notice", "Aviso legal"
         PRIVACY = "privacy", "Privacidad"
@@ -188,6 +250,9 @@ class LegalPage(InfoPage):
         APIField("reviewed_on"),
     ]
 
+    class Meta:
+        verbose_name = "Página legal"
+
 
 class SectionPage(Page):
     class Section(models.TextChoices):
@@ -203,6 +268,9 @@ class SectionPage(Page):
     subpage_types = ["club.NewsPage", "club.TeamPage", "club.MatchPage", "club.SponsorPage"]
     content_panels = Page.content_panels + [FieldPanel("section"), FieldPanel("introduction")]
     api_fields = [APIField("section"), APIField("introduction")]
+
+    class Meta:
+        verbose_name = "Sección"
 
     def get_context(self, request, *args, **kwargs):
         context = super().get_context(request, *args, **kwargs)
@@ -252,6 +320,13 @@ class EditorialPage(Page):
         FieldPanel("image_alt"),
     ]
 
+    @classmethod
+    def can_exist_under(cls, parent):
+        parent = parent.specific
+        return super().can_exist_under(parent) and (
+            not isinstance(parent, SectionPage) or parent.section == cls.section_name
+        )
+
     def clean(self):
         super().clean()
         if self.image_id and not self.image_alt.strip():
@@ -277,13 +352,62 @@ class NewsPage(EditorialPage):
         "Categoría", max_length=20, choices=Category.choices, default="club"
     )
     published_date = models.DateField("Fecha de la noticia", default=timezone.localdate)
+    display_order = models.PositiveSmallIntegerField(
+        "Prioridad de aparición",
+        validators=[MinValueValidator(1)],
+        null=True,
+        blank=True,
+        help_text="El 1 aparece primero. Deja el campo vacío para ordenar por fecha reciente.",
+    )
     section_name = SectionPage.Section.NEWS
     api_fields = EditorialPage.api_fields + [APIField("published_date"), APIField("category")]
     content_panels = EditorialPage.content_panels + [
         FieldPanel("published_date"),
         FieldPanel("category"),
+        FieldPanel("display_order"),
     ]
     template = "club/news_page.html"
+
+    class Meta:
+        verbose_name = "Noticia"
+        verbose_name_plural = "Noticias"
+
+
+class ProductPage(EditorialPage):
+    price = models.DecimalField(
+        "Precio en euros",
+        max_digits=8,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.00"))],
+        null=True,
+        blank=True,
+        help_text="Déjalo vacío si prefieres que el público consulte el precio al club.",
+    )
+    availability = models.CharField(
+        "Disponibilidad, tallas o variantes", max_length=200, blank=True
+    )
+    parent_page_types = ["club.InfoPage"]
+    template = "club/product_page.html"
+    content_panels = EditorialPage.content_panels + [
+        FieldPanel("price"),
+        FieldPanel("availability"),
+    ]
+    api_fields = EditorialPage.api_fields + [APIField("price"), APIField("availability")]
+
+    @classmethod
+    def can_exist_under(cls, parent):
+        parent = parent.specific
+        return super().can_exist_under(parent) and parent.purpose == InfoPage.Purpose.SHOP
+
+    def clean(self):
+        super().clean()
+        parent = self.get_parent()
+        if parent and not self.can_exist_under(parent):
+            raise ValidationError("Los productos solo se pueden colocar en la tienda.")
+
+    class Meta:
+        verbose_name = "Producto"
+        verbose_name_plural = "Productos"
 
 
 class TeamPage(EditorialPage):
@@ -313,6 +437,9 @@ class TeamPage(EditorialPage):
         InlinePanel("staff", label="Cuerpo técnico"),
     ]
     template = "club/team_page.html"
+
+    class Meta:
+        verbose_name = "Equipo"
 
     @property
     def public_roster(self):
@@ -410,6 +537,7 @@ class MatchPage(EditorialPage):
             raise ValidationError("Solo los partidos finalizados pueden tener resultados.")
 
     class Meta:
+        verbose_name = "Partido"
         constraints = [
             models.CheckConstraint(
                 name="match_scores_follow_status",
@@ -431,6 +559,9 @@ class SponsorPage(EditorialPage):
     section_name = SectionPage.Section.SPONSORS
     api_fields = EditorialPage.api_fields + [APIField("website")]
     content_panels = EditorialPage.content_panels + [FieldPanel("website")]
+
+    class Meta:
+        verbose_name = "Patrocinador"
 
 
 class StoryMilestone(Orderable):

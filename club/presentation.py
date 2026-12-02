@@ -1,4 +1,4 @@
-from django.db.models import Q
+from django.db.models import F, Q
 from django.utils import timezone
 from wagtail.models import Page, Site
 
@@ -13,6 +13,8 @@ from .models import (
     SponsorPage,
     TeamPage,
 )
+
+NEWS_ORDER = (F("display_order").asc(nulls_last=True), "-published_date", "-pk")
 
 
 def visible(model, request):
@@ -45,7 +47,7 @@ def site_context(request):
         "membership_information": info.filter(purpose="membership").first(),
         "shop_information": info.filter(purpose="shop").first(),
         "legal_pages": visible(LegalPage, request),
-        "footer_sponsors": visible(SponsorPage, request).select_related("image"),
+        "footer_sponsors": visible(SponsorPage, request).select_related("image").order_by("path"),
     }
 
 
@@ -53,8 +55,8 @@ def homepage_context(request):
     today = timezone.localdate()
     matches = visible(MatchPage, request).select_related("team", "opponent_badge")
     return {
-        "latest_news": visible(NewsPage, request).order_by("-published_date")[:3],
-        "teams": visible(TeamPage, request).select_related("image"),
+        "latest_news": visible(NewsPage, request).select_related("image").order_by(*NEWS_ORDER)[:3],
+        "teams": visible(TeamPage, request).select_related("image").order_by("path"),
         "next_match": matches.filter(starts_at__date__gte=today, status="scheduled")
         .order_by("starts_at")
         .first(),
@@ -64,12 +66,14 @@ def homepage_context(request):
 
 def section_context(page, request):
     if page.section == "teams":
-        teams = visible(TeamPage, request).child_of(page).select_related("image")
+        teams = visible(TeamPage, request).child_of(page).select_related("image").order_by("path")
         selection = teams.filter(slug=request.GET.get("equipo", "")).first() or teams.first()
         return {"teams": teams, "selected_team": selection}
     if page.section == "news":
         category = request.GET.get("categoria", "")
-        news = visible(NewsPage, request).child_of(page).order_by("-published_date")
+        news = (
+            visible(NewsPage, request).child_of(page).select_related("image").order_by(*NEWS_ORDER)
+        )
         if category in NewsPage.Category.values:
             news = news.filter(category=category)
         return {
@@ -98,7 +102,7 @@ def section_context(page, request):
             )
         return {
             "matches": matches,
-            "teams": visible(TeamPage, request),
+            "teams": visible(TeamPage, request).order_by("path"),
             "selected_team_slug": team,
             "results_view": results,
         }

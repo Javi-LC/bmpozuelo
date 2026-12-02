@@ -1,0 +1,6 @@
+{% load wagtailcore_tags wagtailimages_tags %}
+{% if club_settings.instagram_url %}<section class="wrap sec social-section">
+<h2 class="h2">Sigue a las Espartanas</h2>
+<p>Actualidad del club en Instagram.</p>
+<a href="{{ club_settings.instagram_url }}" rel="noopener noreferrer" class="osw underlined">@bmpozuelocva →</a>
+</section>{% endif %}

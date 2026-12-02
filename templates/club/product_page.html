@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% load wagtailcore_tags wagtailimages_tags %}
+{% block content %}
+<section class="dark">
+<div class="wrap page-heading">
+<div class="crumb"><a href="/">Inicio</a> / <a href="{% pageurl page.get_parent %}">Tienda</a></div>
+<h1 class="h2">{{ page.title }}</h1>
+</div>
+</section>
+<section class="wrap sec shop-promo">
+<div class="rich-content info-content">
+{% include "club/partials/product_info.html" with product=page %}
+{{ page.body|richtext }}
+{% if club_settings.contact_email %}<p><a class="btn btn-d" href="mailto:{{ club_settings.contact_email }}">CONSULTAR AL CLUB</a></p>{% endif %}
+</div>
+{% if page.image.approved_for_publication %}
+{% image page.image max-620x620 format-webp as photo %}
+<img class="shop-crest" src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ page.image_alt }}">
+{% endif %}
+</section>
+{% endblock %}

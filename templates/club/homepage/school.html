@@ -1,0 +1,10 @@
+{% load wagtailcore_tags wagtailimages_tags %}
+{% if membership_information %}<section class="membership-promo">
+<div class="wrap row">
+<div>
+<h2 class="h2">La próxima generación</h2>
+<p>Información de la escuela municipal y del balonmano de base.</p>
+</div>
+<a href="{% pageurl membership_information %}" class="btn btn-o">ESCUELA E INSCRIPCIÓN</a>
+</div>
+</section>{% endif %}

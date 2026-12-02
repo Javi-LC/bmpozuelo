@@ -4,10 +4,30 @@
 <div class="crumb">
 <a href="/">Inicio</a> / Tienda</div>
 <span class="kicker accent">MERCHANDISING DEL CLUB</span>
-<h1 class="h2">Viste de Espartana</h1>
+<h1 class="h2">{{ page.title }}</h1>
 </div>
 </section>
-<section class="wrap sec shop-promo">
-<div class="rich-content info-content">{{ page.body|richtext }}<a href="/club/" class="btn btn-d">CONOCE EL CLUB</a>
-</div>{% if club_settings.crest.approved_for_publication %}{% image club_settings.crest max-480x480 format-webp as crest %}<img class="shop-crest" src="{{ crest.url }}" width="{{ crest.width }}" height="{{ crest.height }}" alt="Escudo de BM Pozuelo">{% endif %}</section>
+{% if shop_intro %}<section class="wrap sec shop-promo">
+<div class="rich-content info-content">{{ shop_intro|richtext }}</div>
+{% if club_settings.crest.approved_for_publication %}{% image club_settings.crest max-480x480 format-webp as crest %}<img class="shop-crest" src="{{ crest.url }}" width="{{ crest.width }}" height="{{ crest.height }}" alt="Escudo de {{ club_settings.club_name }}">{% endif %}
+</section>{% endif %}
+{% if products %}<section class="wrap sec" aria-labelledby="catalog-title">
+<h2 class="h2 section-heading" id="catalog-title">Catálogo</h2>
+<div class="grid g-auto news">
+{% for product in products %}
+<article class="card news-card">
+<a href="{% pageurl product %}">
+{% if product.image.approved_for_publication %}
+{% image product.image max-620x460 format-webp as photo %}
+<img class="img" src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ product.image_alt }}" loading="lazy">
+{% endif %}
+<div class="b">
+<h3 class="osw">{{ product.title }}</h3>
+{% include "club/partials/product_info.html" %}
+</div>
+</a>
+</article>
+{% endfor %}
+</div>
+</section>{% elif not shop_intro %}<section class="wrap sec"><p>El club aún no ha publicado productos.</p></section>{% endif %}
 {% endblock %}

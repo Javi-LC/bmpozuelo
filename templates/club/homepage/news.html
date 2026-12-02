@@ -1,0 +1,8 @@
+{% load wagtailcore_tags wagtailimages_tags %}
+<section class="wrap sec">
+<div class="row section-heading">
+<h2 class="h2">Actualidad</h2>
+{% if navigation_sections.news %}<a href="{% pageurl navigation_sections.news %}" class="osw underlined">TODAS LAS NOTICIAS</a>{% endif %}
+</div>
+<div class="grid g-auto news">{% for news_item in latest_news %}{% include "club/partials/news_card.html" %}{% empty %}<p>Próximamente, novedades del club.</p>{% endfor %}</div>
+</section>

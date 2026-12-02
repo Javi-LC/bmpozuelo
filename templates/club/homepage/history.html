@@ -1,0 +1,12 @@
+{% load wagtailcore_tags wagtailimages_tags %}
+<section class="wrap sec">
+<div class="history-intro">
+<span class="kicker accent">HISTORIA Y LEGADO</span>
+<h2 class="h2">Un club hecho desde la cantera</h2>
+<p>Desde {{ page.milestones.first.year }}, un proyecto de balonmano en Pozuelo de Calatrava.</p>
+</div>
+<div class="timeline">{% for milestone in page.milestones.all %}<div>
+<b>{{ milestone.year }}</b>
+<span>{{ milestone.description }}</span>
+</div>{% endfor %}</div>
+</section>

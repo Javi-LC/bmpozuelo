@@ -1,0 +1,12 @@
+{% load wagtailcore_tags wagtailimages_tags %}
+<section class="wrap team-home">
+<div class="row section-heading">
+<h2 class="h2">Nuestros equipos</h2>
+{% if navigation_sections.teams %}<a href="{% pageurl navigation_sections.teams %}" class="osw underlined">VER LAS PLANTILLAS</a>{% endif %}
+</div>
+<div class="grid g-auto">{% for team in teams %}<a href="{% pageurl team %}" class="team team-tile">{% if team.image.approved_for_publication %}{% image team.image max-700x900 format-webp as photo %}<img src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ team.image_alt }}" loading="lazy">{% endif %}<div>
+<b>{{ team.title }}</b>
+<span>{{ team.competition|default:team.category }}</span>
+</div>
+</a>{% empty %}<p>Las fichas de los equipos se publicarán desde el panel del club.</p>{% endfor %}</div>
+</section>

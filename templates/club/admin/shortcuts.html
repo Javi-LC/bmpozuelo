@@ -1,0 +1,8 @@
+<section class="w-mb-8" aria-labelledby="club-editorial-title">
+    <h2 id="club-editorial-title" class="w-h2">Gestionar la web</h2>
+    <ul class="w-list-none w-p-0 w-flex w-flex-wrap w-gap-2">
+        {% for label, url in links %}
+            <li><a href="{{ url }}" class="button button-secondary">{{ label }}</a></li>
+        {% endfor %}
+    </ul>
+</section>

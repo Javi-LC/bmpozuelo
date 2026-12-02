@@ -4,6 +4,7 @@
 <div class="crumb">
 <a href="/">Inicio</a> / Equipos</div>
 <h1 class="h2">Equipos del club</h1>
+{% if page.introduction %}<p>{{ page.introduction }}</p>{% endif %}
 <nav class="tabs" aria-label="Elegir equipo">{% for team in teams %}<a class="tab {% if team == selected_team %}on{% endif %}" href="?equipo={{ team.slug }}" {% if team == selected_team %}aria-current="true"{% endif %}>{{ team.title }}</a>{% endfor %}</nav>
 </div>
 </section>{% if selected_team %}{% include "club/partials/team_content.html" with team=selected_team %}{% else %}<div class="wrap sec">

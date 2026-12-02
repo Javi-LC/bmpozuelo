@@ -1,0 +1,3 @@
+{% if product.summary %}<p>{{ product.summary }}</p>{% endif %}
+{% if product.price is not None %}<p><strong>{{ product.price|floatformat:2 }} €</strong></p>{% endif %}
+{% if product.availability %}<p>{{ product.availability }}</p>{% endif %}

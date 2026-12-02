@@ -19,6 +19,12 @@ usar el botón de envío a aprobación; el grupo de redacción no tiene publicac
 
 ## Publicar contenido
 
+Desde el inicio del panel, **Gestionar la web** ofrece accesos a la portada y a las
+secciones que puedes editar. **Nueva noticia** abre el editor para escribir un texto,
+darle formato, añadir enlaces y elegir una foto opcional. **Prioridad de aparición**
+permite destacar noticias en la portada y en el listado: 1 aparece primero y las noticias
+sin prioridad se ordenan de más recientes a más antiguas.
+
 1. En **Páginas**, abrir la sección correspondiente: noticias, equipos, partidos o patrocinadores.
 2. Añadir el tipo de página de esa sección. Rellenar título, campos y contenido.
 3. Guardar borrador y previsualizar. El borrador no aparece en la API pública.
@@ -32,6 +38,22 @@ No borrar equipos con partidos históricos: conservarlos y retirar su publicaci�
 En un partido, los goles se rellenan cuando está **Finalizado**. Un cero es válido.
 Si se aplaza o cancela, cambiar el estado y retirar los marcadores. Confirmar la fecha y
 hora reales; la aplicación está configurada con la zona horaria de Madrid.
+
+## Portada y catálogo
+
+- En **Editar portada → Bloques de la portada**, mueve o elimina los bloques con sus controles.
+  Añade **Texto libre** para publicar avisos con título, texto y enlaces. Guarda como borrador
+  para revisar el cambio o pulsa **Publicar** para aplicarlo.
+- En **Nuevo producto**, escribe el nombre, el resumen y la descripción. Si corresponde, añade
+  un precio en euros, tallas o disponibilidad y una foto aprobada con texto alternativo.
+  Al publicar, el producto aparece en la tienda con una ficha propia. Desde **Catálogo**
+  puedes volver a editarlo o retirar su publicación. El catálogo es informativo.
+- Para ordenar productos, equipos o patrocinadores, abre su listado y usa el botón de
+  ordenación de Wagtail. El orden de esas páginas determina su posición en la web.
+  El calendario usa la fecha de cada partido.
+- Para cambiar el texto general de la tienda, edita la página **Tienda del club** desde
+  **Páginas**. Si aún no existe, crea una **Página informativa** bajo **Inicio** y elige
+  **Información de tienda** en **Uso del contenido**.
 
 ## Imágenes y menores
 
@@ -64,8 +86,8 @@ de documentos ni formularios de inscripción.
 
 ## Identidad y páginas legales
 
-En **Configuración → Club settings**, completar denominación, NIF, domicilio, registro
-y correos oficiales. Revisar con el administrador si la etiqueta aparece traducida de otra forma.
+En **Configuración → Datos del club**, completar denominación, NIF, domicilio, registro
+y correos oficiales.
 Los correos son públicos: usar direcciones funcionales del club.
 
 Las páginas de aviso legal, privacidad, cookies y accesibilidad están inicialmente en borrador.

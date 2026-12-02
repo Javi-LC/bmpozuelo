@@ -1,0 +1,17 @@
+{% load wagtailcore_tags wagtailimages_tags %}
+<div class="wrap mc">
+<div class="grid g-auto">
+<section class="card">
+<span class="kicker match-kicker">PRÓXIMO PARTIDO{% if next_match.round_number %} · JORNADA {{ next_match.round_number }}{% endif %}</span>{% if next_match %}{% include "club/partials/match_teams.html" with match=next_match %}<p class="small">{{ next_match.starts_at|date:"d/m/Y" }} · {% if next_match.time_confirmed %}{{ next_match.starts_at|date:"H:i" }}{% else %}Horario por confirmar{% endif %}</p>
+<a class="btn btn-d" href="{% pageurl next_match %}">INFORMACIÓN DEL PARTIDO</a>{% else %}<h2 class="osw">Calendario pendiente</h2>
+<p>El club publicará aquí las próximas jornadas.</p>{% endif %}</section>
+<section class="card">
+<span class="kicker match-kicker">ÚLTIMO RESULTADO</span>{% if last_result %}{% include "club/partials/match_teams.html" with match=last_result %}<a href="{% pageurl last_result %}" class="btn btn-o">VER RESULTADO</a>{% else %}<h2 class="osw status-title">Cada jornada cuenta</h2>
+<p>Los resultados confirmados por el club aparecerán aquí.</p>
+{% if navigation_sections.matches %}<a class="btn btn-o" href="{% pageurl navigation_sections.matches %}?vista=resultados">CONSULTAR JORNADAS</a>{% endif %}{% endif %}</section>
+<section class="dark">
+<span class="kicker">NUESTRO CLUB</span>
+<h2 class="osw status-title">Desde Pozuelo, con identidad propia</h2>
+<p>Balonmano, cantera y una afición que nos acompaña.</p>{% if club_information %}<a class="btn btn-a" href="{% pageurl club_information %}">HISTORIA Y JUNTA DIRECTIVA</a>{% endif %}</section>
+</div>
+</div>
