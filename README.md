@@ -3,6 +3,21 @@ PostgreSQL en producción y SQLite para desarrollo. Versiones reproducibles en `
 
 ## Arranque local
 
+### Windows
+
+Con el repositorio descargado, haz doble clic en `iniciar-windows.cmd`. En el primer
+arranque necesitas Internet. El lanzador usa `uv` y lo instala con WinGet si hace falta.
+Prepara Python 3.14, instala las dependencias, aplica las migraciones y carga los
+contenidos iniciales. Cuando te lo pida, elige tu usuario y contraseña para el panel.
+
+El lanzador abre la web en `http://localhost:8000/` y el panel en
+`http://localhost:8000/admin/`. Mantén abierta la consola mientras los uses. En los
+siguientes arranques conserva los contenidos y la cuenta de tu base de datos local.
+Si el puerto 8000 está ocupado, puedes ejecutar `.\iniciar-windows.cmd --port 8001`
+desde PowerShell.
+
+### Arranque manual
+
 La primera instalación requiere acceso a Internet y [uv](https://docs.astral.sh/uv/getting-started/installation/).
 Quien tenga acceso al repositorio puede clonar y arrancar la web en su equipo:
 

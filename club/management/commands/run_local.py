@@ -52,14 +52,13 @@ class Command(BaseCommand):
         port = options["port"]
         if not 1 <= port <= 65535:
             raise CommandError("El puerto debe estar entre 1 y 65535.")
-        with socket.socket() as listener:
-            try:
-                listener.bind(("127.0.0.1", port))
-            except OSError as error:
+        with socket.socket() as probe:
+            probe.settimeout(0.5)
+            if probe.connect_ex(("127.0.0.1", port)) == 0:
                 raise CommandError(
                     f"No se puede usar el puerto {port}. Cierra el servidor anterior "
                     "o ejecuta iniciar-windows.cmd --port 8001."
-                ) from error
+                )
 
         base_url = f"http://localhost:{port}"
         settings.SITE_URL = base_url
@@ -75,7 +74,15 @@ class Command(BaseCommand):
                 for key in ("DJANGO_SUPERUSER_USERNAME", "DJANGO_SUPERUSER_PASSWORD")
             ):
                 raise CommandError("Indica el usuario y la contraseña o inicia sin --noinput.")
-            call_command("createsuperuser", interactive=not options["noinput"], stdout=self.stdout)
+            account_options = {}
+            if options["noinput"]:
+                account_options["email"] = os.environ.get("DJANGO_SUPERUSER_EMAIL", "")
+            call_command(
+                "createsuperuser",
+                interactive=not options["noinput"],
+                stdout=self.stdout,
+                **account_options,
+            )
 
         self.stdout.write(f"Web pública  {base_url}/")
         self.stdout.write(f"Panel        {base_url}/admin/")
