@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="330" viewBox="0 0 1180 330" role="img" aria-labelledby="title description">
+  <title id="title">Balonmano Pozuelo de Calatrava</title>
+  <desc id="description">Portfolio title with an original diagram of a half handball court.</desc>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#42434a" stroke-width="1"/></pattern>
+    <clipPath id="frame"><rect x="751" y="12" width="417" height="306" rx="8"/></clipPath>
+  </defs>
+  <rect width="1180" height="330" rx="10" fill="#14161d"/>
+  <rect x="12" y="12" width="1156" height="306" rx="8" fill="none" stroke="#484852"/>
+  <g clip-path="url(#frame)">
+    <path d="M834 12H1168V318H751Z" fill="#27242d"/>
+    <path d="M834 12H1168V318H751Z" fill="url(#grid)" opacity=".42"/>
+    <path d="M982 28H1168V302H982C930 272 901 227 901 165S930 58 982 28Z" fill="#8f122c" opacity=".8"/>
+    <path d="M1159 52H968V278H1159M1159 90H1130A75 75 0 0 0 1130 240H1159M1159 66H1130A99 99 0 0 0 1130 264H1159" fill="none" stroke="#f8e6e5" stroke-width="1.7" opacity=".72"/>
+    <path d="M1159 66H1130A99 99 0 0 0 1130 264H1159" fill="none" stroke="#2d1521" stroke-width="2.2" stroke-dasharray="6 6"/>
+    <path d="M1159 147H1167V183H1159M1118 157V173" fill="none" stroke="#f8e6e5" stroke-width="2"/>
+    <path d="M1039 241Q1076 208 1094 163T1142 128" fill="none" stroke="#ff9bad" stroke-width="2.6" stroke-dasharray="4 7" stroke-linecap="round"/>
+    <circle cx="1039" cy="241" r="13" fill="#ff7992"/>
+    <circle cx="1039" cy="241" r="5" fill="#89152f"/>
+    <path d="M1134 120L1145 127L1136 136" fill="none" stroke="#ff9bad" stroke-width="2"/>
+  </g>
+  <g font-family="Segoe UI, system-ui, sans-serif">
+    <text x="54" y="69" fill="#ff849c" font-family="Consolas, monospace" font-size="16" letter-spacing="2.5">SPORTS CLUB WEBSITE</text>
+    <text x="50" y="143" fill="#fff9f5" font-size="67" font-weight="760">Balonmano Pozuelo</text>
+    <text x="52" y="207" fill="#fff9f5" font-size="63" font-weight="720">de Calatrava</text>
+    <path d="M55 235H708" stroke="#474952"/>
+    <text x="55" y="274" fill="#c6c7d0" font-size="20">Public website and editorial CMS</text>
+    <text x="710" y="274" text-anchor="end" fill="#ff849c" font-family="Consolas, monospace" font-size="14">DJANGO / WAGTAIL</text>
+  </g>
+</svg>

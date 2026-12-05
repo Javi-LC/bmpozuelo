@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="478" viewBox="0 0 1080 478" role="img" aria-labelledby="title description">
+  <title id="title">Club website and editorial architecture</title>
+  <desc id="description">Visitors use public templates and the read-only API. Editors use Wagtail. Django checks publication state and permissions, stores content in the database, and controls access to image renditions. Caddy is the proposed HTTPS entry point.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#e58b9b"/></marker>
+  </defs>
+  <rect width="1080" height="478" rx="12" fill="#15171f"/>
+  <g font-family="Segoe UI, system-ui, sans-serif">
+    <text x="32" y="49" font-size="29" font-weight="700" fill="#fff9f5">Public site and editorial workspace</text>
+    <text x="32" y="79" font-size="16" fill="#c5c6cf">The publication state controls what the site and API expose.</text>
+    <g fill="#232632" stroke="#555562">
+      <rect x="32" y="113" width="285" height="81" rx="7"/><rect x="398" y="113" width="285" height="81" rx="7"/><rect x="764" y="113" width="284" height="81" rx="7"/>
+      <rect x="32" y="263" width="285" height="91" rx="7"/><rect x="398" y="245" width="285" height="116" rx="7"/><rect x="764" y="263" width="284" height="91" rx="7"/>
+    </g>
+    <g stroke="#e58b9b" stroke-width="1.7" marker-end="url(#arrow)" fill="none">
+      <path d="M175 195V261"/><path d="M540 195V243"/><path d="M905 195V261"/>
+      <path d="M318 306H396"/><path d="M763 306H685"/><path d="M540 363V401"/>
+    </g>
+    <g fill="#fff9f5" font-size="19" font-weight="670">
+      <text x="50" y="147">Fans and families</text><text x="416" y="147">Editors and publishers</text><text x="782" y="147">External consumers</text>
+      <text x="50" y="300">Django templates</text><text x="416" y="282">Wagtail and Django</text><text x="782" y="300">Read-only API v2</text>
+    </g>
+    <g fill="#ccced9" font-size="15">
+      <text x="50" y="174">Club, fixtures, news and catalogue</text><text x="416" y="174">Draft, review, publish and withdraw</text><text x="782" y="174">Published content and club metadata</text>
+      <text x="50" y="327">Server-rendered HTML + local assets</text><text x="416" y="309">Content, permissions and revisions</text><text x="416" y="336">Approved image renditions</text><text x="782" y="327">Scoped to the current public site</text>
+    </g>
+    <rect x="300" y="405" width="480" height="46" rx="6" fill="#311d29" stroke="#734251"/>
+    <text x="540" y="434" text-anchor="middle" fill="#ffb5c3" font-size="16" font-weight="580">PostgreSQL (production) · private media storage</text>
+  </g>
+</svg>
