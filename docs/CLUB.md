@@ -31,6 +31,8 @@ sin prioridad se ordenan de más recientes a más antiguas.
 4. La persona responsable revisa el contenido y lo publica. Si se programa una publicación
    o retirada, el proveedor debe tener activa la tarea periódica de páginas programadas.
 
+En la pestaña **Promocionar**, revisa el título SEO y la descripción para buscadores y vistas previas al compartir. Si se dejan vacíos, la web usa el título y el contenido editorial disponible. Comprueba los textos y la imagen aprobada antes de publicar.
+
 El historial permite recuperar revisiones anteriores. Retirar una noticia no borra su historial.
 Retirar una sección también la oculta en la API, junto con sus contenidos, hasta que se republique.
 No borrar equipos con partidos históricos: conservarlos y retirar su publicación si corresponde.

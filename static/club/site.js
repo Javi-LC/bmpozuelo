@@ -2,6 +2,7 @@
   const button = document.getElementById('burger');
   const navigation = document.getElementById('mainnav');
   if (!button || !navigation) return;
+  button.closest('header')?.classList.add('menu-ready');
   const close = () => {
     navigation.classList.remove('open');
     button.setAttribute('aria-expanded', 'false');

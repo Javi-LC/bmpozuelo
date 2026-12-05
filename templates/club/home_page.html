@@ -8,7 +8,16 @@
 <p>{{ page.introduction }}</p>
 <div class="chips">{% if navigation_sections.teams %}<a class="btn btn-a" href="{% pageurl navigation_sections.teams %}">CONOCE A LAS ESPARTANAS</a>{% endif %}{% if navigation_sections.matches %}<a class="btn btn-o" href="{% pageurl navigation_sections.matches %}">CALENDARIO</a>{% endif %}</div>
 </div>
-<div class="hero-art">{% if page.hero_image.approved_for_publication %}{% image page.hero_image max-1000x1400 format-webp as hero %}<img src="{{ hero.url }}" width="{{ hero.width }}" height="{{ hero.height }}" alt="Cartel oficial de Soliss Pozuelo de Calatrava, temporada 2026/27" fetchpriority="high">{% endif %}</div>
+{% if page.hero_image.approved_for_publication %}
+{% image page.hero_image max-1000x1400 format-webp as hero %}
+{% image page.hero_image max-540x760 format-webp as mobile_hero %}
+<div class="hero-art">
+<img src="{{ hero.url }}" width="{{ hero.width }}" height="{{ hero.height }}"
+     {% if mobile_hero.width < hero.width %}srcset="{{ mobile_hero.url }} {{ mobile_hero.width }}w, {{ hero.url }} {{ hero.width }}w"
+     sizes="(max-width: 600px) 360px, 600px"{% endif %}
+     alt="{{ page.hero_image.description|default:page.hero_image.title }}" fetchpriority="high">
+</div>
+{% endif %}
 </div>
 </section>
 {% for section in page.homepage_sections %}{% include_block section %}{% endfor %}

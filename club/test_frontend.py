@@ -82,6 +82,20 @@ class ImportedFrontendTests(TestCase):
         self.assertNotContains(response, "Noelia Delfa")
         self.assertContains(self.client.get("/noticias/?categoria=academy"), "escuelas deportivas")
 
+    def test_calendar_and_match_hide_metadata_from_an_unpublished_team(self):
+        team = TeamPage.objects.get(slug="primer-equipo-femenino")
+        team.sponsor_name = "DENOMINACION-EDITORIAL-DE-PRUEBA"
+        team.save_revision().publish()
+        match = MatchPage.objects.filter(team=team).earliest("starts_at")
+        self.assertContains(self.client.get(match.url), team.sponsor_name)
+
+        team.unpublish()
+        for path in (match.url, "/partidos/", "/partidos/?vista=resultados", "/"):
+            self.assertNotContains(self.client.get(path), team.sponsor_name)
+        self.assertContains(self.client.get(match.url), "Equipo del club")
+        response = self.client.get(f"/api/v2/pages/{match.pk}/")
+        self.assertIsNone(response.json()["team"])
+
     def test_hidden_roster_and_staff_are_not_in_html_or_api(self):
         team = TeamPage.objects.get(slug="primer-equipo-femenino")
         PublicRosterMember.objects.create(page=team, name="PRIVATE-ROSTER", is_public=False)

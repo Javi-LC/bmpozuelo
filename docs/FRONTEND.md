@@ -97,6 +97,10 @@ nombre de equipo, no asumir que `club_score` es siempre el resultado local.
 El frontend no debe sustituirlos por datos inventados. Los 404 y errores usan el estado HTTP;
 no depender de la redacción concreta de un mensaje de error.
 
+## Descubrimiento de contenido
+
+Las páginas públicas generan título, descripción, URL canónica, Open Graph y datos estructurados cuando corresponde. El sitemap lista las páginas publicadas y públicas del sitio. Las variantes de listados con parámetros conservan su filtro y apuntan a la URL canónica del listado. Las páginas de error, vistas restringidas y variantes con parámetros reciben `noindex`. La URL base se configura en `SITE_URL`.
+
 ## Condiciones de entrega
 
 Los avisos legales deben ser accesibles desde todas las páginas. Conservar las URLs

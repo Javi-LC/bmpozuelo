@@ -1,12 +1,27 @@
-{% load static wagtailcore_tags wagtailimages_tags %}
+{% load static wagtailcore_tags wagtailimages_tags club_seo %}
 <!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}{{ page.seo_title|default:page.title }}
-{% endblock %} · {{ club_settings.club_name|default:"BM Pozuelo" }}</title>
-{% if page.search_description %}<meta name="description" content="{{ page.search_description }}">{% endif %}
+<title>{% block title %}{{ page.seo_title|default:page.title }}{% endblock %} · {{ club_settings.club_name|default:"BM Pozuelo" }}</title>
+{% club_metadata page club_settings request as metadata %}
+<meta name="description" content="{{ metadata.description }}">
+<meta name="robots" content="{% if metadata.indexable and not request.GET %}index,follow{% else %}noindex,follow{% endif %}">
+{% if metadata.canonical_url %}<link rel="canonical" href="{{ metadata.canonical_url }}">{% endif %}
+<meta property="og:type" content="{{ metadata.open_graph_type }}">
+<meta property="og:site_name" content="{{ metadata.site_name }}">
+<meta property="og:title" content="{{ metadata.title }}">
+<meta property="og:description" content="{{ metadata.description }}">
+{% if metadata.canonical_url %}
+<meta property="og:url" content="{{ metadata.canonical_url }}">
+{% endif %}
+<meta property="og:locale" content="es_ES">
+{% if metadata.image_url %}<meta property="og:image" content="{{ metadata.image_url }}">{% endif %}
+<meta name="twitter:card" content="{% if metadata.image_url %}summary_large_image{% else %}summary{% endif %}">
+{% if metadata.indexable %}
+{% json_ld page club_settings request %}
+{% endif %}
 <link rel="stylesheet" href="{% static 'club/site.css' %}">
 <script src="{% static 'club/site.js' %}" defer>
 </script>

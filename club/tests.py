@@ -1,6 +1,9 @@
 import io
+import json
+import re
 import tempfile
 from contextlib import redirect_stdout
+from xml.etree import ElementTree
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
@@ -146,6 +149,118 @@ class ClubBaseTests(TestCase):
             self.assertEqual(response.status_code, 200, path)
             self.assertFalse(response.cookies, path)
             self.assertEqual(response["X-Content-Type-Options"], "nosniff")
+
+    def test_public_metadata_has_editable_canonical_open_graph_and_safe_schema(self):
+        page = NewsPage.objects.get(pk=self.news.pk)
+        page.seo_title = "Titular SEO editado"
+        page.search_description = "Descripción editorial para buscadores"
+        page.title = '</script><script>alert("x")</script>'
+        page.save_revision().publish()
+
+        response = self.client.get(f"/noticias/{page.slug}/?categoria=club")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response, 'name="description" content="Descripción editorial para buscadores"'
+        )
+        self.assertContains(response, 'property="og:title" content="Titular SEO editado"')
+        self.assertContains(response, 'name="robots" content="noindex,follow"')
+        canonical = response.content.decode()
+        self.assertIn(f'href="http://localhost:8000/noticias/{page.slug}/"', canonical)
+        self.assertNotIn('</script><script>alert("x")</script>', canonical)
+        script = re.search(
+            r'<script type="application/ld\+json">(.*?)</script>', canonical, re.DOTALL
+        )
+        self.assertIsNotNone(script)
+        schema = json.loads(script.group(1))
+        self.assertEqual(schema["@context"], "https://schema.org")
+        self.assertEqual(schema["@graph"][1]["@type"], "NewsArticle")
+        self.assertEqual(schema["@graph"][1]["headline"], page.title)
+
+    def test_not_found_page_is_not_advertised_as_indexable(self):
+        response = self.client.get("/ruta-inexistente/")
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, 'name="robots" content="noindex,follow"', status_code=404)
+        self.assertNotContains(response, 'rel="canonical"', status_code=404)
+        self.assertNotContains(response, 'type="application/ld+json"', status_code=404)
+
+    def test_sitemap_and_robots_only_advertise_public_site_pages(self):
+        sitemap = self.client.get("/sitemap.xml")
+        self.assertEqual(sitemap.status_code, 200)
+        self.assertEqual(sitemap["Content-Type"], "application/xml; charset=utf-8")
+        root = ElementTree.fromstring(sitemap.content)
+        locations = [
+            node.text
+            for node in root.findall(
+                "{http://www.sitemaps.org/schemas/sitemap/0.9}url/"
+                "{http://www.sitemaps.org/schemas/sitemap/0.9}loc"
+            )
+        ]
+        self.assertIn(f"http://localhost:8000/noticias/{self.news.slug}/", locations)
+        self.assertNotIn(f"http://localhost:8000/noticias/{self.draft.slug}/", locations)
+        PageViewRestriction.objects.create(page=self.news_section, restriction_type="login")
+        restricted_sitemap = self.client.get("/sitemap.xml").content.decode()
+        self.assertNotIn(f"http://localhost:8000/noticias/{self.news.slug}/", restricted_sitemap)
+        PageViewRestriction.objects.filter(page=self.news_section).delete()
+
+        other_root = Page.get_first_root_node().add_child(
+            instance=Page(title="Otro sitio", slug="otro-seo")
+        )
+        other_page = other_root.add_child(
+            instance=Page(title="Página externa", slug="pagina-externa-seo")
+        )
+        Site.objects.create(hostname="other.example.test", root_page=other_root)
+        self.assertNotIn(
+            f"http://localhost:8000/{other_root.slug}/{other_page.slug}/",
+            self.client.get("/sitemap.xml").content.decode(),
+        )
+
+        self.news_section.unpublish()
+        sitemap = self.client.get("/sitemap.xml")
+        self.assertNotIn(
+            f"http://localhost:8000/noticias/{self.news.slug}/", sitemap.content.decode()
+        )
+
+        robots = self.client.get("/robots.txt")
+        self.assertEqual(robots.status_code, 200)
+        self.assertIn("Disallow: /admin/", robots.content.decode())
+        self.assertIn("Disallow: /api/", robots.content.decode())
+        self.assertIn("Sitemap: http://localhost:8000/sitemap.xml", robots.content.decode())
+
+    def test_sports_event_schema_uses_only_confirmed_match_time_and_public_team(self):
+        team = self.teams_section.add_child(
+            instance=TeamPage(
+                title="Equipo público",
+                slug="equipo-schema",
+                category="Senior",
+                season="2026/2027",
+                live=False,
+            )
+        )
+        team.save_revision().publish()
+        match = self.matches_section.add_child(
+            instance=MatchPage(
+                title="Partido de prueba",
+                slug="partido-schema",
+                team=team,
+                opponent="Rival de prueba",
+                venue="Pabellón público",
+                starts_at=timezone.now(),
+                home_game=True,
+                time_confirmed=False,
+                live=False,
+            )
+        )
+        match.save_revision().publish()
+
+        response = self.client.get(f"/partidos/{match.slug}/")
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        script = re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.DOTALL)
+        schema = json.loads(script.group(1))["@graph"][1]
+        self.assertEqual(schema["@type"], "SportsEvent")
+        self.assertRegex(schema["startDate"], r"^\d{4}-\d{2}-\d{2}$")
+        self.assertEqual(schema["homeTeam"]["name"], team.title)
+        self.assertEqual(schema["awayTeam"]["name"], match.opponent)
 
     def test_limits_and_unknown_fields(self):
         self.assertEqual(self.client.get("/api/v2/pages/?limit=51").status_code, 400)
