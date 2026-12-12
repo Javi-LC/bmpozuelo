@@ -1,24 +1,26 @@
-{% extends "base.html" %}{% load wagtailcore_tags wagtailimages_tags %}{% block content %}
+{% extends "base.html" %}{% load static wagtailcore_tags wagtailimages_tags %}{% block content %}
 
 <section class="hero dark">
+<picture class="hero-backdrop" aria-hidden="true">
+  <source media="(max-width: 600px)" srcset="{% static 'club/images/handball-court-mobile.webp' %}">
+  <img src="{% static 'club/images/handball-court.webp' %}" alt="" fetchpriority="high">
+</picture>
 <div class="wrap">
-<div class="txt">
-<span class="kicker tag">{{ page.season_label }}</span>
-<h1>{{ page.headline|default:page.title }}</h1>
-<p>{{ page.introduction }}</p>
-<div class="chips">{% if navigation_sections.teams %}<a class="btn btn-a" href="{% pageurl navigation_sections.teams %}">CONOCE A LAS ESPARTANAS</a>{% endif %}{% if navigation_sections.matches %}<a class="btn btn-o" href="{% pageurl navigation_sections.matches %}">CALENDARIO</a>{% endif %}</div>
-</div>
-{% if page.hero_image.approved_for_publication %}
-{% image page.hero_image max-1000x1400 format-webp as hero %}
-{% image page.hero_image max-540x760 format-webp as mobile_hero %}
-<div class="hero-art">
-<img src="{{ hero.url }}" width="{{ hero.width }}" height="{{ hero.height }}"
-     {% if mobile_hero.width < hero.width %}srcset="{{ mobile_hero.url }} {{ mobile_hero.width }}w, {{ hero.url }} {{ hero.width }}w"
-     sizes="(max-width: 600px) 360px, 600px"{% endif %}
-     alt="{{ page.hero_image.description|default:page.hero_image.title }}" fetchpriority="high">
+{% if club_settings.crest.approved_for_publication %}
+{% image club_settings.crest max-300x300 format-webp as hero_crest %}
+<div class="hero-crest" aria-hidden="true">
+  <img src="{{ hero_crest.url }}" width="{{ hero_crest.width }}" height="{{ hero_crest.height }}" alt="">
 </div>
 {% endif %}
+<div class="txt">
+{% if page.season_label %}<span class="kicker tag">{{ page.season_label }}</span>{% endif %}
+<h1>{{ page.headline|default:page.title }}</h1>
+{% if page.introduction %}<p>{{ page.introduction }}</p>{% endif %}
+<div class="chips">{% if navigation_sections.teams %}<a class="btn btn-a" href="{% pageurl navigation_sections.teams %}">CONOCE A LAS ESPARTANAS</a>{% endif %}{% if navigation_sections.matches %}<a class="btn btn-o" href="{% pageurl navigation_sections.matches %}">CALENDARIO</a>{% endif %}</div>
+<a class="hero-challenge" href="#reto-7-metros" data-challenge-link hidden>Juega al reto de 7 metros <span aria-hidden="true">↓</span></a>
+</div>
 </div>
 </section>
 {% for section in page.homepage_sections %}{% include_block section %}{% endfor %}
+{% include "club/partials/throw_challenge.html" %}
 {% endblock %}

@@ -45,7 +45,7 @@ A modular Django application keeps accounts, club content and infrastructure sep
 | Sponsors | Detail page, approved logo and external link. |
 | Products | Informational listing, optional euro price, availability and approved image. |
 
-The read-only API exposes [public pages](docs/FRONTEND.md#api) via `/api/v2/pages/` and selected club metadata via `/api/v2/club/`. Calendar and supplied content are imported locally and updated in Wagtail. Social networks are outbound links. A live federation feed, social embeds and marketing trackers are outside the current integration.
+The read-only API exposes [public pages](docs/FRONTEND.md#api) via `/api/v2/pages/` and selected club metadata via `/api/v2/club/`. Calendar and supplied content are imported locally and updated in Wagtail. The home page can display a [synchronized Instagram feed](docs/CLUB.md#sincronización-de-instagram) with locally served thumbnails and links to the original posts.
 
 ## Product and implementation decisions
 

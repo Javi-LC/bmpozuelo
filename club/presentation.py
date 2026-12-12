@@ -1,14 +1,18 @@
+from django.core.paginator import Paginator
 from django.db.models import F, Q
 from django.utils import timezone
 from wagtail.models import Page, Site
 
+from .instagram import instagram_handle
 from .models import (
     ClubSettings,
     HomePage,
     InfoPage,
+    InstagramFeedPost,
     LegalPage,
     MatchPage,
     NewsPage,
+    PublicRosterMember,
     SectionPage,
     SponsorPage,
     TeamPage,
@@ -54,9 +58,41 @@ def site_context(request):
 def homepage_context(request):
     today = timezone.localdate()
     matches = visible(MatchPage, request).select_related("team", "opponent_badge")
+    teams = visible(TeamPage, request)
+    site = Site.find_for_request(request)
+    instagram_page = None
+    instagram_items = None
+    if site:
+        config = ClubSettings.for_site(site)
+        handle = instagram_handle(config.instagram_url)
+        if handle and config.instagram_sync_reference:
+            synced = (
+                InstagramFeedPost.objects.filter(site=site, profile=handle, is_listed=True)
+                .select_related("image")
+                .order_by("-published_at", "-pk")
+            )
+            if synced.exists():
+                instagram_items = synced
+        if instagram_items is None:
+            instagram_items = [post.value for post in config.instagram_posts]
+        instagram_page = Paginator(instagram_items, 6).get_page(
+            request.GET.get("instagram_page", 1)
+        )
+    challenge_keepers = (
+        PublicRosterMember.objects.filter(
+            page__in=teams.filter(slug="primer-equipo-femenino"),
+            is_public=True,
+            position__iexact="Portería",
+            portrait__approved_for_publication=True,
+        )
+        .select_related("portrait")
+        .order_by(F("number").asc(nulls_last=True), "pk")
+    )
     return {
         "latest_news": visible(NewsPage, request).select_related("image").order_by(*NEWS_ORDER)[:3],
-        "teams": visible(TeamPage, request).select_related("image").order_by("path"),
+        "teams": teams.select_related("image").order_by("path"),
+        "challenge_keepers": challenge_keepers,
+        "instagram_page": instagram_page,
         "next_match": matches.filter(starts_at__date__gte=today, status="scheduled")
         .order_by("starts_at")
         .first(),

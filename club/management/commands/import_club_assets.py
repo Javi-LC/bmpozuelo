@@ -72,6 +72,7 @@ class Command(BaseCommand):
             images[key] = image
 
         config = ClubSettings.for_site(site)
+        configure_instagram = not config.instagram_url and not config.instagram_posts
         if config.club_name == "BM Pozuelo":
             config.club_name = "BM Pozuelo de Calatrava"
         for key, value in {
@@ -82,6 +83,8 @@ class Command(BaseCommand):
         }.items():
             if not getattr(config, key):
                 setattr(config, key, value)
+        if configure_instagram:
+            config.instagram_posts = [("post", row) for row in content.get("instagram_posts", [])]
         config.save()
         home_changed = False
         if not home.headline:

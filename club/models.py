@@ -13,7 +13,13 @@ from wagtail.fields import RichTextField, StreamField
 from wagtail.images.models import AbstractImage, AbstractRendition, Image
 from wagtail.models import Orderable, Page
 
-from .homepage import STANDARD_SECTIONS, TEXT_FEATURES, HomepageSections, default_homepage_sections
+from .homepage import (
+    STANDARD_SECTIONS,
+    TEXT_FEATURES,
+    HomepageSections,
+    InstagramPostBlock,
+    default_homepage_sections,
+)
 from .serializers import (
     ApprovedImageField,
     PublicRichTextField,
@@ -44,6 +50,18 @@ class ClubSettings(BaseSiteSetting):
     privacy_email = models.EmailField("Correo para derechos de protección de datos", blank=True)
     venue = models.CharField("Pabellón", max_length=200, blank=True)
     instagram_url = models.URLField("Instagram", blank=True)
+    instagram_posts = StreamField(
+        [("post", InstagramPostBlock())],
+        verbose_name="Selección manual de Instagram",
+        blank=True,
+        help_text="Se muestra mientras no haya publicaciones sincronizadas.",
+    )
+    instagram_sync_reference = models.CharField(
+        "Referencia de autorización para sincronizar Instagram",
+        max_length=120,
+        blank=True,
+        help_text="Referencia interna de la autorización para republicar la cuenta en la web.",
+    )
     twitter_url = models.URLField("X", blank=True)
     youtube_url = models.URLField("YouTube", blank=True)
     crest = models.ForeignKey(
@@ -66,6 +84,8 @@ class ClubSettings(BaseSiteSetting):
             "privacy_email",
             "venue",
             "instagram_url",
+            "instagram_posts",
+            "instagram_sync_reference",
             "twitter_url",
             "youtube_url",
             "crest",
@@ -106,6 +126,27 @@ class PublicRendition(AbstractRendition):
 
     class Meta:
         unique_together = (("image", "filter_spec", "focal_point_key"),)
+
+
+class InstagramFeedPost(models.Model):
+    site = models.ForeignKey("wagtailcore.Site", on_delete=models.CASCADE)
+    profile = models.CharField(max_length=30)
+    remote_id = models.CharField(max_length=40)
+    url = models.URLField()
+    published_at = models.DateTimeField()
+    image = models.ForeignKey(PublicImage, blank=True, null=True, on_delete=models.SET_NULL)
+    seen_at = models.DateTimeField()
+    is_listed = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("site", "remote_id"), name="unique_instagram_post")
+        ]
+        indexes = [models.Index(fields=("site", "profile", "is_listed", "-published_at"))]
+
+    @property
+    def published_on(self):
+        return self.published_at
 
 
 class HomePage(Page):

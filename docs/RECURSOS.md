@@ -4,9 +4,32 @@ El 14/10/2026 se incorporó el HTML facilitado en `assets/bm-pozuelo-mockup.html
 Su paleta, tipografías, cabecera, tarjetas, plantillas y distribución se mantienen en
 `static/club/site.css` y `templates/club/`. Las rutas son páginas reales de Wagtail;
 la navegación y los filtros funcionan también sin JavaScript. El script del frontend
-solo controla el menú móvil. Las fuentes Barlow y Oswald se sirven localmente con sus licencias OFL.
+controla el menú móvil y el reto de lanzamientos. Las fuentes Barlow y Oswald se sirven
+localmente con sus licencias OFL.
+
+La portada usa una escena ilustrativa de balonmano generada para la web. Las variantes
+WebP de `static/club/images/` se sirven localmente y el movimiento inicial respeta
+la preferencia de movimiento reducido. La imagen editorial de Wagtail se usa
+para la vista previa al compartir y sigue disponible en la API. El escudo de la cabecera
+se obtiene de los ajustes del club y solo se muestra si está aprobado en Wagtail.
+
+El reto de 7 metros es una simulación local. El marcador y la mejor ronda se mantienen
+en memoria durante la visita a la portada. El juego alterna entre las porteras visibles
+del primer equipo femenino que tienen un retrato aprobado en Wagtail, por orden de dorsal.
+Si no hay retratos disponibles, muestra una silueta.
+La pista, la red y la textura del balón se dibujan en Canvas con coordenadas 3D. La textura
+se recrea a partir del patrón blanco y verde del [Joma J.A.P. Pro talla 2 de la Liga Guerreras](https://www.rfebm.com/producto/6-x-balon-joma-jap-pro-talla-2-liga-guerreras/).
+Los tiros simulan gravedad, giro e impactos contra la red, la portera y el suelo.
+Con movimiento reducido, el juego muestra directamente el resultado del lanzamiento.
 
 ## Material incorporado
+
+Las publicaciones de la selección inicial de Instagram se verificaron en el perfil
+[@bmpozuelocva](https://www.instagram.com/bmpozuelocva/) el 9 de diciembre de 2026.
+El manifiesto conserva los enlaces y resúmenes propios de la selección. Los originales
+se consultan en Instagram al pulsar una tarjeta. Las miniaturas se gestionan como imágenes
+aprobadas en Wagtail. La instalación local de revisión usa fotos originales del
+perfil. Los archivos de ese CMS se guardan en `media`.
 
 - Escudo y cartel de temporada extraídos de las páginas 76–77 de la guía facilitada.
 - 17 retratos de fichas deportivas públicas del primer equipo femenino, con nombre y dorsal.

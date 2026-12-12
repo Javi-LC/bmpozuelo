@@ -61,9 +61,13 @@ necesitan la información y el consentimiento aplicables antes de usarlas; exist
 para almacenamiento técnico necesario en los términos del artículo 22.2.
 [LSSI, arts. 10 y 22](https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758).
 
-En esta base las visitas públicas y la API no crean cookies; el panel usa sesión y protección
-CSRF. No hay analítica ni embeds. Por esta configuración no se añade un banner de aceptación
-decorativo. Si el frontend incorpora cookies opcionales o tecnologías equivalentes, bloquearlas
+En esta base las visitas públicas y la API no crean cookies del club. El panel usa sesión y
+protección CSRF. La portada muestra una selección editorial de Instagram con textos e imágenes
+aprobadas que sirve el propio sitio. La sincronización opcional consulta la cuenta del club
+desde el servidor y requiere una referencia de autorización para sus imágenes. El navegador
+contacta con Instagram cuando la persona abre
+el perfil o una publicación mediante su enlace. Si el frontend incorpora cookies opcionales
+o tecnologías equivalentes, bloquearlas
 antes de consentir, ofrecer aceptación y rechazo con una presentación equivalente, permitir
 elección por finalidades y facilitar la retirada. Auditar también proveedores sin cookies.
 [Guía de cookies de la AEPD](https://www.aepd.es/guias/guia-cookies.pdf).

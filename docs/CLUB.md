@@ -56,6 +56,29 @@ hora reales; la aplicación está configurada con la zona horaria de Madrid.
 - Para cambiar el texto general de la tienda, edita la página **Tienda del club** desde
   **Páginas**. Si aún no existe, crea una **Página informativa** bajo **Inicio** y elige
   **Información de tienda** en **Uso del contenido**.
+- En **Configuración → Datos del club → Selección manual de Instagram** puedes pegar enlaces
+  a publicaciones públicas y elegir miniaturas aprobadas. Esta selección aparece mientras
+  no haya publicaciones sincronizadas. El bloque **Redes sociales** permite mover u ocultar
+  la sección desde el editor de portada.
+
+### Sincronización de Instagram
+
+1. Autoriza la cuenta profesional del club mediante [Instagram API con Instagram Login](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login)
+   con el permiso de lectura `instagram_business_basic`.
+2. En **Datos del club**, configura la URL de ese perfil y la referencia interna que cubra
+   los derechos de publicación de las imágenes de esa cuenta en la web. Usa la selección
+   manual si la autorización no cubre todo el perfil.
+3. Guarda el token de esa cuenta como `INSTAGRAM_ACCESS_TOKEN` en el entorno privado
+   del servidor. Si la app de Meta emplea otra versión, define `INSTAGRAM_API_VERSION`.
+4. Después de aplicar las migraciones, ejecuta `python manage.py sync_instagram` para
+   comprobar la conexión. Para que se actualice cada hora, ejecuta
+   `python manage.py sync_instagram --watch` como proceso supervisado, o activa el servicio
+   `instagram` con `docker compose --profile instagram up -d instagram` en el despliegue autorizado.
+
+La primera sincronización recorre las páginas que devuelve Meta y copia las miniaturas
+al almacenamiento de Wagtail. El navegador recibe solo seis publicaciones iniciales y
+carga las siguientes con **Ver más publicaciones**. Si la API falla, se conservan las
+publicaciones ya importadas. Renueva el token con Meta cuando corresponda.
 
 ## Imágenes y menores
 
