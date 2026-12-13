@@ -1522,3 +1522,9 @@ section[id],[id="historia"],[id="palmares"],[id="mas-alla"],[id="junta"]{scroll-
 .error-inner p{max-width:560px;font-size:18px;color:#E6E8EC;margin:0}
 .error-inner .btn-o{color:#fff}
 .error-code{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:clamp(180px,30vw,420px);line-height:1;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.14);z-index:-1}
+
+/* ===== Pie: redes sociales ===== */
+.footer-social{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;padding:22px 0;border-top:1px solid #262B33;margin-top:28px}
+.social-icons{list-style:none;margin:0;padding:0;display:flex;gap:10px}
+.social-icons a{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#1B1F27;color:#fff;border:1px solid #2E333C;transition:background .2s ease,transform .2s ease,border-color .2s ease}
+.social-icons a:hover,.social-icons a:focus-visible{background:var(--accent);border-color:var(--accent);transform:translateY(-3px)}

@@ -74,6 +74,7 @@
 <div class="col">
 <span class="t">COLABORA CON EL CLUB</span>{% if club_settings.membership_url %}<a href="{{ club_settings.membership_url }}" rel="noopener noreferrer">Hazte socio</a>{% endif %}{% if club_settings.tickets_url %}<a href="{{ club_settings.tickets_url }}" rel="noopener noreferrer">Entradas</a>{% endif %}{% if navigation_sections.sponsors %}<a href="{% pageurl navigation_sections.sponsors %}">Patrocinadores y colaboradores</a>{% endif %}{% if shop_information %}<a href="{% pageurl shop_information %}">Información de tienda</a>{% endif %}</div>
 </div>
+<div class="footer-social"><span class="t">SÍGUENOS</span>{% include "club/partials/social_icons.html" %}</div>
 <div class="legal">
 <span>© {% now "Y" %} {{ club_settings.club_name|default:"BM Pozuelo" }}</span>
 <nav aria-label="Información legal">{% for legal in legal_pages %}<a href="{% pageurl legal %}">{{ legal.title }}</a>{% endfor %}</nav>

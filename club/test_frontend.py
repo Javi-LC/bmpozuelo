@@ -363,3 +363,14 @@ class ImportedFrontendTests(TestCase):
         response = self.client.get("/esta-pagina-no-existe/")
         self.assertEqual(response.status_code, 404)
         self.assertContains(response, "FUERA DE BANDA", status_code=404)
+
+    def test_footer_social_icons_follow_settings(self):
+        config = ClubSettings.for_site(Site.objects.get(is_default_site=True))
+        config.facebook_url = "https://www.facebook.com/ejemplo"
+        config.youtube_url = ""
+        config.save(update_fields=["facebook_url", "youtube_url"])
+        response = self.client.get("/")
+        self.assertContains(response, 'class="social-icons"')
+        self.assertContains(response, 'aria-label="Facebook del club')
+        self.assertContains(response, 'aria-label="Instagram del club')
+        self.assertNotContains(response, 'aria-label="YouTube del club')
