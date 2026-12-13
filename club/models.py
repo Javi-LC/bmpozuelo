@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
@@ -656,7 +657,10 @@ class ProductPage(EditorialPage):
         context = super().get_context(request, *args, **kwargs)
         from shop.forms import AddToCartForm
 
-        context.setdefault("cart_form", AddToCartForm(self) if self.purchasable else None)
+        context.setdefault(
+            "cart_form",
+            AddToCartForm(self) if settings.SHOP_DEMO_ORDERS and self.purchasable else None,
+        )
         from .presentation import visible
 
         siblings = list(
@@ -678,7 +682,7 @@ class ProductPage(EditorialPage):
         from shop.cart import Cart
         from shop.forms import AddToCartForm
 
-        if not self.purchasable:
+        if not settings.SHOP_DEMO_ORDERS or not self.purchasable:
             raise Http404
         form = AddToCartForm(self, request.POST)
         if form.is_valid():
@@ -800,7 +804,7 @@ class TeamPage(RoutablePageMixin, EditorialPage):
         APIField("season"),
         APIField("competition"),
         APIField("sponsor_name"),
-        APIField("roster", serializer=PublicRosterField()),
+        APIField("roster", serializer=PublicRosterField(source="public_roster")),
         APIField("staff", serializer=PublicStaffField()),
     ]
     content_panels = EditorialPage.content_panels + [
@@ -829,7 +833,15 @@ class TeamPage(RoutablePageMixin, EditorialPage):
 
     @property
     def public_roster(self):
-        return self.roster.filter(is_public=True).select_related("portrait")
+        roster = self.roster.filter(is_public=True).select_related("portrait")
+        if self.group != self.Group.SENIOR:
+            return roster.none()
+        today = timezone.localdate()
+        day = 28 if (today.month, today.day) == (2, 29) else today.day
+        adult_cutoff = today.replace(year=today.year - 18, day=day)
+        return roster.filter(
+            models.Q(birth_date__isnull=True) | models.Q(birth_date__lte=adult_cutoff)
+        )
 
     @property
     def photo_credits(self):

@@ -41,6 +41,7 @@
 <button class="btn btn-a btn-block" type="submit">{% if page.kind == "donation" %}DONAR{% else %}AÑADIR AL CARRITO{% endif %}</button>
 {% include "club/partials/cookie_note.html" %}
 </form>
+{% elif not shop_demo_orders %}<p class="hint">Catálogo informativo. Los pedidos en línea aún no están disponibles.</p>
 {% elif page.for_sale and page.variants.exists %}<p class="sold-out">Agotado por ahora. Consulta al club la próxima tirada.</p>
 {% elif club_settings.contact_email %}<a class="btn btn-d" href="mailto:{{ club_settings.contact_email }}?subject={{ page.title|urlencode }}">CONSULTAR AL CLUB</a>{% endif %}
 <ul class="product-perks">

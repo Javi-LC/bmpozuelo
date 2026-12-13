@@ -259,6 +259,26 @@ class ImportedFrontendTests(TestCase):
         self.assertEqual(self.client.get(player.get_url()).status_code, 404)
         self.assertEqual(self.client.get(team.url + "jugadora/999999/").status_code, 404)
 
+    def test_roster_blocks_known_minors_and_formation_profiles_in_html_and_api(self):
+        team = TeamPage.objects.get(slug="primer-equipo-femenino")
+        player = team.roster.get(number=13)
+        profile_url = player.get_url()
+        api_url = f"/api/v2/pages/{team.pk}/"
+        private_name = "Nombre de prueba que debe quedar oculto"
+        player.name = private_name
+        player.birth_date = "2015-02-24"
+        player.save(update_fields=["name", "birth_date"])
+        self.assertEqual(self.client.get(profile_url).status_code, 404)
+        self.assertNotContains(self.client.get(team.url), private_name)
+        self.assertNotContains(self.client.get(api_url), private_name)
+        self.assertNotContains(self.client.get("/"), private_name)
+
+        player.birth_date = None
+        player.save(update_fields=["birth_date"])
+        TeamPage.objects.filter(pk=team.pk).update(group=TeamPage.Group.YOUTH)
+        self.assertEqual(self.client.get(profile_url).status_code, 404)
+        self.assertEqual(self.client.get(api_url).json()["roster"], [])
+
     def test_reimport_completes_blank_roster_fields_without_overwriting(self):
         team = TeamPage.objects.get(slug="primer-equipo-femenino")
         member = team.roster.get(number=4)

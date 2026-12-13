@@ -65,12 +65,11 @@ FEATURED_TEAM = "primer-equipo-femenino"
 
 def featured_roster(request):
     """Jugadoras públicas con foto aprobada del primer equipo, por dorsal."""
+    team = visible(TeamPage, request).filter(slug=FEATURED_TEAM).first()
+    if team is None:
+        return PublicRosterMember.objects.none()
     return (
-        PublicRosterMember.objects.filter(
-            page__in=visible(TeamPage, request).filter(slug=FEATURED_TEAM),
-            is_public=True,
-            portrait__approved_for_publication=True,
-        )
+        team.public_roster.filter(portrait__approved_for_publication=True)
         .select_related("portrait", "page")
         .order_by(F("number").asc(nulls_last=True), "pk")
     )
@@ -99,16 +98,8 @@ def homepage_context(request):
         instagram_page = Paginator(instagram_items, 6).get_page(
             request.GET.get("instagram_page", 1)
         )
-    challenge_keepers = (
-        PublicRosterMember.objects.filter(
-            page__in=teams.filter(slug="primer-equipo-femenino"),
-            is_public=True,
-            position__iregex=r"^(portera|portero|porter[ií]a)$",
-            portrait__approved_for_publication=True,
-        )
-        .select_related("portrait")
-        .order_by(F("number").asc(nulls_last=True), "pk")
-    )
+    roster = featured_roster(request)
+    challenge_keepers = roster.filter(position__iregex=r"^(portera|portero|porter[ií]a)$")
     return {
         "latest_news": visible(NewsPage, request).select_related("image").order_by(*NEWS_ORDER)[:4],
         "shop_products": visible(ProductPage, request)
@@ -118,7 +109,7 @@ def homepage_context(request):
         "teams": home_teams(teams),
         "challenge_keepers": challenge_keepers,
         "featured_team": teams.filter(slug="primer-equipo-femenino").first(),
-        "featured_roster": featured_roster(request),
+        "featured_roster": roster,
         "instagram_page": instagram_page,
         "next_match": matches.filter(starts_at__date__gte=today, status="scheduled")
         .order_by("starts_at")

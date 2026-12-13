@@ -64,6 +64,22 @@ class ShopFlowTests(TestCase):
         self.assertContains(filtered, "Camiseta de entrenamiento")
         self.assertNotContains(filtered, "Chándal oficial")
 
+    @override_settings(SHOP_DEMO_ORDERS=False)
+    def test_public_catalog_cannot_create_or_pay_demo_orders(self):
+        response = self.client.get(self.shirt.url)
+        self.assertContains(response, "Los pedidos en línea aún no están disponibles")
+        self.assertNotContains(response, "AÑADIR AL CARRITO")
+        self.assertFalse(response.cookies)
+        self.assertEqual(self.add(self.shirt, variant=self.variant(self.shirt).pk).status_code, 404)
+        self.assertEqual(self.client.get(reverse("shop:cart")).status_code, 404)
+        self.assertEqual(self.checkout().status_code, 404)
+        self.assertEqual(self.client.get(reverse("shop:order", args=["demo"])).status_code, 404)
+        self.assertEqual(
+            self.client.post(reverse("shop:gateway", args=["demo"]), {"action": "pay"}).status_code,
+            404,
+        )
+        self.assertFalse(Order.objects.exists())
+
     def test_full_purchase_with_size_personalization_and_member_price(self):
         response = self.add(
             self.shirt,
@@ -93,6 +109,10 @@ class ShopFlowTests(TestCase):
         self.assertEqual(order.status, Order.Status.PAID)
         self.assertTrue(order.payment_reference.startswith("SIM-"))
         self.assertRedirects(response, reverse("shop:order", args=[order_token(order)]))
+        order_page = self.client.get(reverse("shop:order", args=[order_token(order)]))
+        self.assertIn("no-store", order_page.headers["Cache-Control"])
+        self.assertEqual(order_page.headers["Referrer-Policy"], "no-referrer")
+        self.assertEqual(order_page.headers["X-Robots-Tag"], "noindex")
         self.assertEqual(len(mail.outbox), 2)
         self.assertIn(order.reference, mail.outbox[0].subject)
         line = order.lines.get()

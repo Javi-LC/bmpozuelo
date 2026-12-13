@@ -1,6 +1,8 @@
 .git
 .github
 .venv
+.venv-windows
+.playwright-mcp
 .env
 .env.*
 *.sqlite3

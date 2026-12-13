@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.core.mail import send_mail
 from django.db import transaction
@@ -6,6 +7,7 @@ from django.http import Http404
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 from wagtail.models import Site
 
@@ -25,7 +27,10 @@ def shop_settings(request):
 
 
 @require_http_methods(["GET", "POST"])
+@never_cache
 def cart_view(request):
+    if not settings.SHOP_DEMO_ORDERS:
+        raise Http404
     cart = Cart(request)
     if request.method == "POST":
         if "member" in request.POST:
@@ -55,7 +60,10 @@ def cart_view(request):
 
 
 @require_http_methods(["GET", "POST"])
+@never_cache
 def checkout_view(request):
+    if not settings.SHOP_DEMO_ORDERS:
+        raise Http404
     cart = Cart(request)
     lines = cart.lines()
     site, shop = shop_settings(request)
@@ -119,7 +127,10 @@ def checkout_view(request):
 
 
 @require_http_methods(["GET", "POST"])
+@never_cache
 def gateway_view(request, token):
+    if not settings.SHOP_DEMO_ORDERS:
+        raise Http404
     site, shop = shop_settings(request)
     order = order_from_token(token, Order.objects.filter(site=site))
     if order is None:
@@ -213,13 +224,19 @@ def order_status_path(order):
     return reverse("shop:order", args=[order_token(order)])
 
 
+@never_cache
 def order_view(request, token):
+    if not settings.SHOP_DEMO_ORDERS:
+        raise Http404
     site, shop = shop_settings(request)
     order = order_from_token(token, Order.objects.filter(site=site))
     if order is None:
         raise Http404
-    return render(
+    response = render(
         request,
         "shop/order.html",
         {"order": order, "lines": order.lines.all(), "shop": shop},
     )
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["X-Robots-Tag"] = "noindex"
+    return response

@@ -11,7 +11,7 @@ def escape(value):
     return (
         str(value)
         .replace("\\", "\\\\")
-        .replace(";", "\;")
+        .replace(";", r"\;")
         .replace(",", "\\,")
         .replace("\r\n", "\\n")
         .replace("\n", "\\n")

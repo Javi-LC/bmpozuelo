@@ -34,7 +34,7 @@ class PublicTeamField(serializers.Field):
 
 
 class PublicRosterField(serializers.Field):
-    def to_representation(self, manager):
+    def to_representation(self, roster):
         return [
             {
                 "name": row.name,
@@ -51,7 +51,7 @@ class PublicRosterField(serializers.Field):
                 if row.portrait
                 else None,
             }
-            for row in manager.filter(is_public=True).select_related("portrait")
+            for row in roster
         ]
 
 
