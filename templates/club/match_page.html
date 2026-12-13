@@ -1,18 +1,29 @@
-{% extends "base.html" %}{% load wagtailcore_tags %}{% block content %}
-<section class="dark">
-<div class="wrap page-heading">
-<div class="crumb">
-<a href="/partidos/">Partidos</a> / Jornada {{ page.round_number|default:"—" }}</div>
-<span class="kicker accent">{{ page.competition }}</span>
-<h1 class="h2">{{ page.title }}</h1>
+{% extends "base.html" %}{% load static wagtailcore_tags wagtailimages_tags club_matches %}{% block content %}
+<section class="match-hero dark">
+<div class="wrap match-hero-inner">
+<div class="crumb"><a href="{% if navigation_sections.matches %}{% pageurl navigation_sections.matches %}{% else %}/partidos/{% endif %}">Partidos</a> / Jornada {{ page.round_number|default:"—" }}</div>
+<span class="kicker accent">{{ page.competition|default:"PARTIDO" }}{% if page.round_number %} · JORNADA {{ page.round_number }}{% endif %}</span>
+<div class="scoreboard">
+<div class="scoreboard-team">{% if page.home_game %}{% if club_settings.crest.approved_for_publication %}{% image club_settings.crest max-240x240 format-webp as crest %}<img src="{{ crest.url }}" width="120" height="120" alt="">{% endif %}<b class="osw">{% public_match_team_name page %}</b>{% else %}{% if page.opponent_badge.approved_for_publication %}{% image page.opponent_badge max-240x240 format-webp as rival %}<img src="{{ rival.url }}" width="120" height="120" alt="">{% endif %}<b class="osw">{{ page.opponent }}</b>{% endif %}<span>Local</span></div>
+<div class="scoreboard-mid">{% if page.status == 'played' %}<span class="scoreboard-score osw">{% if page.home_game %}{{ page.club_score }}<i>–</i>{{ page.opponent_score }}{% else %}{{ page.opponent_score }}<i>–</i>{{ page.club_score }}{% endif %}</span><span class="pill">Final</span>{% else %}<span class="scoreboard-vs osw">VS</span>{% endif %}</div>
+<div class="scoreboard-team">{% if page.home_game %}{% if page.opponent_badge.approved_for_publication %}{% image page.opponent_badge max-240x240 format-webp as rival %}<img src="{{ rival.url }}" width="120" height="120" alt="">{% endif %}<b class="osw">{{ page.opponent }}</b>{% else %}{% if club_settings.crest.approved_for_publication %}{% image club_settings.crest max-240x240 format-webp as crest %}<img src="{{ crest.url }}" width="120" height="120" alt="">{% endif %}<b class="osw">{% public_match_team_name page %}</b>{% endif %}<span>Visitante</span></div>
+</div>
+<ul class="match-facts">
+<li><span>Fecha</span><b>{{ page.starts_at|date:"l j \d\e F \d\e Y"|capfirst }}</b></li>
+<li><span>Hora</span><b>{% if page.time_confirmed %}{{ page.starts_at|date:"H:i" }} h{% else %}Por confirmar{% endif %}</b></li>
+<li><span>Pabellón</span><b>{{ page.venue }}</b></li>
+<li><span>Estado</span><b>{{ page.get_status_display }}</b></li>
+</ul>
+<div class="chips match-actions">
+{% if page.home_game and page.status == "scheduled" and club_settings.tickets_url %}<a class="btn btn-a" href="{{ club_settings.tickets_url }}" rel="noopener noreferrer">COMPRAR ENTRADAS</a>{% endif %}
+{% if page.status == "scheduled" %}<a class="btn btn-o" href="{% url 'match_calendar' page.pk %}" download>AÑADIR AL CALENDARIO</a>{% endif %}
+{% if page.home_game and page.venue %}<a class="btn btn-o" href="https://www.google.com/maps/search/?api=1&amp;query={{ page.venue|add:', Ciudad Real'|urlencode }}" rel="noopener noreferrer" target="_blank">CÓMO LLEGAR ↗</a>{% endif %}
+</div>
 </div>
 </section>
 <article class="wrap sec match-detail">
-<div class="card score-card">{% include "club/partials/match_teams.html" with match=page %}<p>{{ page.starts_at|date:"d/m/Y" }} · {% if page.time_confirmed %}{{ page.starts_at|date:"H:i" }}{% else %}Horario por confirmar{% endif %}</p>
-<p>{% if page.home_game %}Local{% else %}Visitante{% endif %} · {{ page.venue }}</p>
-<p>{{ page.get_status_display }}</p>
-{% if page.home_game and page.status == "scheduled" and club_settings.tickets_url %}<a class="btn btn-a" href="{{ club_settings.tickets_url }}" rel="noopener noreferrer">COMPRAR ENTRADAS</a>{% endif %}
-</div>
-<div class="rich-content">{{ page.body|richtext }}</div>{% if page.source_label %}<p class="source-note">Fuente del calendario: {{ page.source_label }}. Consulta las actualizaciones del club antes de desplazarte.</p>{% endif %}<a class="btn btn-d" href="/partidos/">VOLVER AL CALENDARIO</a>
+{% if page.body %}<div class="rich-content info-content">{{ page.body|richtext }}</div>{% endif %}
+{% if page.source_label %}<p class="source-note">Fuente del calendario: {{ page.source_label }}. Consulta las actualizaciones del club antes de desplazarte.</p>{% endif %}
+<a class="btn btn-d" href="{% if navigation_sections.matches %}{% pageurl navigation_sections.matches %}{% else %}/partidos/{% endif %}">VOLVER AL CALENDARIO</a>
 </article>
 {% endblock %}

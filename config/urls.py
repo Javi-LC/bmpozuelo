@@ -5,7 +5,15 @@ from wagtail import urls as wagtail_urls
 from wagtail.admin import urls as wagtailadmin_urls
 
 from club.api import api_router
-from club.views import club_metadata, public_image, readiness, robots_txt, sitemap_xml
+from club.views import (
+    club_metadata,
+    match_calendar,
+    public_image,
+    readiness,
+    robots_txt,
+    sitemap_xml,
+    team_calendar,
+)
 
 
 @require_safe
@@ -23,5 +31,7 @@ urlpatterns = [
     path("media/images/<path:file_path>", public_image, name="public_image"),
     path("admin/", include(wagtailadmin_urls)),
     path("carrito/", include("shop.urls")),
+    path("calendario/partidos.ics", team_calendar, name="team_calendar"),
+    path("calendario/partido/<int:pk>.ics", match_calendar, name="match_calendar"),
 ]
 urlpatterns += [path("", include(wagtail_urls))]

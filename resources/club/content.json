@@ -1422,7 +1422,8 @@
   ],
   "settings": {
     "contact_email": "balonmanopozuelocva@gmail.com",
-    "contact_phone": "666 67 66 86"
+    "contact_phone": "666 67 66 86",
+    "results_embed_url": "https://resultadosbalonmano.isquad.es/competicion.php?seleccion=0&id=1038107&id_ambito=1&id_territorial=9999&id_superficie=1&iframe=0&id_categoria=3018&id_competicion=211439&embed=1&embed_menus=Y2FsZW5kYXJpb3x8Y2x1YnN8fG9yZ2Fub3NfZGlzY2lwbGluYXJpb3N8fGluZm9ybWFjaW9u"
   },
   "milestones": [
     {

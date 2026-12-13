@@ -311,3 +311,38 @@ class ImportedFrontendTests(TestCase):
             self.assertIsNone(
                 public_preview("https://www.instagram.com/p/Dgmhn67RELb/", "club", "ref")
             )
+
+    def test_calendar_feed_lists_published_matches_as_ics(self):
+        response = self.client.get("/calendario/partidos.ics")
+        self.assertEqual(response["Content-Type"], "text/calendar; charset=utf-8")
+        body = response.content.decode()
+        self.assertTrue(body.startswith("BEGIN:VCALENDAR\r\n"))
+        self.assertEqual(body.count("BEGIN:VEVENT"), 26)
+        self.assertIn("DTSTART;VALUE=DATE:", body)
+        self.assertTrue(all(len(line.encode()) <= 75 for line in body.split("\r\n")))
+        match = MatchPage.objects.earliest("starts_at")
+        match.time_confirmed = True
+        match.save_revision().publish()
+        single = self.client.get(f"/calendario/partido/{match.pk}.ics").content.decode()
+        self.assertEqual(single.count("BEGIN:VEVENT"), 1)
+        self.assertRegex(single, r"DTSTART:\d{8}T\d{6}Z")
+        match.unpublish()
+        self.assertEqual(self.client.get(f"/calendario/partido/{match.pk}.ics").status_code, 404)
+        self.assertEqual(
+            self.client.get("/calendario/partidos.ics?equipo=no-existe").status_code, 404
+        )
+        masculino = self.client.get("/calendario/partidos.ics?equipo=primer-equipo-masculino")
+        self.assertNotIn("BEGIN:VEVENT", masculino.content.decode())
+
+    def test_isquad_results_load_only_on_request_from_the_official_host(self):
+        response = self.client.get("/partidos/")
+        self.assertContains(response, "CARGAR RESULTADOS OFICIALES")
+        self.assertContains(response, 'data-isquad="https://resultadosbalonmano.isquad.es/')
+        self.assertNotContains(response, "<iframe")
+        field = ClubSettings._meta.get_field("results_embed_url")
+        with self.assertRaises(ValidationError):
+            field.run_validators("https://example.org/competicion.php")
+        match = MatchPage.objects.filter(home_game=True).earliest("starts_at")
+        page = self.client.get(match.url)
+        self.assertContains(page, f"/calendario/partido/{match.pk}.ics")
+        self.assertContains(page, "CÓMO LLEGAR")

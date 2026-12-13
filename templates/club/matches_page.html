@@ -1,11 +1,15 @@
-{% extends "base.html" %}{% load wagtailcore_tags club_matches %}{% block content %}
-<section class="dark">
+{% extends "base.html" %}{% load static wagtailcore_tags wagtailimages_tags club_matches %}{% block content %}
+<section class="dark matches-hero">
 <div class="wrap page-heading">
-<div class="crumb">
-<a href="/">Inicio</a> / Partidos</div>
+<div class="crumb"><a href="/">Inicio</a> / Partidos</div>
 <span class="kicker accent">CALENDARIO DEL CLUB</span>
 <h1 class="h2">Calendario y resultados</h1>
 <p>{{ page.introduction|default:"Fechas de la guía oficial de la Liga Guerreras Iberdrola. Los horarios y resultados se publican cuando están confirmados." }}</p>
+<div class="chips calendar-actions">
+<a class="btn btn-a" href="webcal://{{ request.get_host }}{% url 'team_calendar' %}{% if selected_team_slug %}?equipo={{ selected_team_slug }}{% endif %}">SUSCRIBIRME AL CALENDARIO</a>
+<a class="btn btn-o" href="{% url 'team_calendar' %}{% if selected_team_slug %}?equipo={{ selected_team_slug }}{% endif %}" download>DESCARGAR .ICS</a>
+</div>
+<p class="calendar-hint">Al suscribirte, los partidos aparecen solos en el calendario de tu móvil y se actualizan cuando el club confirma horarios.</p>
 </div>
 </section>
 <div class="wrap matches-layout sec">
@@ -21,28 +25,41 @@
 <label for="teamFilter">Equipo</label>
 <select name="equipo" id="teamFilter">
 <option value="">Todos los equipos</option>{% for team in teams %}<option value="{{ team.slug }}" {% if selected_team_slug == team.slug %}selected{% endif %}>{{ team.title }}</option>{% endfor %}</select>{% if results_view %}<input type="hidden" name="vista" value="resultados">{% endif %}<button class="btn btn-d" type="submit">FILTRAR</button>
-</form>{% for match in matches %}<a class="match" href="{% pageurl match %}">
-<div class="match-date">
-<span class="kicker accent">JORNADA {{ match.round_number|default:"—" }}</span>
-<strong>{{ match.starts_at|date:"d/m/Y" }}</strong>
-<span>{% if match.time_confirmed %}{{ match.starts_at|date:"H:i" }}{% else %}Horario por confirmar{% endif %}</span>
+</form>{% for match in matches %}<a class="match2{% if forloop.first and not results_view %} match2-next{% endif %}" href="{% pageurl match %}">
+<div class="match2-date"><span class="match2-day osw">{{ match.starts_at|date:"d" }}</span><span class="match2-month">{{ match.starts_at|date:"M"|upper }}</span><span class="match2-weekday">{{ match.starts_at|date:"D" }}</span></div>
+<div class="match2-body">
+<span class="kicker accent">{% if forloop.first and not results_view %}PRÓXIMO PARTIDO · {% endif %}JORNADA {{ match.round_number|default:"—" }}{% if match.competition %} · {{ match.competition|upper }}{% endif %}</span>
+<div class="match2-teams">
+<span class="match2-team">{% if match.home_game %}{% if club_settings.crest.approved_for_publication %}{% image club_settings.crest max-80x80 format-webp as crest %}<img src="{{ crest.url }}" width="32" height="32" alt="">{% endif %}{% public_match_team_name match %}{% else %}{% if match.opponent_badge.approved_for_publication %}{% image match.opponent_badge max-80x80 format-webp as rival %}<img src="{{ rival.url }}" width="32" height="32" alt="">{% endif %}{{ match.opponent }}{% endif %}</span>
+<span class="match2-score osw">{% if match.status == 'played' %}{% if match.home_game %}{{ match.club_score }}–{{ match.opponent_score }}{% else %}{{ match.opponent_score }}–{{ match.club_score }}{% endif %}{% else %}VS{% endif %}</span>
+<span class="match2-team">{% if match.home_game %}{% if match.opponent_badge.approved_for_publication %}{% image match.opponent_badge max-80x80 format-webp as rival %}<img src="{{ rival.url }}" width="32" height="32" alt="">{% endif %}{{ match.opponent }}{% else %}{% if club_settings.crest.approved_for_publication %}{% image club_settings.crest max-80x80 format-webp as crest %}<img src="{{ crest.url }}" width="32" height="32" alt="">{% endif %}{% public_match_team_name match %}{% endif %}</span>
 </div>
-<div class="vsx">
-<span>{% if match.home_game %}{% public_match_team_name match %}{% else %}{{ match.opponent }}{% endif %}</span>
-<span class="mid">{% if match.status == 'played' %}{% if match.home_game %}{{ match.club_score }}–{{ match.opponent_score }}{% else %}{{ match.opponent_score }}–{{ match.club_score }}{% endif %}{% else %}VS{% endif %}</span>
-<span>{% if match.home_game %}{{ match.opponent }}{% else %}{% public_match_team_name match %}{% endif %}</span>
+<div class="match2-meta"><span class="pill{% if match.home_game %} pill-home{% endif %}">{% if match.home_game %}En casa{% else %}Fuera{% endif %}</span><span>{% if match.time_confirmed %}{{ match.starts_at|date:"H:i" }} h{% else %}Horario por confirmar{% endif %}</span>{% if match.status == 'played' %}<span class="pill">Finalizado</span>{% elif match.status != 'scheduled' %}<span class="pill pill-warn">{{ match.get_status_display }}</span>{% elif results_view %}<span class="pill">Resultado pendiente</span>{% endif %}</div>
 </div>
-<span class="match-venue">{% if match.home_game %}Las Espartanas{% else %}Visitante{% endif %} · {% if match.status == 'played' %}Finalizado{% elif results_view %}Resultado pendiente{% else %}{{ match.get_status_display }}{% endif %}</span>
+<span class="match2-go" aria-hidden="true">→</span>
 </a>{% empty %}<p class="empty-state">No hay partidos publicados para este filtro.</p>{% endfor %}</section>
 <aside class="calendar-aside">
-<h2 class="h2">La temporada</h2>
-<div class="card">
+<div class="card aside-card">
 <span class="kicker accent">LIGA GUERRERAS IBERDROLA</span>
 <h3 class="osw">El siguiente reto, juntos</h3>
-<p>Consulta cada jornada y acompaña al club en el Pabellón Municipal Las Espartanas.</p>
-<p>La clasificación y los resultados se mostrarán cuando el club disponga de datos confirmados.</p>
-<a class="btn btn-o" href="/equipos/">CONOCE A LA PLANTILLA</a>
+<p>Acompaña a Las Espartanas en cada jornada. En casa, tu apoyo cuenta.</p>
+{% if club_settings.tickets_url %}<a class="btn btn-a" href="{{ club_settings.tickets_url }}" rel="noopener noreferrer">COMPRAR ENTRADAS</a>{% endif %}
+{% if club_settings.membership_url %}<a class="btn btn-o" href="{{ club_settings.membership_url }}" rel="noopener noreferrer">HAZTE SOCIO</a>{% endif %}
+{% if navigation_sections.teams %}<a class="btn btn-o" href="{% pageurl navigation_sections.teams %}">CONOCE A LA PLANTILLA</a>{% endif %}
 </div>
 </aside>
 </div>
+{% if club_settings.results_embed_url %}<section class="isquad dark" aria-labelledby="isquad-title">
+<div class="wrap sec">
+<div class="row section-heading"><div><span class="kicker accent">DATOS OFICIALES RFEBM</span><h2 class="h2" id="isquad-title">Clasificación y resultados</h2><p>Calendario, clubes y resultados oficiales de la competición, servidos por la plataforma de la Real Federación Española de Balonmano.</p></div></div>
+<div class="isquad-frame" data-isquad="{{ club_settings.results_embed_url }}">
+<div class="isquad-consent">
+<p>Este contenido se carga desde <b>resultadosbalonmano.isquad.es</b>, un servicio externo que puede usar sus propias cookies. No se carga hasta que lo pidas.</p>
+<button type="button" class="btn btn-a" data-isquad-load>CARGAR RESULTADOS OFICIALES</button>
+<a class="osw underlined" href="{{ club_settings.results_embed_url }}" rel="noopener noreferrer" target="_blank">ABRIR EN LA WEB DE LA RFEBM ↗</a>
+</div>
+</div>
+</div>
+</section>
+<script src="{% static 'club/isquad.js' %}" defer></script>{% endif %}
 {% endblock %}

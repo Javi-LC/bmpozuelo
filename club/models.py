@@ -70,6 +70,19 @@ class ClubSettings(BaseSiteSetting):
     twitter_url = models.URLField("X", blank=True)
     facebook_url = models.URLField("Facebook", blank=True)
     youtube_url = models.URLField("YouTube", blank=True)
+    results_embed_url = models.URLField(
+        "Enlace de resultados oficiales (iSquad)",
+        blank=True,
+        max_length=600,
+        validators=[
+            RegexValidator(
+                r"\Ahttps://resultadosbalonmano\.isquad\.es/[^\s]*\Z",
+                "Pega el enlace «Insertar en otra web» de resultadosbalonmano.isquad.es.",
+            )
+        ],
+        help_text="En iSquad: competición › Más › Insertar en otra web › copiar enlace. "
+        "La web solo lo carga cuando el visitante pulsa el botón.",
+    )
     membership_url = models.URLField(
         "Enlace para hacerse socio (Cluber)",
         blank=True,
@@ -98,8 +111,12 @@ class ClubSettings(BaseSiteSetting):
             heading="Contacto",
         ),
         MultiFieldPanel(
-            [FieldPanel("membership_url"), FieldPanel("tickets_url")],
-            heading="Socios y entradas",
+            [
+                FieldPanel("membership_url"),
+                FieldPanel("tickets_url"),
+                FieldPanel("results_embed_url"),
+            ],
+            heading="Socios, entradas y resultados",
         ),
         MultiFieldPanel(
             [

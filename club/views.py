@@ -104,3 +104,39 @@ def sitemap_xml(request):
     xml.endElement("urlset")
     xml.endDocument()
     return response
+
+
+@require_safe
+def team_calendar(request):
+    """Calendario suscribible de todos los partidos o de un equipo (?equipo=slug)."""
+    from .calendar import build_calendar
+    from .models import MatchPage, TeamPage
+
+    matches = visible(MatchPage, request).select_related("team").order_by("starts_at")
+    name = "BM Pozuelo · Partidos"
+    slug = request.GET.get("equipo", "")
+    if slug:
+        team = visible(TeamPage, request).filter(slug=slug).first()
+        if team is None:
+            raise Http404
+        matches = matches.filter(team=team)
+        name = f"BM Pozuelo · {team.title}"
+    return calendar_response(build_calendar(matches, request, name), "partidos-bm-pozuelo.ics")
+
+
+@require_safe
+def match_calendar(request, pk):
+    from .calendar import build_calendar
+    from .models import MatchPage
+
+    match = get_object_or_404(visible(MatchPage, request), pk=pk)
+    return calendar_response(
+        build_calendar([match], request, match.title), f"partido-{match.slug}.ics"
+    )
+
+
+def calendar_response(body, filename):
+    response = HttpResponse(body, content_type="text/calendar; charset=utf-8")
+    response["Content-Disposition"] = f'inline; filename="{filename}"'
+    response["Cache-Control"] = "public, max-age=900"
+    return response
