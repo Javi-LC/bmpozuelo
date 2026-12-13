@@ -5,6 +5,7 @@ from wagtail.models import Page, Site
 
 from .instagram import instagram_handle
 from .models import (
+    POSITION_GROUPS,
     ClubSettings,
     HomePage,
     InfoPage,
@@ -12,6 +13,7 @@ from .models import (
     LegalPage,
     MatchPage,
     NewsPage,
+    ProductPage,
     PublicRosterMember,
     SectionPage,
     SponsorPage,
@@ -52,6 +54,7 @@ def site_context(request):
         "shop_information": info.filter(purpose="shop").first(),
         "legal_pages": visible(LegalPage, request),
         "footer_sponsors": visible(SponsorPage, request).select_related("image").order_by("path"),
+        "position_groups": POSITION_GROUPS,
     }
 
 
@@ -82,16 +85,28 @@ def homepage_context(request):
         PublicRosterMember.objects.filter(
             page__in=teams.filter(slug="primer-equipo-femenino"),
             is_public=True,
-            position__iexact="Portería",
+            position__iregex=r"^(portera|portero|porter[ií]a)$",
             portrait__approved_for_publication=True,
         )
         .select_related("portrait")
         .order_by(F("number").asc(nulls_last=True), "pk")
     )
     return {
-        "latest_news": visible(NewsPage, request).select_related("image").order_by(*NEWS_ORDER)[:3],
-        "teams": teams.select_related("image").order_by("path"),
+        "latest_news": visible(NewsPage, request).select_related("image").order_by(*NEWS_ORDER)[:4],
+        "shop_products": visible(ProductPage, request)
+        .exclude(kind=ProductPage.Kind.DONATION)
+        .select_related("image")
+        .order_by("path")[:4],
+        "teams": home_teams(teams),
         "challenge_keepers": challenge_keepers,
+        "featured_team": teams.filter(slug="primer-equipo-femenino").first(),
+        "featured_roster": PublicRosterMember.objects.filter(
+            page__in=teams.filter(slug="primer-equipo-femenino"),
+            is_public=True,
+            portrait__approved_for_publication=True,
+        )
+        .select_related("portrait", "page")
+        .order_by(F("number").asc(nulls_last=True), "pk"),
         "instagram_page": instagram_page,
         "next_match": matches.filter(starts_at__date__gte=today, status="scheduled")
         .order_by("starts_at")
@@ -100,11 +115,29 @@ def homepage_context(request):
     }
 
 
+def home_teams(teams):
+    teams = teams.select_related("image").order_by("path")
+    featured = teams.filter(featured=True)
+    return featured if featured.exists() else teams.filter(group=TeamPage.Group.SENIOR)
+
+
+def grouped_teams(teams):
+    labels = dict(TeamPage.Group.choices)
+    groups = {value: [] for value in labels}
+    for team in teams:
+        groups[team.group].append(team)
+    return [(labels[value], members) for value, members in groups.items() if members]
+
+
 def section_context(page, request):
     if page.section == "teams":
         teams = visible(TeamPage, request).child_of(page).select_related("image").order_by("path")
         selection = teams.filter(slug=request.GET.get("equipo", "")).first() or teams.first()
-        return {"teams": teams, "selected_team": selection}
+        return {
+            "teams": teams,
+            "team_groups": grouped_teams(teams),
+            "selected_team": selection,
+        }
     if page.section == "news":
         category = request.GET.get("categoria", "")
         news = (

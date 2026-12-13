@@ -1,0 +1,11 @@
+{% load wagtailcore_tags wagtailimages_tags %}<article class="product-card">
+<a href="{% pageurl product %}">
+<div class="product-card-img">{% if product.image.approved_for_publication %}{% image product.image max-620x620 format-webp as photo %}<img src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ product.image_alt }}" loading="lazy">{% else %}<span class="osw product-placeholder" aria-hidden="true">{% if product.kind == "donation" %}♥{% else %}BM{% endif %}</span>{% endif %}
+{% if product.personalization_price is not None %}<span class="product-flag">Personalizable</span>{% endif %}</div>
+<div class="product-card-body">
+<span class="kicker accent">{{ product.get_category_display }}</span>
+<h3 class="osw">{{ product.title }}</h3>
+<p class="product-card-price">{% if product.kind == "donation" %}<strong>Importe libre</strong>{% elif product.price is not None %}{% if product.member_price is not None %}<strong>{{ product.member_price|floatformat:2 }} €</strong><span>socio · {{ product.price|floatformat:2 }} € no socio</span>{% else %}<strong>{{ product.price|floatformat:2 }} €</strong>{% endif %}{% else %}<span>Consultar precio</span>{% endif %}</p>
+</div>
+</a>
+</article>

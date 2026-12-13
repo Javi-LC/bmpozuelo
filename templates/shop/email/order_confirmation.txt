@@ -1,0 +1,18 @@
+{% autoescape off %}Hola, {{ order.full_name }}:
+
+Hemos recibido el pago de tu pedido {{ order.reference }} en la tienda de {{ club.club_name }}.
+
+{% for line in lines %}- {{ line.quantity }} × {{ line.title }}{% if line.variant_label %} (talla {{ line.variant_label }}){% endif %}{% if line.personalization_name or line.personalization_number != None %} · {{ line.personalization_name }}{% if line.personalization_number != None %} #{{ line.personalization_number }}{% endif %}{% endif %}: {{ line.line_total }} €
+{% endfor %}
+Subtotal: {{ order.subtotal }} €
+Envío: {{ order.shipping_cost }} €
+Total: {{ order.total }} €
+
+Entrega: {{ order.get_delivery_display }}
+{% if order.delivery == "pickup" %}{{ shop.pickup_instructions }}{% elif order.delivery == "shipping" %}{{ order.address }}, {{ order.postal_code }} {{ order.city }} ({{ order.province }}){% endif %}
+
+Consulta el estado de tu pedido: {{ status_url }}
+
+¡Gracias por apoyar al club!
+{{ club.club_name }}{% if club.contact_email %} · {{ club.contact_email }}{% endif %}
+{% endautoescape %}

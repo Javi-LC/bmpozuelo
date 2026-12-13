@@ -1,10 +1,10 @@
-{% load wagtailcore_tags wagtailimages_tags %}<div class="wrap team-overview">
-<div class="team-art">{% if team.image.approved_for_publication %}{% image team.image max-1000x1400 format-webp as photo %}<img src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ team.image_alt }}">{% else %}<span class="osw h2">{{ team.title }}</span>{% endif %}</div>
+{% load static wagtailcore_tags wagtailimages_tags %}<div class="wrap team-overview">
+<div class="team-art{% if team.image_id and team.image_id != club_settings.crest_id %} team-art-photo{% endif %}">{% if team.image.approved_for_publication %}{% image team.image max-1000x1400 format-webp as photo %}<img src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ team.image_alt }}">{% else %}<span class="osw h2">{{ team.title }}</span>{% endif %}</div>
 <div class="team-information">
 <div>
 <span class="kicker accent">{{ team.competition|default:team.category }}</span>
 <h2 class="osw team-name">{{ team.title }}</h2>
-<p>{{ team.sponsor_name }} · Temporada {{ team.season }}</p>
+<p>{% if team.sponsor_name %}{{ team.sponsor_name }} · {% endif %}Temporada {{ team.season }}</p>
 </div>
 <div class="card staff-card">
 <h3 class="kicker">CUERPO TÉCNICO</h3>{% for staff in team.public_staff %}<div class="kv">
@@ -17,12 +17,24 @@
 </div>
 <section class="wrap roster-section">
 <div class="row section-heading">
-<h2 class="h2">Plantilla</h2>
-<span class="kicker accent">{{ team.season }}</span>
+<div><span class="kicker accent">TEMPORADA {{ team.season }}</span><h2 class="h2">Plantilla</h2></div>
+{% if team.public_roster %}<div class="chips roster-filters" role="group" aria-label="Filtrar por posición" hidden><button type="button" class="chip on" data-position="all" aria-pressed="true">Todas</button>{% for key, label in position_groups %}<button type="button" class="chip" data-position="{{ label }}" aria-pressed="false">{{ label }}</button>{% endfor %}</div>{% endif %}
 </div>
-<div class="grid g-auto2 roster">{% for player in team.public_roster %}<article class="player">
-<div class="img player-picture">{% if player.portrait.approved_for_publication %}{% image player.portrait max-650x900 format-webp as portrait %}<img src="{{ portrait.url }}" width="{{ portrait.width }}" height="{{ portrait.height }}" loading="lazy" alt="{{ player.name }}">{% else %}<span class="osw silhouette" aria-hidden="true">BM</span>{% endif %}{% if player.number != None %}<span class="num">{{ player.number }}</span>{% endif %}</div>
-<div class="b">
-<h3>{{ player.name }}</h3>{% if player.position %}<span>{{ player.position }}</span>{% endif %}</div>
-</article>{% empty %}<p>La plantilla se publicará cuando el club confirme sus fichas.</p>{% endfor %}</div>
+<div class="roster2">{% for player in team.public_roster %}<article class="pcard" data-position="{{ player.position_group }}"><a href="{{ player.get_url }}">
+<div class="pcard-photo">{% if player.portrait.approved_for_publication %}{% image player.portrait fill-600x800-c20 format-webp as portrait %}<img src="{{ portrait.url }}" width="{{ portrait.width }}" height="{{ portrait.height }}" loading="lazy" alt="{{ player.name }}">{% else %}<span class="osw silhouette" aria-hidden="true">BM</span>{% endif %}
+{% if player.number != None %}<span class="pcard-num osw" aria-hidden="true">{{ player.number }}</span>{% endif %}
+{% if player.previous_club %}<span class="pcard-new">Nueva</span>{% endif %}
+</div>
+<div class="pcard-info">{% if player.position %}<span class="kicker">{{ player.position }}</span>{% endif %}<h3 class="osw">{{ player.name }}</h3>{% if player.number != None %}<span class="pcard-dorsal">Dorsal {{ player.number }}</span>{% endif %}</div>
+</a></article>{% empty %}<p>{% if team.group == "senior" %}La plantilla se publicará cuando el club confirme sus fichas.{% else %}Para proteger a los menores, no publicamos fichas individuales de los equipos de formación y escuela.{% endif %}</p>{% endfor %}</div>
+{% with staff=team.public_staff %}{% if staff %}<div class="staff-section">
+<div class="section-heading"><span class="kicker accent">QUIENES LAS DIRIGEN</span><h2 class="h2">Cuerpo técnico</h2></div>
+<div class="staff-grid">{% for member in staff %}<article class="scard">
+<div class="scard-photo">{% if member.portrait.approved_for_publication %}{% image member.portrait fill-400x500-c20 format-webp as photo %}<img src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ member.name }}" loading="lazy">{% else %}<span class="scard-initial osw" aria-hidden="true">{{ member.name|make_list|first }}</span>{% endif %}</div>
+<div class="scard-info"><span class="kicker">{{ member.role }}</span><h3 class="osw">{{ member.name }}</h3></div>
+</article>{% endfor %}</div>
+</div>{% endif %}{% endwith %}
+{% with credits=team.photo_credits %}{% if credits %}<p class="photo-credit">Fotografías: {{ credits|join:", " }}</p>{% endif %}{% endwith %}
 </section>
+
+<script src="{% static 'club/roster.js' %}" defer></script>

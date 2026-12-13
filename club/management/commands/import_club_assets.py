@@ -14,19 +14,65 @@ from wagtail.models import Collection, Site
 from club.models import (
     SHOP_INTRO_PLACEHOLDER,
     BoardMember,
+    ClubFeature,
+    ClubFigure,
+    ClubHonour,
     ClubSettings,
     HomePage,
     InfoPage,
     MatchPage,
     NewsPage,
+    ProductPage,
+    ProductVariant,
     PublicImage,
     PublicRosterMember,
     PublicTeamStaff,
     SectionPage,
+    SizeGuide,
     SponsorPage,
     StoryMilestone,
     TeamPage,
 )
+
+CLUB_BODY = (
+    "<p>El Club Balonmano Pozuelo de Calatrava nace en 2007 con un objetivo: promover el "
+    "balonmano entre deportistas de todas las edades en nuestra región. Hoy reúne a más de "
+    "300 deportistas, desde la escuela hasta la Liga Guerreras Iberdrola, la máxima "
+    "categoría del balonmano femenino español.</p>"
+    "<h2>La cantera, nuestro mayor tesoro</h2>"
+    "<p>Tres campeonatos de España, un subcampeonato, un tercer puesto, nueve fases "
+    "finales y veinte campeonatos regionales avalan el trabajo de base del club.</p>"
+    "<h2>Más allá de la pista</h2>"
+    "<p>Cada agosto organizamos la Spartan Handball Cup, uno de los mayores torneos de "
+    "pretemporada del país, con más de 1.000 deportistas y familias. También llevamos "
+    "campus y talleres de verano a Valenzuela, Carrión, Miguelturra, Torralba y Ballesteros "
+    "de Calatrava.</p>"
+    "<p>Muchas de nuestras jugadoras estudian en la UCLM y forman parte de su selección "
+    "universitaria. Cada Navidad visitamos a los niños ingresados en el Hospital General de "
+    "Ciudad Real y colaboramos con asociaciones benéficas.</p>"
+)
+
+
+ROSTER_FIELDS = {
+    "name": "",
+    "number": None,
+    "position": "",
+    "instagram_handle": "",
+    "birth_date": None,
+    "birthplace": "",
+    "country": "",
+    "height_m": None,
+    "weight_kg": None,
+    "previous_club": "",
+}
+
+
+def team_body(row):
+    text = f"<p>{row['title']}"
+    if row.get("competition"):
+        text += f", en {row['competition']}"
+    text += f". Temporada 2026/27 con {row['players']} componentes.</p>"
+    return text
 
 
 class Command(BaseCommand):
@@ -45,6 +91,7 @@ class Command(BaseCommand):
         if not content_path.is_file():
             raise CommandError("Falta el manifiesto de recursos curados.")
         content = json.loads(content_path.read_text(encoding="utf-8"))
+        self.staff_rows = content.get("staff", [])
         # Validar todos los archivos antes de escribir BD o almacenamiento.
         for entry in content["images"].values():
             file = (source / entry["file"]).resolve()
@@ -64,9 +111,10 @@ class Command(BaseCommand):
                     image = PublicImage(
                         title=key,
                         collection=Collection.get_first_root_node(),
-                        credit="Material facilitado por el club",
+                        credit=entry.get("credit", "Material facilitado por el club"),
                         rights_reference=reference,
                         approved_for_publication=True,
+                        description=entry.get("alt", ""),
                     )
                     image.file.save(Path(entry["file"]).name, File(file), save=True)
             images[key] = image
@@ -80,6 +128,7 @@ class Command(BaseCommand):
             "venue": "Pabellón Municipal Las Espartanas",
             "instagram_url": "https://www.instagram.com/bmpozuelocva/",
             "twitter_url": "https://x.com/BMPozueloCva",
+            **content.get("settings", {}),
         }.items():
             if not getattr(config, key):
                 setattr(config, key, value)
@@ -97,39 +146,78 @@ class Command(BaseCommand):
                 "Un proyecto nacido desde la cantera, con identidad propia y una "
                 "afición que nos acompaña."
             )
-        for year, text in (
-            (
-                2007,
-                "Fundación del Club Balonmano Pozuelo de Calatrava, según la guía oficial RFEBM.",
-            ),
-            (2022, "El juvenil femenino se proclama campeón de España."),
-            (2026, "Las Espartanas se incorporan a la Liga Guerreras Iberdrola."),
-        ):
-            _, created = StoryMilestone.objects.get_or_create(
-                page=home, year=year, defaults={"description": text}
+        if not StoryMilestone.objects.filter(page=home).exists():
+            for i, row in enumerate(content["milestones"]):
+                StoryMilestone.objects.create(
+                    page=home,
+                    year=row["year"],
+                    description=row["description"],
+                    highlight=row.get("highlight", False),
+                    image=images.get(row.get("image")),
+                    sort_order=i,
+                )
+            home_changed = True
+        else:
+            home_changed = (
+                self.complete_images(
+                    StoryMilestone.objects.filter(page=home),
+                    content["milestones"],
+                    "description",
+                    images,
+                )
+                or home_changed
             )
-            home_changed = home_changed or created
         if home_changed:
             self.save_page(home, options["publish"])
 
         club = InfoPage.objects.child_of(home).get(slug="club")
+        club_changed = False
         if not club.body:
+            club_changed = True
             club.purpose = "club"
-            club.body = (
-                "<p>El Club Balonmano Pozuelo de Calatrava se fundó en 2007. Su actividad une "
-                "la formación desde la cantera y la competición, con el Pabellón Municipal "
-                "Las Espartanas como punto de encuentro.</p>"
-                "<p>En 2026/27, Soliss Pozuelo de Calatrava compite en la Liga "
-                "Guerreras Iberdrola. "
-                "Eusebio Angulo Sánchez-Herrera preside la entidad y dirige el primer "
-                "equipo femenino.</p>"
-                "<p>Fuente: guía oficial de la Liga Guerreras Iberdrola 2026/27 y "
-                "materiales del club.</p>"
-            )
+            club.body = CLUB_BODY
             for i, row in enumerate(content["board"]):
                 BoardMember.objects.get_or_create(
                     page=club, role=row["role"], name=row["name"], defaults={"sort_order": i}
                 )
+        if not ClubFigure.objects.filter(page=club).exists():
+            club_changed = True
+            for i, (value, label) in enumerate(content["figures"]):
+                ClubFigure.objects.create(page=club, value=value, label=label, sort_order=i)
+        if not ClubHonour.objects.filter(page=club).exists():
+            club_changed = True
+            for i, row in enumerate(content["honours"]):
+                ClubHonour.objects.create(
+                    page=club,
+                    year=row["year"],
+                    kind=row["kind"],
+                    title=row["title"],
+                    detail=row["detail"],
+                    image=images.get(row.get("image")),
+                    sort_order=i,
+                )
+        else:
+            club_changed = (
+                self.complete_images(
+                    ClubHonour.objects.filter(page=club), content["honours"], "title", images
+                )
+                or club_changed
+            )
+        if not ClubFeature.objects.filter(page=club).exists():
+            club_changed = True
+            for i, row in enumerate(content["features"]):
+                ClubFeature.objects.create(
+                    page=club,
+                    title=row["title"],
+                    text=row["text"],
+                    image=images.get(row.get("image")),
+                    sort_order=i,
+                )
+        if not club.tagline and not club.hero_image_id:
+            club_changed = True
+            club.tagline = content["club_page"]["tagline"]
+            club.hero_image = images[content["club_page"]["hero_image"]]
+        if club_changed:
             self.save_page(club, options["publish"])
         self.info_page(
             home,
@@ -159,48 +247,28 @@ class Command(BaseCommand):
             options["publish"],
         )
 
+        self.import_shop(home, content, images, options["publish"])
+
         sections = {p.section: p for p in SectionPage.objects.child_of(home)}
         teams = {}
-        for slug, title, category, competition, image_key in (
-            (
-                "primer-equipo-femenino",
-                "Primer equipo femenino",
-                "Sénior femenino",
-                "Liga Guerreras Iberdrola",
-                "club-poster",
-            ),
-            (
-                "primer-equipo-masculino",
-                "Primer equipo masculino",
-                "Sénior masculino",
-                "Primera Nacional",
-                "club-crest",
-            ),
-            (
-                "cantera-y-escuela",
-                "Cantera y escuela",
-                "Balonmano de base",
-                "Escuelas deportivas municipales",
-                "club-crest",
-            ),
-        ):
+        for row in content["teams"]:
+            slug = row["slug"]
             team = TeamPage.objects.child_of(sections["teams"]).filter(slug=slug).first()
             if team is None:
+                image_key = row.get("image", "club-crest")
                 team = sections["teams"].add_child(
                     instance=TeamPage(
-                        title=title,
+                        title=row["title"],
                         slug=slug,
-                        category=category,
+                        category=row["category"],
                         season="2026/2027",
-                        competition=competition,
+                        group=row["group"],
+                        featured=row.get("featured", False),
+                        competition=row.get("competition", ""),
                         image=images[image_key],
-                        image_alt="Cartel oficial del club"
-                        if image_key == "club-poster"
-                        else "Escudo del club",
-                        sponsor_name="Soliss BM Pozuelo"
-                        if slug == "primer-equipo-femenino"
-                        else "",
-                        body=f"<p>{title}: balonmano y competición en Pozuelo de Calatrava.</p>",
+                        image_alt=content["images"][image_key].get("alt", "Escudo del club"),
+                        sponsor_name=row.get("sponsor_name", ""),
+                        body=team_body(row),
                         live=False,
                     )
                 )
@@ -208,29 +276,53 @@ class Command(BaseCommand):
                     for i, player in enumerate(content["roster"]):
                         PublicRosterMember.objects.create(
                             page=team,
-                            name=player["name"],
-                            number=player["number"],
-                            position=player["position"],
-                            portrait=images[player["image"]],
+                            portrait=images.get(player["image"]),
                             is_public=True,
                             sort_order=i,
+                            **{
+                                key: player.get(key) or default
+                                for key, default in ROSTER_FIELDS.items()
+                            },
                         )
                     for i, row in enumerate(content["staff"]):
                         PublicTeamStaff.objects.create(
-                            page=team, **row, is_public=True, sort_order=i
+                            page=team,
+                            role=row["role"],
+                            name=row["name"],
+                            portrait=images.get(row.get("image")),
+                            is_public=True,
+                            sort_order=i,
                         )
                 self.save_page(team, options["publish"])
+            else:
+                if row.get("image") not in (None, "club-crest", "club-poster"):
+                    self.replace_placeholder(team, images, row["image"], options["publish"])
+                if slug == "primer-equipo-femenino":
+                    self.complete_roster(team, content["roster"], images, options["publish"])
             teams[slug] = team
 
+        sponsors_section = sections["sponsors"]
+        if not sponsors_section.body and content.get("sponsors_page"):
+            sponsors_section.introduction = content["sponsors_page"]["introduction"]
+            sponsors_section.body = content["sponsors_page"]["body"]
+            self.save_page(sponsors_section, options["publish"])
         for row in content["sponsors"]:
-            if SponsorPage.objects.child_of(sections["sponsors"]).filter(slug=row["slug"]).exists():
+            existing = (
+                SponsorPage.objects.child_of(sponsors_section).filter(slug=row["slug"]).first()
+            )
+            if existing:
+                if row.get("website") and not existing.website:
+                    existing.website = row["website"]
+                    self.save_page(existing, options["publish"])
                 continue
+            image = images.get(row.get("image"))
             sponsor = sections["sponsors"].add_child(
                 instance=SponsorPage(
                     title=row["name"],
                     slug=row["slug"],
-                    image=images[row["image"]],
-                    image_alt=f"Logotipo de {row['name']}",
+                    website=row.get("website", ""),
+                    image=image,
+                    image_alt=f"Logotipo de {row['name']}" if image else "",
                     live=False,
                     body="<p>Patrocinador o colaborador incluido en los materiales del club.</p>",
                 )
@@ -272,7 +364,7 @@ class Command(BaseCommand):
                 "espartanas-liga-guerreras-2026-27",
                 "Las Espartanas, en la Liga Guerreras Iberdrola",
                 "first_team",
-                "club-poster",
+                "club-ascenso-2026",
                 "Soliss Pozuelo de Calatrava afronta su primera temporada en la élite.",
                 "<p>La guía oficial de 2026/27 presenta al club manchego en la Liga "
                 "Guerreras Iberdrola. "
@@ -285,7 +377,7 @@ class Command(BaseCommand):
                 "calendario-2026-27",
                 "Las 26 jornadas de la temporada 2026/27",
                 "first_team",
-                "club-crest",
+                "club-aficion",
                 "Consulta los rivales y las fechas incluidos en la guía oficial de la liga.",
                 "<p>La sección Partidos reúne las 26 jornadas del calendario publicado "
                 "en la guía RFEBM. "
@@ -296,7 +388,7 @@ class Command(BaseCommand):
                 "escuelas-municipales-2026-27",
                 "Información de las escuelas deportivas municipales",
                 "academy",
-                "club-crest",
+                "club-campus",
                 "Formulario en blanco y horarios municipales de la temporada 2026/27.",
                 "<p>El documento municipal facilitado incluye balonmano entre las "
                 "modalidades de la escuela. "
@@ -304,7 +396,9 @@ class Command(BaseCommand):
                 "actualizaciones con la organización municipal.</p>",
             ),
         ):
-            if NewsPage.objects.child_of(sections["news"]).filter(slug=slug).exists():
+            existing = NewsPage.objects.child_of(sections["news"]).filter(slug=slug).first()
+            if existing:
+                self.replace_placeholder(existing, images, image_key, options["publish"])
                 continue
             news = sections["news"].add_child(
                 instance=NewsPage(
@@ -312,7 +406,7 @@ class Command(BaseCommand):
                     slug=slug,
                     category=category,
                     image=images[image_key],
-                    image_alt="Material oficial de BM Pozuelo",
+                    image_alt=content["images"][image_key].get("alt", "Foto del club"),
                     summary=summary,
                     body=body,
                     published_date=datetime(2026, 10, 14).date(),
@@ -326,6 +420,107 @@ class Command(BaseCommand):
                 "inventan horarios ni resultados."
             )
         )
+
+    def replace_placeholder(self, page, images, image_key, publish):
+        """Cambia el escudo o cartel puestos de relleno por la foto definitiva."""
+        placeholders = {images["club-crest"].pk, images["club-poster"].pk}
+        if page.image_id not in placeholders or images[image_key].pk == page.image_id:
+            return
+        page.image = images[image_key]
+        page.image_alt = images[image_key].description or page.image_alt
+        self.save_page(page, publish)
+
+    def import_shop(self, home, content, images, publish):
+        shop = InfoPage.objects.child_of(home).filter(purpose=InfoPage.Purpose.SHOP).first()
+        if shop is None:
+            return
+        guides = {}
+        for row in content.get("size_guides", []):
+            guide = SizeGuide.objects.filter(name=row["name"]).first()
+            if guide is None:
+                guide = SizeGuide.objects.create(
+                    name=row["name"], table=[("table", table) for table in row["tables"]]
+                )
+            guides[row["slug"]] = guide
+        if not shop.tagline and not shop.hero_image_id and content.get("shop_page"):
+            shop.tagline = content["shop_page"]["tagline"]
+            shop.hero_image = images[content["shop_page"]["hero_image"]]
+            self.save_page(shop, publish)
+        for row in content.get("products", []):
+            if ProductPage.objects.child_of(shop).filter(slug=row["slug"]).exists():
+                continue
+            image = images.get(row.get("image"))
+            product = shop.add_child(
+                instance=ProductPage(
+                    title=row["title"],
+                    slug=row["slug"],
+                    kind=row.get("kind", ProductPage.Kind.PHYSICAL),
+                    category=row["category"],
+                    summary=row["summary"],
+                    body=row["body"],
+                    image=image,
+                    image_alt=content["images"][row["image"]]["alt"] if image else "",
+                    price=row.get("price"),
+                    member_price=row.get("member_price"),
+                    personalization_price=row.get("personalization_price"),
+                    minimum_amount=row.get("minimum_amount") or "5.00",
+                    size_guide=guides.get(row.get("size_guide")),
+                    live=False,
+                )
+            )
+            for i, label in enumerate(row.get("sizes", [])):
+                ProductVariant.objects.create(page=product, label=label, sort_order=i)
+            self.save_page(product, publish)
+
+    def complete_images(self, queryset, rows, text_field, images):
+        """Añade fotos y destacados a filas existentes que coincidan por año y texto."""
+        changed = False
+        by_key = {(row["year"], row[text_field]): row for row in rows}
+        for item in queryset:
+            row = by_key.get((item.year, getattr(item, text_field)))
+            if row is None:
+                continue
+            if row.get("image") and item.image_id is None:
+                item.image = images[row["image"]]
+                changed = True
+            if row.get("highlight") and hasattr(item, "highlight") and not item.highlight:
+                item.highlight = True
+                changed = True
+            item.save()
+        return changed
+
+    def complete_roster(self, team, roster, images, publish):
+        """Rellena datos vacíos de la plantilla existente sin pisar ediciones del club."""
+        existing = {member.number: member for member in team.roster.all()}
+        changed = False
+        for i, player in enumerate(roster):
+            member = existing.get(player["number"])
+            if member is None:
+                PublicRosterMember.objects.create(
+                    page=team,
+                    portrait=images.get(player["image"]),
+                    is_public=True,
+                    sort_order=i,
+                    **{key: player.get(key) or default for key, default in ROSTER_FIELDS.items()},
+                )
+                changed = True
+                continue
+            for key in ROSTER_FIELDS:
+                if player.get(key) and getattr(member, key) in ("", None):
+                    setattr(member, key, player[key])
+                    changed = True
+            if member.portrait_id is None and images.get(player.get("image")):
+                member.portrait = images[player["image"]]
+                changed = True
+            member.save()
+        for row in self.staff_rows:
+            staff = team.staff.filter(name=row["name"], portrait__isnull=True).first()
+            if staff and images.get(row.get("image")):
+                staff.portrait = images[row["image"]]
+                staff.save()
+                changed = True
+        if changed:
+            self.save_page(team, publish)
 
     def save_page(self, page, publish):
         revision = page.save_revision()

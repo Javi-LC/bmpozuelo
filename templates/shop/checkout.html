@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load static wagtailcore_tags %}
+{% block title %}Datos del pedido{% endblock %}
+{% block content %}
+<section class="dark"><div class="wrap page-heading">
+<div class="crumb"><a href="{% url 'shop:cart' %}">Carrito</a> / Datos del pedido</div>
+<h1 class="h2">Datos y entrega</h1>
+{% include "shop/partials/steps.html" with step=2 %}
+</div></section>
+<section class="wrap sec checkout-layout">
+<form method="post" class="checkout-form" novalidate data-checkout data-local-prefix="{{ shop.local_postal_prefix }}">{% csrf_token %}
+{% if form.errors %}<div class="form-errors" role="alert">Revisa los campos marcados.{{ form.non_field_errors }}</div>{% endif %}
+<fieldset><legend class="osw">Tus datos</legend>
+{% include "shop/partials/field.html" with field=form.full_name %}
+<div class="field-row">{% include "shop/partials/field.html" with field=form.email %}{% include "shop/partials/field.html" with field=form.phone %}</div>
+{% if form.member_number %}{% include "shop/partials/field.html" with field=form.member_number %}{% endif %}
+</fieldset>
+{% if form.delivery %}<fieldset><legend class="osw">Entrega</legend>
+<div class="delivery-options">{% for choice in form.delivery %}<label class="delivery-option">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}</div>
+{% for error in form.delivery.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+<p class="hint" data-pickup-note>{{ shop.pickup_instructions }}</p>
+<div class="shipping-fields" data-shipping>
+{% include "shop/partials/field.html" with field=form.address %}
+<div class="field-row">{% include "shop/partials/field.html" with field=form.postal_code %}{% include "shop/partials/field.html" with field=form.city %}</div>
+{% include "shop/partials/field.html" with field=form.province %}
+<p class="hint" data-local-warning hidden>Dentro de la provincia de Ciudad Real no hacemos envíos: elige la recogida en el club.</p>
+</div>
+</fieldset>{% else %}<p class="hint">Tu pedido no necesita envío: lo gestionaremos por correo electrónico.</p>{% endif %}
+<fieldset><legend class="osw">Comentarios</legend>{% include "shop/partials/field.html" with field=form.customer_notes %}</fieldset>
+<div class="field field-check">{{ form.privacy }}<label for="{{ form.privacy.id_for_label }}">{{ form.privacy.label }}{% for legal in legal_pages %}{% if legal.kind == "privacy" %} <a href="{% pageurl legal %}">Leer la privacidad</a>{% endif %}{% endfor %}</label>{% for error in form.privacy.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+<button class="btn btn-a btn-block" type="submit">CONTINUAR AL PAGO</button>
+<p class="hint">Solo pedimos los datos necesarios para preparar y entregar tu pedido.</p>
+</form>
+<aside class="order-summary card">
+<h2 class="osw">Tu pedido</h2>
+<ul class="summary-lines">{% for line in lines %}<li><span>{{ line.quantity }} × {{ line.product.title }}{% if line.variant %} ({{ line.variant.label }}){% endif %}{% if line.personalized %}<small>{{ line.personalization_name }}{% if line.personalization_number != None %} #{{ line.personalization_number }}{% endif %}</small>{% endif %}</span><b>{{ line.total|floatformat:2 }} €</b></li>{% endfor %}</ul>
+<dl class="totals"><div><dt>Subtotal</dt><dd>{{ subtotal|floatformat:2 }} €</dd></div>
+{% if needs_delivery %}<div><dt>Envío</dt><dd data-shipping-cost data-cost="{{ shop.shipping_cost|stringformat:'s' }}">Recogida gratis</dd></div>{% endif %}
+{% if member %}<div><dt>Precio de socio</dt><dd>Aplicado</dd></div>{% endif %}</dl>
+</aside>
+</section>
+<script src="{% static 'club/shop.js' %}" defer></script>
+{% endblock %}

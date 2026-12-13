@@ -1,12 +1,20 @@
-{% load wagtailcore_tags wagtailimages_tags %}
-<section class="wrap sec">
-<div class="history-intro">
-<span class="kicker accent">HISTORIA Y LEGADO</span>
-<h2 class="h2">Un club hecho desde la cantera</h2>
-<p>Desde {{ page.milestones.first.year }}, un proyecto de balonmano en Pozuelo de Calatrava.</p>
+{% load static wagtailcore_tags wagtailimages_tags %}
+{% with milestones=page.milestones.all %}{% if milestones %}<section class="home-history dark" aria-labelledby="home-history-title">
+<div class="wrap sec">
+<div class="row section-heading">
+<div><span class="kicker accent">HISTORIA Y LEGADO</span><h2 class="h2" id="home-history-title">Un club hecho desde la cantera</h2>
+<p>Desde {{ milestones.0.year }}, títulos de España, ascensos y una afición que no deja de crecer.</p></div>
+<div class="rail-controls">{% if club_information %}<a href="{% pageurl club_information %}#historia" class="osw underlined">TODA LA HISTORIA</a>{% endif %}
+<button type="button" class="rail-arrow" data-rail="-1" aria-controls="history-rail" aria-label="Años anteriores" hidden>←</button><button type="button" class="rail-arrow" data-rail="1" aria-controls="history-rail" aria-label="Años siguientes" hidden>→</button></div>
 </div>
-<div class="timeline">{% for milestone in page.milestones.all %}<div>
-<b>{{ milestone.year }}</b>
-<span>{{ milestone.description }}</span>
-</div>{% endfor %}</div>
+{% regroup milestones by year as years %}
+<ol class="rail" id="history-rail" tabindex="0" aria-label="Hitos del club por año">{% for year in years %}<li class="rail-item{% for m in year.list %}{% if m.highlight %} rail-highlight{% endif %}{% endfor %}">
+<span class="rail-dot" aria-hidden="true"></span>
+<article class="rail-card">
+<div class="rail-photo">{% if club_settings.crest.approved_for_publication %}{% image club_settings.crest max-300x300 format-webp as crest %}<img class="rail-crest" src="{{ crest.url }}" width="{{ crest.width }}" height="{{ crest.height }}" alt="" loading="lazy">{% endif %}{% for m in year.list %}{% if m.image.approved_for_publication %}{% image m.image fill-560x340 format-webp as photo %}<img class="rail-pic" src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ m.image.description }}" loading="lazy">{% endif %}{% endfor %}<b class="rail-year osw">{{ year.grouper }}</b></div>
+<div class="rail-body">{% if year.list|length > 1 %}<p class="rail-count osw">{{ year.list|length }} hitos en un año</p><ul>{% for m in year.list %}{% if forloop.counter <= 3 %}<li>{{ m.description }}</li>{% endif %}{% endfor %}</ul>{% if year.list|length > 3 %}{% if club_information %}<a class="rail-more" href="{% pageurl club_information %}#historia">+{{ year.list|length|add:"-3" }} más</a>{% endif %}{% endif %}{% else %}<p>{{ year.list.0.description }}</p>{% endif %}</div>
+</article>
+</li>{% endfor %}</ol>
+</div>
 </section>
+<script src="{% static 'club/rail.js' %}" defer></script>{% endif %}{% endwith %}

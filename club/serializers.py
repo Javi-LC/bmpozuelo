@@ -40,6 +40,13 @@ class PublicRosterField(serializers.Field):
                 "name": row.name,
                 "number": row.number,
                 "position": row.position,
+                "instagram": row.instagram_handle,
+                "birth_date": row.birth_date.isoformat() if row.birth_date else None,
+                "birthplace": row.birthplace,
+                "country": row.country,
+                "height_m": str(row.height_m) if row.height_m is not None else None,
+                "weight_kg": str(row.weight_kg) if row.weight_kg is not None else None,
+                "previous_club": row.previous_club,
                 "portrait": ApprovedImageField().to_representation(row.portrait)
                 if row.portrait
                 else None,

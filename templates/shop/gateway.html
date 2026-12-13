@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Pago del pedido {{ order.reference }}{% endblock %}
+{% block content %}
+<section class="dark"><div class="wrap page-heading">
+<h1 class="h2">Pago</h1>
+{% include "shop/partials/steps.html" with step=3 %}
+</div></section>
+<section class="wrap sec gateway">
+<div class="gateway-card card">
+<p class="gateway-badge">{{ gateway.label }}</p>
+<h2 class="osw">Pedido {{ order.reference }}</h2>
+<p class="gateway-amount osw">{{ order.total|floatformat:2 }} €</p>
+<p>Esta es una simulación de la pasarela de pago. <b>No se cobra dinero ni se piden datos de tarjeta.</b> Cuando el club contrate su TPV, este paso abrirá la pasarela real del banco.</p>
+<form method="post" class="gateway-actions">{% csrf_token %}
+<button class="btn btn-a" type="submit" name="action" value="pay">PAGAR {{ order.total|floatformat:2 }} € (SIMULADO)</button>
+<button class="btn btn-o" type="submit" name="action" value="cancel">CANCELAR</button>
+</form>
+</div>
+</section>
+{% endblock %}

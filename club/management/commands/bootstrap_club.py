@@ -91,6 +91,14 @@ class Command(BaseCommand):
                 GroupPagePermission.objects.get_or_create(
                     group=group, page=home, permission=permission
                 )
+        shop_group, _ = Group.objects.get_or_create(name="Tienda del club")
+        shop_group.permissions.add(
+            access_admin,
+            *Permission.objects.filter(
+                content_type__app_label="shop",
+                codename__in=("view_order", "change_order", "change_shopsettings"),
+            ),
+        )
         self.stdout.write(
             self.style.SUCCESS(
                 "Base creada. Textos legales en borrador. Asigna grupos a cuentas individuales."

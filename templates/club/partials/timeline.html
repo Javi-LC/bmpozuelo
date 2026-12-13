@@ -1,0 +1,4 @@
+{% regroup milestones by year as years %}<ol class="timeline">{% for year in years %}<li>
+<b>{{ year.grouper }}</b>
+{% if year.list|length > 1 %}<ul>{% for milestone in year.list %}<li>{{ milestone.description }}</li>{% endfor %}</ul>{% else %}<span>{{ year.list.0.description }}</span>{% endif %}
+</li>{% endfor %}</ol>

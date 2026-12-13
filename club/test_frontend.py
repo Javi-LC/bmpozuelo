@@ -75,7 +75,7 @@ class ImportedFrontendTests(TestCase):
             self.assertNotContains(response, "Math.random")
             self.assertNotContains(response, "[RIVAL]")
         self.assertContains(self.client.get("/club/"), "2007")
-        self.assertContains(self.client.get("/tienda/"), "no se realizan compras")
+        self.assertContains(self.client.get("/tienda/"), "Catálogo")
         self.assertContains(self.client.get("/escuela/"), "del 14 al 28 de agosto")
 
     def test_calendar_has_26_rounds_without_invented_times_or_results(self):
@@ -186,5 +186,128 @@ class ImportedFrontendTests(TestCase):
             self.assertNotContains(response, "PRIVATE-ROSTER")
             self.assertNotContains(response, "PRIVATE-STAFF")
         roster = self.client.get(f"/api/v2/pages/{team.pk}/").json()["roster"]
-        self.assertEqual(len(roster), 17)
-        self.assertEqual(set(roster[0]), {"name", "number", "position", "portrait"})
+        self.assertEqual(len(roster), 18)
+        self.assertEqual(
+            set(roster[0]),
+            {
+                "name",
+                "number",
+                "position",
+                "portrait",
+                "instagram",
+                "birth_date",
+                "birthplace",
+                "country",
+                "height_m",
+                "weight_kg",
+                "previous_club",
+            },
+        )
+
+    def test_club_page_shows_history_honours_and_figures(self):
+        response = self.client.get("/club/")
+        self.assertContains(response, "Campeonas de España Cadete Femenino", count=2)
+        self.assertContains(response, "Placa al Mérito Deportivo de la RFEBM")
+        self.assertContains(response, "deportistas")
+        self.assertContains(response, ">2022</div>", count=1)
+        self.assertContains(response, "Debut en la Copa de S.M. la Reina")
+
+    def test_teams_are_grouped_and_home_only_shows_featured(self):
+        response = self.client.get("/equipos/")
+        for label in ("Primeros equipos", "Formación", "Escuela"):
+            self.assertContains(response, label)
+        self.assertContains(response, "Prebenjamín mixto")
+        home = self.client.get("/")
+        self.assertContains(home, "Segundo equipo femenino")
+        self.assertNotContains(home, "Prebenjamín mixto")
+        youth = self.client.get("/equipos/?equipo=cadete-femenino")
+        self.assertContains(youth, "proteger a los menores")
+        self.assertNotContains(youth, "Noelia Delfa")
+
+    def test_cluber_links_only_appear_when_configured(self):
+        response = self.client.get("/")
+        self.assertNotContains(response, "Hazte socio")
+        self.assertNotContains(response, "COMPRAR ENTRADAS")
+        config = ClubSettings.for_site(Site.objects.get(is_default_site=True))
+        config.membership_url = "https://example.org/socios"
+        config.tickets_url = "https://example.org/entradas"
+        config.save()
+        response = self.client.get("/")
+        self.assertContains(response, "https://example.org/socios", count=4)
+        match = MatchPage.objects.filter(home_game=True).earliest("starts_at")
+        self.assertContains(self.client.get(match.url), "COMPRAR ENTRADAS")
+        away = MatchPage.objects.filter(home_game=False).earliest("starts_at")
+        self.assertNotContains(self.client.get(away.url), "COMPRAR ENTRADAS")
+
+    def test_player_profile_shows_club_data_and_hides_private_members(self):
+        team = TeamPage.objects.get(slug="primer-equipo-femenino")
+        player = team.roster.get(number=13)
+        response = self.client.get(player.get_url())
+        self.assertContains(response, "Sol Azcune")
+        self.assertContains(response, "1,82 m")
+        self.assertContains(response, "Elda Prestigio")
+        self.assertContains(response, "https://www.instagram.com/solazcune/")
+        self.assertContains(response, "24 de febrero de 2000")
+        self.assertContains(self.client.get(team.url), player.get_url())
+
+        player.is_public = False
+        player.save(update_fields=["is_public"])
+        self.assertEqual(self.client.get(player.get_url()).status_code, 404)
+        self.assertEqual(self.client.get(team.url + "jugadora/999999/").status_code, 404)
+
+    def test_reimport_completes_blank_roster_fields_without_overwriting(self):
+        team = TeamPage.objects.get(slug="primer-equipo-femenino")
+        member = team.roster.get(number=4)
+        member.country = ""
+        member.birthplace = "Edición del club"
+        member.save()
+        call_command("import_club_assets", publish=True, stdout=io.StringIO())
+        member.refresh_from_db()
+        self.assertEqual(member.country, "Argentina")
+        self.assertEqual(member.birthplace, "Edición del club")
+
+    def test_sponsor_logos_link_to_their_website_or_club_page(self):
+        response = self.client.get("/patrocinadores/")
+        self.assertContains(response, 'href="https://www.soliss.es/"')
+        self.assertContains(response, 'rel="sponsored noopener"')
+        self.assertContains(response, "Informática Braulio")
+        self.assertContains(response, "dosier-patrocinio-2026-2027.pdf")
+        home = self.client.get("/")
+        self.assertContains(home, 'href="https://www.uclm.es/"')
+
+    def test_team_tiles_use_photos_or_designed_fallback(self):
+        response = self.client.get("/")
+        self.assertContains(response, "team-tile2-art")
+        self.assertContains(response, "Las jugadoras hacen piña")
+
+    def test_instagram_preview_is_downloaded_once_and_served_locally(self):
+        from unittest import mock
+
+        from .instagram import attach_previews
+
+        config = ClubSettings.for_site(Site.objects.get(is_default_site=True))
+        poster = PublicImage.objects.get(title="club-poster")
+        with (
+            override_settings(INSTAGRAM_PREVIEWS=True),
+            mock.patch("club.instagram.public_preview", return_value=poster) as fetch,
+        ):
+            added = attach_previews(config)
+            config.save()
+            self.assertEqual(added, len(config.instagram_posts))
+            attach_previews(config)
+        self.assertEqual(fetch.call_count, len(config.instagram_posts))
+        response = self.client.get("/")
+        self.assertContains(response, 'class="instagram-thumb"', count=6)
+        self.assertNotContains(response, "cdninstagram.com")
+
+    def test_instagram_preview_rejects_foreign_hosts(self):
+        from unittest import mock
+
+        from .instagram import public_preview
+
+        with mock.patch(
+            "club.instagram.preview_source", return_value="https://example.org/photo.jpg"
+        ):
+            self.assertIsNone(
+                public_preview("https://www.instagram.com/p/Dgmhn67RELb/", "club", "ref")
+            )

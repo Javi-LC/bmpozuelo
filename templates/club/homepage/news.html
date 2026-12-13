@@ -1,8 +1,15 @@
 {% load wagtailcore_tags wagtailimages_tags %}
 <section class="wrap sec">
 <div class="row section-heading">
-<h2 class="h2">Actualidad</h2>
+<div><span class="kicker accent">ACTUALIDAD</span><h2 class="h2">Lo último del club</h2></div>
 {% if navigation_sections.news %}<a href="{% pageurl navigation_sections.news %}" class="osw underlined">TODAS LAS NOTICIAS</a>{% endif %}
 </div>
-<div class="grid g-auto news">{% for news_item in latest_news %}{% include "club/partials/news_card.html" %}{% empty %}<p>Próximamente, novedades del club.</p>{% endfor %}</div>
+{% if latest_news %}<div class="news-mosaic">{% for news_item in latest_news %}{% if forloop.first %}<a href="{% pageurl news_item %}" class="news-lead">
+{% if news_item.image.approved_for_publication %}{% image news_item.image fill-1200x760 format-webp as photo %}<img src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ news_item.image_alt }}">{% endif %}
+<div class="news-lead-text"><span class="kicker tag">{{ news_item.get_category_display }}</span><h3 class="osw">{{ news_item.title }}</h3><p>{{ news_item.summary }}</p><time datetime="{{ news_item.published_date|date:'Y-m-d' }}">{{ news_item.published_date|date:"j \d\e F \d\e Y" }}</time></div>
+</a>{% else %}{% if forloop.counter == 2 %}<div class="news-side">{% endif %}<a href="{% pageurl news_item %}" class="news-mini">
+<div class="news-mini-img">{% if news_item.image.approved_for_publication %}{% image news_item.image fill-360x260 format-webp as photo %}<img src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="" loading="lazy">{% endif %}</div>
+<div><span class="kicker accent">{{ news_item.get_category_display }}</span><h3>{{ news_item.title }}</h3><time datetime="{{ news_item.published_date|date:'Y-m-d' }}">{{ news_item.published_date|date:"d/m/Y" }}</time></div>
+</a>{% if forloop.last %}</div>{% endif %}{% endif %}{% endfor %}</div>
+{% else %}<p>Próximamente, novedades del club.</p>{% endif %}
 </section>

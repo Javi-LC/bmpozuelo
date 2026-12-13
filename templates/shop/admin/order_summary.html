@@ -1,0 +1,13 @@
+<table class="listing">
+<thead><tr><th>Producto</th><th>Talla</th><th>Personalización</th><th>Cantidad</th><th>Importe</th></tr></thead>
+<tbody>{% for line in lines %}<tr>
+<td>{{ line.title }}</td><td>{{ line.variant_label|default:"—" }}</td>
+<td>{% if line.personalization_name or line.personalization_number != None %}{{ line.personalization_name }} {% if line.personalization_number != None %}#{{ line.personalization_number }}{% endif %}{% else %}—{% endif %}</td>
+<td>{{ line.quantity }}</td><td>{{ line.line_total }} €</td>
+</tr>{% endfor %}</tbody>
+<tfoot>
+<tr><td colspan="4">Subtotal</td><td>{{ order.subtotal }} €</td></tr>
+<tr><td colspan="4">Envío</td><td>{{ order.shipping_cost }} €</td></tr>
+<tr><th colspan="4">Total</th><th>{{ order.total }} €</th></tr>
+</tfoot>
+</table>

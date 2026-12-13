@@ -11,6 +11,7 @@
 <div class="card score-card">{% include "club/partials/match_teams.html" with match=page %}<p>{{ page.starts_at|date:"d/m/Y" }} · {% if page.time_confirmed %}{{ page.starts_at|date:"H:i" }}{% else %}Horario por confirmar{% endif %}</p>
 <p>{% if page.home_game %}Local{% else %}Visitante{% endif %} · {{ page.venue }}</p>
 <p>{{ page.get_status_display }}</p>
+{% if page.home_game and page.status == "scheduled" and club_settings.tickets_url %}<a class="btn btn-a" href="{{ club_settings.tickets_url }}" rel="noopener noreferrer">COMPRAR ENTRADAS</a>{% endif %}
 </div>
 <div class="rich-content">{{ page.body|richtext }}</div>{% if page.source_label %}<p class="source-note">Fuente del calendario: {{ page.source_label }}. Consulta las actualizaciones del club antes de desplazarte.</p>{% endif %}<a class="btn btn-d" href="/partidos/">VOLVER AL CALENDARIO</a>
 </article>

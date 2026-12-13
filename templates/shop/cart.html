@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load wagtailcore_tags wagtailimages_tags %}
+{% block title %}Tu carrito{% endblock %}
+{% block content %}
+<section class="dark"><div class="wrap page-heading">
+<div class="crumb"><a href="/">Inicio</a>{% if shop_information %} / <a href="{% pageurl shop_information %}">Tienda</a>{% endif %} / Carrito</div>
+<h1 class="h2">Tu carrito</h1>
+{% include "shop/partials/steps.html" with step=1 %}
+</div></section>
+<section class="wrap sec checkout-layout">
+{% if lines %}<form method="post" class="cart-lines">{% csrf_token %}
+{% for line in lines %}<article class="cart-line">
+<input type="hidden" name="key" value="{{ line.key }}">
+<div class="cart-line-img">{% if line.product.image.approved_for_publication %}{% image line.product.image fill-160x160 format-webp as thumb %}<img src="{{ thumb.url }}" width="80" height="80" alt="">{% endif %}</div>
+<div class="cart-line-info">
+<h2 class="osw"><a href="{% pageurl line.product %}">{{ line.product.title }}</a></h2>
+<p>{% if line.variant %}Talla {{ line.variant.label }}{% endif %}{% if line.personalized %} · {{ line.personalization_name }}{% if line.personalization_number != None %} #{{ line.personalization_number }}{% endif %} (+{{ line.extra|floatformat:2 }} €){% endif %}{% if line.product.kind == "donation" %}Donación{% endif %}</p>
+<p class="cart-unit">{{ line.unit_price|add:line.extra|floatformat:2 }} € / unidad</p>
+</div>
+{% if line.product.kind != "donation" %}<label class="cart-qty"><span class="visually-hidden">Cantidad de {{ line.product.title }}</span><input type="number" name="quantity-{{ line.key }}" value="{{ line.quantity }}" min="0" max="10"></label>{% else %}<input type="hidden" name="quantity-{{ line.key }}" value="1">{% endif %}
+<strong class="cart-line-total">{{ line.total|floatformat:2 }} €</strong>
+<button class="link-button" type="submit" name="remove" value="{{ line.key }}" aria-label="Quitar {{ line.product.title }}">Quitar</button>
+</article>{% endfor %}
+<button class="btn btn-o" type="submit">ACTUALIZAR CARRITO</button>
+</form>
+<aside class="order-summary card">
+<h2 class="osw">Resumen</h2>
+<form method="post" class="member-toggle">{% csrf_token %}
+<input type="hidden" name="member" value="{% if member %}0{% else %}1{% endif %}">
+<p>{% if member %}Estás comprando con <b>precio de socio</b>.{% else %}¿Eres socio del club? Tienes precio especial en la ropa oficial.{% endif %}</p>
+<button class="btn btn-o" type="submit">{% if member %}QUITAR PRECIO DE SOCIO{% else %}SOY SOCIO{% endif %}</button>
+</form>
+<dl class="totals"><div><dt>Subtotal</dt><dd>{{ subtotal|floatformat:2 }} €</dd></div>
+{% if needs_delivery %}<div><dt>Entrega</dt><dd>Se calcula en el siguiente paso</dd></div>{% endif %}</dl>
+{% if shop.enabled %}<a class="btn btn-a btn-block" href="{% url 'shop:checkout' %}">TRAMITAR PEDIDO</a>{% else %}<p class="hint">La tienda no acepta pedidos en este momento.</p>{% endif %}
+{% if needs_delivery %}<p class="hint">Recogida gratis en el pabellón. Envío a domicilio solo fuera de la provincia de Ciudad Real ({{ shop.shipping_cost|floatformat:2 }} €).</p>{% endif %}
+</aside>
+{% else %}<div class="empty-cart">
+<p class="osw">Tu carrito está vacío</p>
+{% if shop_information %}<a class="btn btn-a" href="{% pageurl shop_information %}">IR A LA TIENDA</a>{% endif %}
+</div>{% endif %}
+</section>
+{% endblock %}

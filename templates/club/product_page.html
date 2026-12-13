@@ -1,20 +1,64 @@
-{% extends "base.html" %}{% load wagtailcore_tags wagtailimages_tags %}
+{% extends "base.html" %}{% load static wagtailcore_tags wagtailimages_tags %}
 {% block content %}
-<section class="dark">
-<div class="wrap page-heading">
-<div class="crumb"><a href="/">Inicio</a> / <a href="{% pageurl page.get_parent %}">Tienda</a></div>
-<h1 class="h2">{{ page.title }}</h1>
+<section class="shop-crumbs">
+<div class="wrap crumb"><a href="/">Inicio</a> / <a href="{% pageurl page.get_parent %}">Tienda</a> / {{ page.title }}</div>
+</section>
+<section class="wrap product">
+<div class="product-gallery" data-gallery>
+<div class="product-stage">{% if page.image.approved_for_publication %}{% image page.image max-1000x1000 format-webp as photo %}<img data-stage src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ page.image_alt }}">{% else %}<span class="osw product-placeholder" aria-hidden="true">BM</span>{% endif %}</div>
+{% with gallery=page.gallery.all %}{% if gallery %}<div class="product-thumbs">
+{% if page.image.approved_for_publication %}{% image page.image max-1000x1000 format-webp as big %}{% image page.image fill-140x140 format-webp as thumb %}<button type="button" class="on" data-src="{{ big.url }}" data-alt="{{ page.image_alt }}"><img src="{{ thumb.url }}" width="70" height="70" alt="Ver foto principal"></button>{% endif %}
+{% for item in gallery %}{% if item.image.approved_for_publication %}{% image item.image max-1000x1000 format-webp as big %}{% image item.image fill-140x140 format-webp as thumb %}<button type="button" data-src="{{ big.url }}" data-alt="{{ item.alt }}"><img src="{{ thumb.url }}" width="70" height="70" alt="Ver: {{ item.alt }}"></button>{% endif %}{% endfor %}
+</div>{% endif %}{% endwith %}
+</div>
+<div class="product-buy">
+<span class="kicker accent">{{ page.get_category_display }}</span>
+<h1 class="osw product-title">{{ page.title }}</h1>
+{% if page.summary %}<p class="product-summary">{{ page.summary }}</p>{% endif %}
+{% if page.kind == "donation" %}<p class="product-price"><strong>Tú eliges el importe</strong><span>Mínimo {{ page.minimum_amount|floatformat:2 }} €</span></p>
+{% elif page.price is not None %}<div class="product-prices">
+{% if page.member_price is not None %}<div class="price-box price-member"><span>Socio</span><strong class="osw">{{ page.member_price|floatformat:2 }} €</strong></div>{% endif %}
+<div class="price-box"><span>{% if page.member_price is not None %}No socio{% else %}Precio{% endif %}</span><strong class="osw">{{ page.price|floatformat:2 }} €</strong></div>
+{% if page.personalization_price is not None %}<div class="price-box price-extra"><span>Nombre y dorsal</span><strong class="osw">+{{ page.personalization_price|floatformat:0 }} €</strong></div>{% endif %}
+</div>{% endif %}
+{% if cart_form %}<form method="post" class="buy-form" novalidate>{% csrf_token %}
+{% if cart_form.non_field_errors %}<div class="form-errors" role="alert">{{ cart_form.non_field_errors }}</div>{% endif %}
+{% if cart_form.variant %}<fieldset class="size-picker"><legend>Talla{% if page.size_guide %} <button type="button" class="link-button" data-open-guide>Guía de tallas</button>{% endif %}</legend>
+<div class="sizes">{% for choice in cart_form.variant %}<label class="size">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}</div>
+{% for error in cart_form.variant.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+</fieldset>{% endif %}
+{% if cart_form.amount %}<div class="field"><label for="{{ cart_form.amount.id_for_label }}">{{ cart_form.amount.label }}</label>{{ cart_form.amount }}{% for error in cart_form.amount.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+<div class="amount-presets" data-amounts><button type="button" data-amount="10">10 €</button><button type="button" data-amount="20">20 €</button><button type="button" data-amount="50">50 €</button><button type="button" data-amount="100">100 €</button></div></div>{% endif %}
+{% if cart_form.personalization_name %}<details class="personalize"{% if cart_form.personalization_name.value or cart_form.personalization_number.value %} open{% endif %}>
+<summary>Personaliza con nombre y dorsal <span>+{{ page.personalization_price|floatformat:0 }} €</span></summary>
+<div class="personalize-fields">
+<div class="field"><label for="{{ cart_form.personalization_name.id_for_label }}">Nombre</label>{{ cart_form.personalization_name }}{% for error in cart_form.personalization_name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+<div class="field field-number"><label for="{{ cart_form.personalization_number.id_for_label }}">Dorsal</label>{{ cart_form.personalization_number }}{% for error in cart_form.personalization_number.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+</div>
+<p class="hint">Escribe el nombre como quieras que aparezca en la espalda (hasta 12 letras).</p>
+</details>{% endif %}
+{% if cart_form.amount %}{{ cart_form.quantity }}{% else %}<div class="field field-qty"><label for="qty">Cantidad</label><input id="qty" type="number" name="quantity" min="1" max="10" value="{{ cart_form.quantity.value|default:1 }}"></div>{% endif %}
+<button class="btn btn-a btn-block" type="submit">{% if page.kind == "donation" %}DONAR{% else %}AÑADIR AL CARRITO{% endif %}</button>
+</form>
+{% elif page.for_sale and page.variants.exists %}<p class="sold-out">Agotado por ahora. Consulta al club la próxima tirada.</p>
+{% elif club_settings.contact_email %}<a class="btn btn-d" href="mailto:{{ club_settings.contact_email }}?subject={{ page.title|urlencode }}">CONSULTAR AL CLUB</a>{% endif %}
+<ul class="product-perks">
+{% if page.kind == "physical" %}<li><b>Recogida gratis</b> en el pabellón</li><li><b>Envío</b> solo fuera de la provincia de Ciudad Real</li>{% endif %}
+<li><b>Cada compra</b> ayuda a la cantera del club</li>
+</ul>
+<div class="rich-content product-description">{{ page.body|richtext }}</div>
+{% if page.availability %}<p class="hint">{{ page.availability }}</p>{% endif %}
 </div>
 </section>
-<section class="wrap sec shop-promo">
-<div class="rich-content info-content">
-{% include "club/partials/product_info.html" with product=page %}
-{{ page.body|richtext }}
-{% if club_settings.contact_email %}<p><a class="btn btn-d" href="mailto:{{ club_settings.contact_email }}">CONSULTAR AL CLUB</a></p>{% endif %}
-</div>
-{% if page.image.approved_for_publication %}
-{% image page.image max-620x620 format-webp as photo %}
-<img class="shop-crest" src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ page.image_alt }}">
-{% endif %}
-</section>
+{% if page.size_guide %}<dialog class="size-guide" id="size-guide" aria-labelledby="size-guide-title">
+<div class="size-guide-head"><h2 class="osw" id="size-guide-title">{{ page.size_guide.name }}</h2><button type="button" class="link-button" data-close-guide aria-label="Cerrar guía de tallas">✕</button></div>
+{% for block in page.size_guide.table %}<div class="table-scroll">{% include_block block %}</div>{% endfor %}
+{% if page.size_guide.note %}<p class="hint">{{ page.size_guide.note }}</p>{% endif %}
+</dialog>
+<noscript><section class="wrap sec"><h2 class="h2">{{ page.size_guide.name }}</h2>{% for block in page.size_guide.table %}{% include_block block %}{% endfor %}</section></noscript>{% endif %}
+{% if siblings %}<section class="wrap sec related">
+<h2 class="h2 section-heading">También te puede gustar</h2>
+<div class="grid g-auto product-grid">{% for product in siblings %}{% include "club/partials/product_card.html" %}{% endfor %}</div>
+</section>{% endif %}
+<script src="{% static 'club/shop.js' %}" defer></script>
 {% endblock %}

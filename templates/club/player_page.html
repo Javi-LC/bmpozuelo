@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load wagtailcore_tags wagtailimages_tags %}
+{% block title %}{{ player.name }} · {{ page.title }}{% endblock %}
+{% block content %}
+<section class="dark">
+<div class="wrap page-heading">
+<div class="crumb"><a href="/">Inicio</a> / <a href="{% pageurl page.get_parent %}">Equipos</a> / <a href="{% pageurl page %}">{{ page.title }}</a></div>
+</div>
+</section>
+<article class="wrap player-profile">
+<div class="player-profile-photo">{% if player.portrait.approved_for_publication %}{% image player.portrait max-800x1100 format-webp as portrait %}<img src="{{ portrait.url }}" width="{{ portrait.width }}" height="{{ portrait.height }}" alt="{{ player.name }}">{% else %}<span class="osw silhouette" aria-hidden="true">BM</span>{% endif %}</div>
+<div class="player-profile-info">
+{% if player.number != None %}<span class="player-profile-number osw" aria-hidden="true">{{ player.number }}</span>{% endif %}
+<span class="kicker accent">{{ page.title }}{% if page.competition %} · {{ page.competition }}{% endif %}</span>
+<h1 class="osw player-profile-name">{{ player.name }}</h1>
+{% if player.previous_club %}<p class="player-new">Nueva incorporación · llega desde {{ player.previous_club }}</p>{% endif %}
+<dl class="player-facts">
+{% if player.number != None %}<div><dt>Dorsal</dt><dd>{{ player.number }}</dd></div>{% endif %}
+{% if player.position %}<div><dt>Posición</dt><dd>{{ player.position }}</dd></div>{% endif %}
+{% if player.birth_date %}<div><dt>Nacimiento</dt><dd>{{ player.birth_date|date:"j \d\e F \d\e Y" }} ({{ player.age }} años)</dd></div>{% endif %}
+{% if player.birthplace %}<div><dt>Lugar de nacimiento</dt><dd>{{ player.birthplace }}</dd></div>{% endif %}
+{% if player.country %}<div><dt>País</dt><dd>{{ player.country }}</dd></div>{% endif %}
+{% if player.height_m %}<div><dt>Altura</dt><dd>{{ player.height_m|floatformat:2 }} m</dd></div>{% endif %}
+{% if player.weight_kg %}<div><dt>Peso</dt><dd>{{ player.weight_kg|floatformat:"-1" }} kg</dd></div>{% endif %}
+</dl>
+{% if player.instagram_url %}<a class="btn btn-d" href="{{ player.instagram_url }}" rel="noopener noreferrer">@{{ player.instagram_handle }} EN INSTAGRAM</a>{% endif %}
+<a class="osw underlined back-link" href="{% pageurl page %}">VOLVER A LA PLANTILLA</a>
+{% if player.portrait.approved_for_publication %}<p class="photo-credit">Fotografía: {{ player.portrait.credit }}</p>{% endif %}
+</div>
+</article>
+{% endblock %}

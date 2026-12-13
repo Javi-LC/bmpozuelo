@@ -1,0 +1,6 @@
+<ol class="checkout-steps" aria-label="Pasos de la compra">
+<li{% if step == 1 %} aria-current="step"{% endif %} class="{% if step >= 1 %}done{% endif %}">Carrito</li>
+<li{% if step == 2 %} aria-current="step"{% endif %} class="{% if step >= 2 %}done{% endif %}">Datos y entrega</li>
+<li{% if step == 3 %} aria-current="step"{% endif %} class="{% if step >= 3 %}done{% endif %}">Pago</li>
+<li{% if step == 4 %} aria-current="step"{% endif %} class="{% if step >= 4 %}done{% endif %}">Confirmación</li>
+</ol>

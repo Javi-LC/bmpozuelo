@@ -1,33 +1,30 @@
 {% extends "base.html" %}{% load wagtailcore_tags wagtailimages_tags %}{% block content %}
-<section class="dark">
-<div class="wrap page-heading">
-<div class="crumb">
-<a href="/">Inicio</a> / Tienda</div>
-<span class="kicker accent">MERCHANDISING DEL CLUB</span>
-<h1 class="h2">{{ page.title }}</h1>
+<section class="shop-hero dark">
+{% if page.hero_image.approved_for_publication %}{% image page.hero_image fill-1800x700 format-webp as hero %}<img class="club-hero-bg" src="{{ hero.url }}" width="{{ hero.width }}" height="{{ hero.height }}" alt="" fetchpriority="high">{% endif %}
+<div class="wrap shop-hero-content">
+<div class="crumb"><a href="/">Inicio</a> / Tienda</div>
+<span class="kicker tag">PRODUCTOS OFICIALES · TEMPORADA 2026/27</span>
+<h1 class="club-hero-title">{{ page.tagline|default:page.title }}</h1>
+<p>Equipaciones, ropa de paseo y entrenamiento del club. Cada compra ayuda a nuestra cantera.</p>
+{% if products %}<a class="btn btn-a" href="#catalogo">VER EL CATÁLOGO</a>{% endif %}
 </div>
 </section>
-{% if shop_intro %}<section class="wrap sec shop-promo">
-<div class="rich-content info-content">{{ shop_intro|richtext }}</div>
-{% if club_settings.crest.approved_for_publication %}{% image club_settings.crest max-480x480 format-webp as crest %}<img class="shop-crest" src="{{ crest.url }}" width="{{ crest.width }}" height="{{ crest.height }}" alt="Escudo de {{ club_settings.club_name }}">{% endif %}
-</section>{% endif %}
-{% if products %}<section class="wrap sec" aria-labelledby="catalog-title">
-<h2 class="h2 section-heading" id="catalog-title">Catálogo</h2>
-<div class="grid g-auto news">
-{% for product in products %}
-<article class="card news-card">
-<a href="{% pageurl product %}">
-{% if product.image.approved_for_publication %}
-{% image product.image max-620x460 format-webp as photo %}
-<img class="img" src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ product.image_alt }}" loading="lazy">
-{% endif %}
-<div class="b">
-<h3 class="osw">{{ product.title }}</h3>
-{% include "club/partials/product_info.html" %}
+<section class="shop-perks" aria-label="Ventajas de la tienda">
+<div class="wrap shop-perks-grid">
+<div><b>Precio de socio</b><span>Descuento en toda la ropa oficial</span></div>
+<div><b>Nombre y dorsal</b><span>Personaliza tu camiseta por 2 €</span></div>
+<div><b>Recogida gratis</b><span>En el pabellón del club</span></div>
+<div><b>Envío</b><span>Fuera de la provincia de Ciudad Real</span></div>
 </div>
-</a>
-</article>
-{% endfor %}
-</div>
+</section>
+{% if shop_intro %}<section class="wrap sec shop-intro rich-content info-content">{{ shop_intro|richtext }}</section>{% endif %}
+{% if products %}<section class="wrap sec" id="catalogo" aria-labelledby="catalog-title">
+<div class="row section-heading"><h2 class="h2" id="catalog-title">Catálogo</h2>
+<nav class="chips" aria-label="Filtrar por categoría"><a class="chip {% if not selected_category %}on{% endif %}" href="?#catalogo"{% if not selected_category %} aria-current="true"{% endif %}>Todo</a>{% for value, label in product_categories %}<a class="chip {% if selected_category == value %}on{% endif %}" href="?categoria={{ value }}#catalogo"{% if selected_category == value %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</nav></div>
+<div class="grid g-auto product-grid">{% for product in products %}{% include "club/partials/product_card.html" %}{% empty %}<p>No hay productos en esta categoría.</p>{% endfor %}</div>
 </section>{% elif not shop_intro %}<section class="wrap sec"><p>El club aún no ha publicado productos.</p></section>{% endif %}
+{% if size_guides %}<section class="wrap sec size-guides" aria-labelledby="guides-title">
+<h2 class="h2 section-heading" id="guides-title">Guía de tallas</h2>
+{% for guide in size_guides %}<details class="guide"><summary class="osw">{{ guide.name }}</summary>{% for block in guide.table %}<div class="table-scroll">{% include_block block %}</div>{% endfor %}{% if guide.note %}<p class="hint">{{ guide.note }}</p>{% endif %}</details>{% endfor %}
+</section>{% endif %}
 {% endblock %}

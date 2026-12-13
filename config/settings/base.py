@@ -15,8 +15,11 @@ SITE_URL = env("SITE_URL", default="http://localhost:8000").rstrip("/")
 INSTALLED_APPS = [
     "accounts",
     "club",
+    "shop",
     "wagtail.contrib.settings",
     "wagtail.contrib.redirects",
+    "wagtail.contrib.routable_page",
+    "wagtail.contrib.table_block",
     "wagtail.contrib.simple_translation",
     "wagtail.api.v2",
     "wagtail.embeds",
@@ -65,6 +68,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "wagtail.contrib.settings.context_processors.settings",
                 "club.presentation.site_context",
+                "shop.context_processors.cart_summary",
             ]
         },
     }

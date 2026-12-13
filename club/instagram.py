@@ -1,10 +1,11 @@
 import json
 import re
 from io import BytesIO
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from django.conf import settings
 from django.core.files.base import ContentFile
 from django.db import transaction
 from django.utils import timezone
@@ -175,3 +176,59 @@ def sync_instagram(config, client):
         )
         known.filter(pk__in=[post.pk for post in removed]).update(is_listed=False)
     return count, missing_photos
+
+
+PREVIEW_URL = "https://www.instagram.com/{kind}/{code}/media/?size=l"
+
+
+def preview_source(post_url):
+    """Dirección de la imagen original de una publicación pública, sin seguir redirecciones."""
+    match = POST_URL.fullmatch(str(post_url).split("?")[0].split("#")[0])
+    if not match:
+        return None
+    request = Request(
+        PREVIEW_URL.format(kind=match[1], code=match[2]), headers={"User-Agent": "Mozilla/5.0"}
+    )
+    try:
+        with build_opener(NoRedirect()).open(request, timeout=12):
+            return None
+    except HTTPError as exc:
+        if exc.code in (301, 302, 303, 307, 308):
+            return exc.headers.get("Location")
+        return None
+    except (OSError, URLError):
+        return None
+
+
+def public_preview(post_url, profile, reference):
+    """Descarga la foto de una publicación del club y la guarda como imagen pública local."""
+    source = preview_source(post_url)
+    data = thumbnail({"media_type": "IMAGE", "media_url": source}) if source else None
+    if not data:
+        return None
+    code = POST_URL.fullmatch(str(post_url).split("?")[0].split("#")[0])[2]
+    return PublicImage.objects.create(
+        title=f"Instagram · {profile} · {code}",
+        credit=f"Instagram · @{profile}",
+        rights_reference=reference,
+        approved_for_publication=True,
+        collection=Collection.get_first_root_node(),
+        file=ContentFile(data, name=f"instagram-{code}.webp"),
+    )
+
+
+def attach_previews(config):
+    """Añade la foto a las publicaciones manuales que aún no tienen. Devuelve cuántas añadió."""
+    if not getattr(settings, "INSTAGRAM_PREVIEWS", True):
+        return 0
+    profile = instagram_handle(config.instagram_url) or "instagram"
+    reference = config.instagram_sync_reference.strip() or f"Instagram @{profile} (selección)"
+    added = 0
+    for block in config.instagram_posts:
+        if block.value.get("image") or not block.value.get("url"):
+            continue
+        image = public_preview(block.value["url"], profile, reference)
+        if image:
+            block.value["image"] = image
+            added += 1
+    return added

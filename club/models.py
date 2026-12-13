@@ -4,14 +4,18 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
 from django.http import Http404
+from django.template.response import TemplateResponse
 from django.utils import timezone
 from modelcluster.fields import ParentalKey
-from wagtail.admin.panels import FieldPanel, InlinePanel
+from wagtail.admin.panels import FieldPanel, InlinePanel, MultiFieldPanel
 from wagtail.api import APIField
+from wagtail.contrib.routable_page.models import RoutablePageMixin, path
 from wagtail.contrib.settings.models import BaseSiteSetting, register_setting
+from wagtail.contrib.table_block.blocks import TableBlock
 from wagtail.fields import RichTextField, StreamField
 from wagtail.images.models import AbstractImage, AbstractRendition, Image
 from wagtail.models import Orderable, Page
+from wagtail.snippets.models import register_snippet
 
 from .homepage import (
     STANDARD_SECTIONS,
@@ -47,6 +51,7 @@ class ClubSettings(BaseSiteSetting):
     address = models.TextField("Domicilio", blank=True)
     registry = models.CharField("Datos registrales", max_length=300, blank=True)
     contact_email = models.EmailField("Correo público", blank=True)
+    contact_phone = models.CharField("Teléfono público", max_length=30, blank=True)
     privacy_email = models.EmailField("Correo para derechos de protección de datos", blank=True)
     venue = models.CharField("Pabellón", max_length=200, blank=True)
     instagram_url = models.URLField("Instagram", blank=True)
@@ -63,7 +68,18 @@ class ClubSettings(BaseSiteSetting):
         help_text="Referencia interna de la autorización para republicar la cuenta en la web.",
     )
     twitter_url = models.URLField("X", blank=True)
+    facebook_url = models.URLField("Facebook", blank=True)
     youtube_url = models.URLField("YouTube", blank=True)
+    membership_url = models.URLField(
+        "Enlace para hacerse socio (Cluber)",
+        blank=True,
+        help_text="Con un enlace, la cabecera muestra el botón «Hazte socio».",
+    )
+    tickets_url = models.URLField(
+        "Enlace de venta de entradas (Cluber)",
+        blank=True,
+        help_text="Con un enlace, la cabecera y los partidos en casa muestran «Entradas».",
+    )
     crest = models.ForeignKey(
         "club.PublicImage",
         null=True,
@@ -73,24 +89,44 @@ class ClubSettings(BaseSiteSetting):
         verbose_name="Escudo público del club",
     )
     panels = [
-        FieldPanel(name)
-        for name in (
-            "club_name",
-            "legal_name",
-            "tax_id",
-            "address",
-            "registry",
-            "contact_email",
-            "privacy_email",
-            "venue",
-            "instagram_url",
-            "instagram_posts",
-            "instagram_sync_reference",
-            "twitter_url",
-            "youtube_url",
-            "crest",
-        )
+        MultiFieldPanel(
+            [FieldPanel(name) for name in ("club_name", "crest", "venue")],
+            heading="Identidad",
+        ),
+        MultiFieldPanel(
+            [FieldPanel(name) for name in ("contact_email", "contact_phone", "privacy_email")],
+            heading="Contacto",
+        ),
+        MultiFieldPanel(
+            [FieldPanel("membership_url"), FieldPanel("tickets_url")],
+            heading="Socios y entradas",
+        ),
+        MultiFieldPanel(
+            [
+                FieldPanel(name)
+                for name in (
+                    "instagram_url",
+                    "facebook_url",
+                    "twitter_url",
+                    "youtube_url",
+                    "instagram_posts",
+                    "instagram_sync_reference",
+                )
+            ],
+            heading="Redes sociales",
+        ),
+        MultiFieldPanel(
+            [FieldPanel(name) for name in ("legal_name", "tax_id", "address", "registry")],
+            heading="Datos legales",
+        ),
     ]
+
+    def save(self, *args, **kwargs):
+        # Al pegar el enlace de una publicación sin foto, se descarga su imagen original.
+        from .instagram import attach_previews
+
+        attach_previews(self)
+        super().save(*args, **kwargs)
 
 
 class PublicImage(AbstractImage):
@@ -214,12 +250,28 @@ class InfoPage(Page):
         choices=Purpose.choices,
         default=Purpose.INFORMATION,
     )
+    tagline = models.CharField(
+        "Lema", max_length=120, blank=True, help_text="Frase destacada en la cabecera."
+    )
+    hero_image = models.ForeignKey(
+        "club.PublicImage",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name="Imagen de cabecera",
+    )
     template = "club/info_page.html"
     parent_page_types = ["club.HomePage"]
     subpage_types = ["club.ProductPage"]
     content_panels = Page.content_panels + [
+        FieldPanel("tagline"),
+        FieldPanel("hero_image"),
         FieldPanel("body"),
         FieldPanel("purpose"),
+        InlinePanel("features", label="Más allá de la pista"),
+        InlinePanel("figures", label="El club en cifras", max_num=6),
+        InlinePanel("honours", label="Palmarés y distinciones"),
         InlinePanel("board_members", label="Junta directiva"),
     ]
     api_fields = [APIField("body", serializer=PublicRichTextField())]
@@ -245,18 +297,43 @@ class InfoPage(Page):
 
     def get_context(self, request, *args, **kwargs):
         context = super().get_context(request, *args, **kwargs)
+        if self.purpose == self.Purpose.CLUB:
+            honours = list(self.honours.select_related("image"))
+            labels = {
+                ClubHonour.Kind.TITLE: "Títulos de España",
+                ClubHonour.Kind.PODIUM: "Podios nacionales",
+                ClubHonour.Kind.PROMOTION: "Ascensos",
+                ClubHonour.Kind.AWARD: "Distinciones",
+            }
+            context["honours"] = honours
+            context["honour_summary"] = [
+                (kind, label, sum(1 for honour in honours if honour.kind == kind))
+                for kind, label in labels.items()
+                if any(honour.kind == kind for honour in honours)
+            ]
         if self.purpose == self.Purpose.SHOP:
             from .presentation import visible
 
-            products = list(
+            catalog = list(
                 visible(ProductPage, request)
                 .child_of(self)
-                .select_related("image")
+                .select_related("image", "size_guide")
                 .order_by("path")
             )
-            context["products"] = products
+            category = request.GET.get("categoria", "")
+            if category not in ProductPage.Category.values:
+                category = ""
+            present = {product.category for product in catalog}
+            context["products"] = [p for p in catalog if not category or p.category == category]
+            context["selected_category"] = category
+            context["product_categories"] = [
+                (value, label) for value, label in ProductPage.Category.choices if value in present
+            ]
+            context["size_guides"] = list(
+                {p.size_guide_id: p.size_guide for p in catalog if p.size_guide}.values()
+            )
             context["shop_intro"] = (
-                "" if self.body == SHOP_INTRO_PLACEHOLDER and products else self.body
+                "" if self.body == SHOP_INTRO_PLACEHOLDER and catalog else self.body
             )
         return context
 
@@ -304,10 +381,15 @@ class SectionPage(Page):
 
     section = models.CharField("Sección", max_length=20, choices=Section.choices)
     introduction = models.TextField("Introducción", blank=True)
+    body = RichTextField("Contenido adicional", features=TEXT_FEATURES, blank=True)
     template = "club/section_page.html"
     parent_page_types = ["club.HomePage"]
     subpage_types = ["club.NewsPage", "club.TeamPage", "club.MatchPage", "club.SponsorPage"]
-    content_panels = Page.content_panels + [FieldPanel("section"), FieldPanel("introduction")]
+    content_panels = Page.content_panels + [
+        FieldPanel("section"),
+        FieldPanel("introduction"),
+        FieldPanel("body"),
+    ]
     api_fields = [APIField("section"), APIField("introduction")]
 
     class Meta:
@@ -414,7 +496,87 @@ class NewsPage(EditorialPage):
         verbose_name_plural = "Noticias"
 
 
+@register_snippet
+class SizeGuide(models.Model):
+    name = models.CharField("Nombre", max_length=100)
+    table = StreamField(
+        [("table", TableBlock(label="Tabla de medidas"))],
+        verbose_name="Tablas de medidas",
+        blank=True,
+        help_text="La primera fila es la cabecera. Puedes añadir varias tablas.",
+    )
+    note = models.CharField(
+        "Nota",
+        max_length=250,
+        blank=True,
+        default="Las medidas pueden variar ±2 cm por la confección. Compara con una prenda "
+        "que te quede bien, extendida sobre una superficie plana.",
+    )
+    panels = [FieldPanel("name"), FieldPanel("table"), FieldPanel("note")]
+
+    class Meta:
+        verbose_name = "Guía de tallas"
+        verbose_name_plural = "Guías de tallas"
+
+    def __str__(self):
+        return self.name
+
+
 class ProductPage(EditorialPage):
+    class Kind(models.TextChoices):
+        PHYSICAL = "physical", "Prenda o artículo físico"
+        DIGITAL = "digital", "Producto digital (se entrega por correo)"
+        DONATION = "donation", "Donación con importe libre"
+
+    class Category(models.TextChoices):
+        MATCH = "match", "Equipaciones de juego"
+        TRAINING = "training", "Entrenamiento"
+        LIFESTYLE = "lifestyle", "Paseo y afición"
+        SUPPORT = "support", "Apoya al club"
+
+    kind = models.CharField(
+        "Tipo de producto", max_length=10, choices=Kind.choices, default=Kind.PHYSICAL
+    )
+    category = models.CharField(
+        "Categoría", max_length=10, choices=Category.choices, default=Category.LIFESTYLE
+    )
+    member_price = models.DecimalField(
+        "Precio para socios",
+        max_digits=8,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.00"))],
+        null=True,
+        blank=True,
+    )
+    personalization_price = models.DecimalField(
+        "Suplemento por nombre y dorsal",
+        max_digits=6,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.00"))],
+        null=True,
+        blank=True,
+        help_text="Déjalo vacío si el producto no se puede personalizar.",
+    )
+    minimum_amount = models.DecimalField(
+        "Importe mínimo de la donación",
+        max_digits=8,
+        decimal_places=2,
+        default=Decimal("5.00"),
+        validators=[MinValueValidator(Decimal("1.00"))],
+    )
+    size_guide = models.ForeignKey(
+        SizeGuide,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name="Guía de tallas",
+    )
+    for_sale = models.BooleanField(
+        "Disponible para comprar en la web",
+        default=True,
+        help_text="Desmárcalo para mostrar el producto sin botón de compra.",
+    )
     price = models.DecimalField(
         "Precio en euros",
         max_digits=8,
@@ -430,10 +592,99 @@ class ProductPage(EditorialPage):
     parent_page_types = ["club.InfoPage"]
     template = "club/product_page.html"
     content_panels = EditorialPage.content_panels + [
-        FieldPanel("price"),
+        MultiFieldPanel(
+            [FieldPanel("kind"), FieldPanel("category"), FieldPanel("for_sale")],
+            heading="Tipo y venta",
+        ),
+        MultiFieldPanel(
+            [
+                FieldPanel("price"),
+                FieldPanel("member_price"),
+                FieldPanel("personalization_price"),
+                FieldPanel("minimum_amount"),
+            ],
+            heading="Precios",
+        ),
+        FieldPanel("size_guide"),
+        InlinePanel("variants", label="Tallas y stock"),
+        InlinePanel("gallery", label="Más fotos"),
         FieldPanel("availability"),
     ]
-    api_fields = EditorialPage.api_fields + [APIField("price"), APIField("availability")]
+    api_fields = EditorialPage.api_fields + [
+        APIField("price"),
+        APIField("member_price"),
+        APIField("availability"),
+        APIField("kind"),
+        APIField("category"),
+    ]
+
+    def get_context(self, request, *args, **kwargs):
+        context = super().get_context(request, *args, **kwargs)
+        from shop.forms import AddToCartForm
+
+        context.setdefault("cart_form", AddToCartForm(self) if self.purchasable else None)
+        from .presentation import visible
+
+        siblings = list(
+            visible(ProductPage, request)
+            .sibling_of(self, inclusive=False)
+            .select_related("image")
+            .order_by("path")
+        )
+        siblings.sort(key=lambda product: product.category != self.category)
+        context["siblings"] = siblings[:4]
+        return context
+
+    def serve(self, request, *args, **kwargs):
+        if request.method != "POST":
+            return super().serve(request, *args, **kwargs)
+        from django.contrib import messages
+        from django.shortcuts import redirect
+
+        from shop.cart import Cart
+        from shop.forms import AddToCartForm
+
+        if not self.purchasable:
+            raise Http404
+        form = AddToCartForm(self, request.POST)
+        if form.is_valid():
+            data = form.cleaned_data
+            added = Cart(request).add(
+                self,
+                variant=form.selected_variant(),
+                quantity=data.get("quantity") or 1,
+                name=data.get("personalization_name", ""),
+                number=data.get("personalization_number"),
+                amount=data.get("amount"),
+            )
+            if added:
+                messages.success(request, f"«{self.title}» añadido al carrito.")
+                return redirect("shop:cart")
+            form.add_error(None, "Tu carrito ya tiene demasiados productos distintos.")
+        context = self.get_context(request, *args, **kwargs)
+        context["cart_form"] = form
+        return TemplateResponse(request, self.get_template(request), context, status=400)
+
+    @property
+    def available_variants(self):
+        return [variant for variant in self.variants.all() if variant.in_stock]
+
+    @property
+    def purchasable(self):
+        if not self.for_sale:
+            return False
+        if self.kind == self.Kind.DONATION:
+            return True
+        if self.price is None:
+            return False
+        return not self.variants.exists() or bool(self.available_variants)
+
+    def unit_price(self, member=False):
+        if self.kind == self.Kind.DONATION:
+            return None
+        if member and self.member_price is not None:
+            return self.member_price
+        return self.price
 
     @classmethod
     def can_exist_under(cls, parent):
@@ -451,7 +702,56 @@ class ProductPage(EditorialPage):
         verbose_name_plural = "Productos"
 
 
-class TeamPage(EditorialPage):
+class ProductVariant(Orderable):
+    page = ParentalKey(ProductPage, on_delete=models.CASCADE, related_name="variants")
+    label = models.CharField("Talla o variante", max_length=40)
+    stock = models.PositiveIntegerField(
+        "Unidades disponibles",
+        null=True,
+        blank=True,
+        help_text="Déjalo vacío para no controlar el stock (se fabrica bajo pedido).",
+    )
+    panels = [FieldPanel("label"), FieldPanel("stock")]
+
+    @property
+    def in_stock(self):
+        return self.stock is None or self.stock > 0
+
+    def __str__(self):
+        return self.label
+
+
+class ProductImage(Orderable):
+    page = ParentalKey(ProductPage, on_delete=models.CASCADE, related_name="gallery")
+    image = models.ForeignKey(
+        PublicImage, on_delete=models.CASCADE, related_name="+", verbose_name="Imagen aprobada"
+    )
+    alt = models.CharField("Texto alternativo", max_length=200)
+    panels = [FieldPanel("image"), FieldPanel("alt")]
+
+
+GOALKEEPER_POSITIONS = ("portera", "portero", "portería")
+POSITION_GROUPS = (
+    ("porter", "Porteras"),
+    ("central", "Centrales"),
+    ("lateral", "Laterales"),
+    ("extremo", "Extremos"),
+    ("pivote", "Pivotes"),
+)
+
+
+class TeamPage(RoutablePageMixin, EditorialPage):
+    class Group(models.TextChoices):
+        SENIOR = "senior", "Primeros equipos"
+        YOUTH = "youth", "Formación"
+        SCHOOL = "school", "Escuela"
+
+    group = models.CharField("Bloque", max_length=10, choices=Group.choices, default=Group.SENIOR)
+    featured = models.BooleanField(
+        "Destacar en la portada",
+        default=False,
+        help_text="La portada muestra solo los equipos destacados.",
+    )
     competition = models.CharField("Competición", max_length=150, blank=True)
     sponsor_name = models.CharField("Denominación de patrocinio", max_length=150, blank=True)
     category = models.CharField("Categoría", max_length=100)
@@ -472,6 +772,8 @@ class TeamPage(EditorialPage):
     content_panels = EditorialPage.content_panels + [
         FieldPanel("category"),
         FieldPanel("season"),
+        FieldPanel("group"),
+        FieldPanel("featured"),
         FieldPanel("competition"),
         FieldPanel("sponsor_name"),
         InlinePanel("roster", label="Plantilla pública"),
@@ -482,9 +784,28 @@ class TeamPage(EditorialPage):
     class Meta:
         verbose_name = "Equipo"
 
+    @path("jugadora/<int:member_id>/", name="player")
+    def player(self, request, member_id):
+        member = self.public_roster.filter(pk=member_id).first()
+        if member is None:
+            raise Http404
+        return self.render(
+            request, context_overrides={"player": member}, template="club/player_page.html"
+        )
+
     @property
     def public_roster(self):
         return self.roster.filter(is_public=True).select_related("portrait")
+
+    @property
+    def photo_credits(self):
+        return sorted(
+            {
+                member.portrait.credit
+                for member in self.public_roster
+                if member.portrait and member.portrait.approved_for_publication
+            }
+        )
 
     @property
     def public_staff(self):
@@ -596,7 +917,11 @@ class MatchPage(EditorialPage):
 
 
 class SponsorPage(EditorialPage):
-    website = models.URLField("Web del patrocinador", blank=True)
+    website = models.URLField(
+        "Web del patrocinador",
+        blank=True,
+        help_text="Al pulsar el logo se abre esta web. Si está vacía, se abre su ficha en el club.",
+    )
     section_name = SectionPage.Section.SPONSORS
     api_fields = EditorialPage.api_fields + [APIField("website")]
     content_panels = EditorialPage.content_panels + [FieldPanel("website")]
@@ -609,7 +934,82 @@ class StoryMilestone(Orderable):
     page = ParentalKey(HomePage, on_delete=models.CASCADE, related_name="milestones")
     year = models.PositiveSmallIntegerField("Año")
     description = models.CharField("Hito", max_length=300)
-    panels = [FieldPanel("year"), FieldPanel("description")]
+    highlight = models.BooleanField(
+        "Hito destacado", default=False, help_text="Se resalta en la línea temporal."
+    )
+    image = models.ForeignKey(
+        "club.PublicImage",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name="Foto del hito",
+    )
+    panels = [
+        FieldPanel("year"),
+        FieldPanel("description"),
+        FieldPanel("highlight"),
+        FieldPanel("image"),
+    ]
+
+
+class ClubFigure(Orderable):
+    page = ParentalKey(InfoPage, on_delete=models.CASCADE, related_name="figures")
+    value = models.CharField("Cifra", max_length=12, help_text="Por ejemplo, +300 o 14.")
+    label = models.CharField("Descripción", max_length=60)
+    panels = [FieldPanel("value"), FieldPanel("label")]
+
+
+class ClubHonour(Orderable):
+    class Kind(models.TextChoices):
+        TITLE = "title", "Título nacional"
+        PODIUM = "podium", "Podio nacional"
+        PROMOTION = "promotion", "Ascenso"
+        AWARD = "award", "Distinción"
+
+    page = ParentalKey(InfoPage, on_delete=models.CASCADE, related_name="honours")
+    year = models.PositiveSmallIntegerField("Año")
+    kind = models.CharField("Tipo", max_length=10, choices=Kind.choices)
+    title = models.CharField("Logro", max_length=150)
+    detail = models.CharField("Detalle", max_length=200, blank=True)
+    image = models.ForeignKey(
+        "club.PublicImage",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name="Foto del trofeo",
+    )
+    panels = [
+        FieldPanel("year"),
+        FieldPanel("kind"),
+        FieldPanel("title"),
+        FieldPanel("detail"),
+        FieldPanel("image"),
+    ]
+
+
+class ClubFeature(Orderable):
+    page = ParentalKey(InfoPage, on_delete=models.CASCADE, related_name="features")
+    title = models.CharField("Título", max_length=80)
+    text = models.TextField("Texto", max_length=400)
+    image = models.ForeignKey(
+        "club.PublicImage",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name="Foto",
+    )
+    link_url = models.URLField("Enlace (opcional)", blank=True)
+    link_label = models.CharField("Texto del enlace", max_length=40, blank=True)
+    panels = [
+        FieldPanel("title"),
+        FieldPanel("text"),
+        FieldPanel("image"),
+        FieldPanel("link_url"),
+        FieldPanel("link_label"),
+    ]
 
 
 class BoardMember(Orderable):
@@ -624,6 +1024,36 @@ class PublicRosterMember(Orderable):
     name = models.CharField("Nombre público", max_length=150)
     number = models.PositiveSmallIntegerField("Dorsal", null=True, blank=True)
     position = models.CharField("Posición confirmada", max_length=100, blank=True)
+    instagram_handle = models.CharField(
+        "Usuario de Instagram",
+        max_length=30,
+        blank=True,
+        validators=[
+            RegexValidator(r"^[A-Za-z0-9._]+$", "Escribe solo el usuario, sin @ ni enlace.")
+        ],
+    )
+    birth_date = models.DateField("Fecha de nacimiento", null=True, blank=True)
+    birthplace = models.CharField("Lugar de nacimiento", max_length=120, blank=True)
+    country = models.CharField("País", max_length=60, blank=True)
+    height_m = models.DecimalField(
+        "Altura (m)",
+        max_digits=3,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("1.00"))],
+    )
+    weight_kg = models.DecimalField(
+        "Peso (kg)",
+        max_digits=4,
+        decimal_places=1,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal("30.0"))],
+    )
+    previous_club = models.CharField(
+        "Club de procedencia (si es nueva incorporación)", max_length=150, blank=True
+    )
     portrait = models.ForeignKey(
         PublicImage,
         null=True,
@@ -633,12 +1063,70 @@ class PublicRosterMember(Orderable):
         verbose_name="Fotografía pública aprobada",
     )
     is_public = models.BooleanField("Mostrar en la plantilla pública", default=False)
-    panels = [FieldPanel(name) for name in ("name", "number", "position", "portrait", "is_public")]
+    panels = [
+        FieldPanel(name)
+        for name in (
+            "name",
+            "number",
+            "position",
+            "portrait",
+            "is_public",
+            "instagram_handle",
+            "birth_date",
+            "birthplace",
+            "country",
+            "height_m",
+            "weight_kg",
+            "previous_club",
+        )
+    ]
+
+    @property
+    def instagram_url(self):
+        return (
+            f"https://www.instagram.com/{self.instagram_handle}/" if self.instagram_handle else ""
+        )
+
+    @property
+    def age(self):
+        if not self.birth_date:
+            return None
+        today = timezone.localdate()
+        born = self.birth_date
+        return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+
+    @property
+    def position_group(self):
+        position = self.position.lower()
+        for key, label in POSITION_GROUPS:
+            if key in position:
+                return label
+        return ""
+
+    @property
+    def is_goalkeeper(self):
+        return self.position.lower() in GOALKEEPER_POSITIONS
+
+    def get_url(self):
+        return self.page.url + self.page.reverse_subpage("player", args=(self.pk,))
 
 
 class PublicTeamStaff(Orderable):
     page = ParentalKey(TeamPage, on_delete=models.CASCADE, related_name="staff")
     role = models.CharField("Cargo", max_length=100)
     name = models.CharField("Nombre público", max_length=150)
+    portrait = models.ForeignKey(
+        PublicImage,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        verbose_name="Fotografía pública aprobada",
+    )
     is_public = models.BooleanField("Mostrar en el cuerpo técnico", default=False)
-    panels = [FieldPanel("role"), FieldPanel("name"), FieldPanel("is_public")]
+    panels = [
+        FieldPanel("role"),
+        FieldPanel("name"),
+        FieldPanel("portrait"),
+        FieldPanel("is_public"),
+    ]

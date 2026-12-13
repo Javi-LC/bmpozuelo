@@ -1,24 +1,76 @@
-{% extends "base.html" %}{% load wagtailcore_tags %}{% block content %}
-<section class="dark">
-<div class="wrap page-heading">
-<div class="crumb">
-<a href="/">Inicio</a> / El club</div>
-<span class="kicker accent">HISTORIA Y LEGADO</span>
-<h1 class="h2">Un club hecho desde la cantera</h1>
+{% extends "base.html" %}{% load static wagtailcore_tags wagtailimages_tags %}{% block content %}
+{% with milestones=club_home.milestones.all figures=page.figures.all features=page.features.all members=page.board_members.all %}
+<section class="club-hero dark">
+{% if page.hero_image.approved_for_publication %}{% image page.hero_image fill-1800x900 format-webp as hero %}<img class="club-hero-bg" src="{{ hero.url }}" width="{{ hero.width }}" height="{{ hero.height }}" alt="" fetchpriority="high">{% endif %}
+<div class="wrap club-hero-content">
+<div class="crumb"><a href="/">Inicio</a> / El club</div>
+<span class="kicker tag">{% if milestones %}DESDE {{ milestones.0.year }}{% else %}EL CLUB{% endif %}</span>
+<h1 class="club-hero-title">{{ page.tagline|default:"Un club hecho desde la cantera" }}</h1>
+<p>{{ club_settings.club_name|default:"Club Balonmano Pozuelo de Calatrava" }}. Cantera, competición y una afición que llena el pabellón.</p>
 </div>
 </section>
-<article class="wrap sec">
-<div class="rich-content info-content">{{ page.body|richtext }}</div>
-<div class="timeline">{% for milestone in club_home.milestones.all %}<div>
-<b>{{ milestone.year }}</b>
-<span>{{ milestone.description }}</span>
-</div>{% endfor %}</div>
-<section class="board-section">
-<h2 class="h2">Junta directiva</h2>
-<div class="grid g-auto board-grid">{% for member in page.board_members.all %}<article class="card">
-<span class="kicker accent">{{ member.role }}</span>
-<h3>{{ member.name }}</h3>
-</article>{% endfor %}</div>
+{% if figures %}<section class="figures-band" aria-label="El club en cifras">
+<div class="wrap figures">{% for figure in figures %}<div class="figure"><strong class="osw" data-count="{{ figure.value }}">{{ figure.value }}</strong><span>{{ figure.label }}</span></div>{% endfor %}</div>
+</section>{% endif %}
+<nav class="club-subnav" aria-label="Secciones del club">
+<div class="wrap">{% if milestones %}<a href="#historia">Historia</a>{% endif %}{% if honours %}<a href="#palmares">Palmarés</a>{% endif %}{% if features %}<a href="#mas-alla">Más allá de la pista</a>{% endif %}{% if members %}<a href="#junta">Junta directiva</a>{% endif %}</div>
+</nav>
+<section class="wrap sec club-intro">
+<div class="rich-content">{{ page.body|richtext }}</div>
+<aside class="club-motto dark">
+{% if club_settings.crest.approved_for_publication %}{% image club_settings.crest max-200x200 format-webp as crest %}<img src="{{ crest.url }}" width="{{ crest.width }}" height="{{ crest.height }}" alt="">{% endif %}
+<p class="osw">Nunca rendirse</p>
+<span>Orgullo espartano</span>
+</aside>
 </section>
+{% if milestones %}<section class="club-history sec" id="historia" aria-labelledby="history-title">
+<div class="wrap">
+<div class="section-heading"><span class="kicker accent">LÍNEA TEMPORAL</span><h2 class="h2" id="history-title">Nuestra historia</h2></div>
+{% regroup milestones by year as years %}
+<ol class="vtimeline">{% for year in years %}<li class="vt-item{% for m in year.list %}{% if m.highlight %} vt-highlight{% endif %}{% endfor %}" data-reveal>
+<div class="vt-year osw" aria-hidden="true">{{ year.grouper }}</div>
+<article class="vt-card">
+<h3 class="vt-card-year osw">{{ year.grouper }}</h3>
+{% for m in year.list %}{% if m.image.approved_for_publication %}{% image m.image fill-720x400 format-webp as photo %}<img class="vt-photo" src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ m.image.description }}" loading="lazy">{% endif %}{% endfor %}
+{% if year.list|length > 1 %}<ul>{% for m in year.list %}<li>{{ m.description }}</li>{% endfor %}</ul>{% else %}<p>{{ year.list.0.description }}</p>{% endif %}
 </article>
+</li>{% endfor %}</ol>
+</div>
+</section>{% endif %}
+{% if honours %}<section class="club-trophies dark sec" id="palmares" aria-labelledby="honours-title">
+<div class="wrap">
+<div class="row section-heading"><div><span class="kicker accent">VITRINA</span><h2 class="h2" id="honours-title">Palmarés y distinciones</h2></div></div>
+<ul class="trophy-summary">{% for kind, label, total in honour_summary %}<li><strong class="osw">{{ total }}</strong><span>{{ label }}</span></li>{% endfor %}</ul>
+<div class="trophy-filters" role="group" aria-label="Filtrar palmarés" hidden>
+<button type="button" class="chip on" data-filter="all" aria-pressed="true">Todo</button>{% for kind, label, total in honour_summary %}<button type="button" class="chip" data-filter="{{ kind }}" aria-pressed="false">{{ label }}</button>{% endfor %}
+</div>
+<ul class="trophies">{% for honour in honours %}<li class="trophy trophy-{{ honour.kind }}" data-kind="{{ honour.kind }}">
+<div class="trophy-art">{% if honour.image.approved_for_publication %}{% image honour.image max-240x320 format-webp as cup %}<img src="{{ cup.url }}" width="{{ cup.width }}" height="{{ cup.height }}" alt="{{ honour.image.description }}" loading="lazy">{% else %}<span class="trophy-icon" aria-hidden="true">{% if honour.kind == "promotion" %}▲{% elif honour.kind == "award" %}★{% else %}●{% endif %}</span>{% endif %}</div>
+<div class="trophy-body"><span class="trophy-year osw">{{ honour.year }}</span><span class="kicker">{{ honour.get_kind_display }}</span><h3>{{ honour.title }}</h3>{% if honour.detail %}<p>{{ honour.detail }}</p>{% endif %}</div>
+</li>{% endfor %}</ul>
+</div>
+</section>{% endif %}
+{% if features %}<section class="wrap sec" id="mas-alla" aria-labelledby="features-title">
+<div class="section-heading"><span class="kicker accent">MÁS ALLÁ DE LA PISTA</span><h2 class="h2" id="features-title">Un club que suma</h2></div>
+<div class="features">{% for feature in features %}<article class="feature" data-reveal>
+{% if feature.image.approved_for_publication %}{% image feature.image fill-800x520 format-webp as photo %}<img src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ feature.image.description }}" loading="lazy">{% endif %}
+<div class="feature-body"><h3 class="osw">{{ feature.title }}</h3><p>{{ feature.text }}</p>{% if feature.link_url %}<a class="osw underlined" href="{{ feature.link_url }}">{{ feature.link_label|default:"MÁS INFORMACIÓN" }}</a>{% endif %}</div>
+</article>{% endfor %}</div>
+</section>{% endif %}
+{% if members %}<section class="club-board sec" id="junta" aria-labelledby="board-title">
+<div class="wrap">
+<div class="section-heading"><span class="kicker accent">QUIÉN LO HACE POSIBLE</span><h2 class="h2" id="board-title">Junta directiva</h2></div>
+{% regroup members by role as roles %}
+<div class="board-leads">{% for role in roles %}{% if role.list|length == 1 %}<article class="board-person"><span class="avatar osw" aria-hidden="true">{{ role.list.0.name|make_list|first }}</span><div><span class="kicker accent">{{ role.grouper }}</span><h3>{{ role.list.0.name }}</h3></div></article>{% endif %}{% endfor %}</div>
+{% for role in roles %}{% if role.list|length > 1 %}<div class="board-group"><h3 class="kicker">{{ role.grouper }}</h3><ul class="board-names">{% for member in role.list %}<li>{{ member.name }}</li>{% endfor %}</ul></div>{% endif %}{% endfor %}
+</div>
+</section>{% endif %}
+<section class="club-cta">
+<div class="wrap row">
+<div><h2 class="h2">Forma parte de la historia</h2><p>Hazte socio, apúntate a la escuela o acompaña al club como patrocinador.</p></div>
+<div class="chips">{% if club_settings.membership_url %}<a class="btn btn-d" href="{{ club_settings.membership_url }}" rel="noopener noreferrer">HAZTE SOCIO</a>{% endif %}{% if membership_information %}<a class="btn btn-o" href="{% pageurl membership_information %}">ESCUELA</a>{% endif %}{% if navigation_sections.sponsors %}<a class="btn btn-o" href="{% pageurl navigation_sections.sponsors %}">PATROCINA</a>{% endif %}</div>
+</div>
+</section>
+{% endwith %}
+<script src="{% static 'club/club-page.js' %}" defer></script>
 {% endblock %}

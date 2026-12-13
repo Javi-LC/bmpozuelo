@@ -3,7 +3,7 @@ from wagtail import blocks
 from wagtail.images.blocks import ImageChooserBlock
 
 TEXT_FEATURES = ["h2", "h3", "bold", "italic", "ol", "ul", "link"]
-STANDARD_SECTIONS = ("matchday", "news", "teams", "shop", "history", "school", "social")
+STANDARD_SECTIONS = ("matchday", "news", "teams", "roster", "shop", "history", "school", "social")
 
 
 class InstagramPostBlock(blocks.StructBlock):
@@ -35,6 +35,9 @@ class HomepageSections(blocks.StreamBlock):
     matchday = blocks.StaticBlock(label="Partidos y club", template="club/homepage/matchday.html")
     news = blocks.StaticBlock(label="Actualidad", template="club/homepage/news.html")
     teams = blocks.StaticBlock(label="Equipos", template="club/homepage/teams.html")
+    roster = blocks.StaticBlock(
+        label="Plantilla del primer equipo", template="club/homepage/roster.html"
+    )
     shop = blocks.StaticBlock(label="Tienda", template="club/homepage/shop.html")
     history = blocks.StaticBlock(label="Historia", template="club/homepage/history.html")
     school = blocks.StaticBlock(label="Escuela", template="club/homepage/school.html")

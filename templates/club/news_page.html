@@ -1,20 +1,23 @@
 {% extends "base.html" %}{% load wagtailcore_tags wagtailimages_tags %}{% block content %}
 <article>
-<div class="dark">
-<div class="wrap page-heading">
-<div class="crumb">
-<a href="/noticias/">Actualidad</a>
+<header class="news-hero dark">
+{% if page.image.approved_for_publication %}{% image page.image fill-1800x800 format-webp as photo %}<img class="club-hero-bg" src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ page.image_alt }}" fetchpriority="high">{% endif %}
+<div class="wrap news-hero-content">
+<div class="crumb"><a href="/">Inicio</a> / <a href="{% if navigation_sections.news %}{% pageurl navigation_sections.news %}{% else %}/noticias/{% endif %}">Actualidad</a></div>
+<span class="kicker tag">{{ page.get_category_display }}</span>
+<h1 class="news-hero-title osw">{{ page.title }}</h1>
+<time datetime="{{ page.published_date|date:'Y-m-d' }}">{{ page.published_date|date:"j \d\e F \d\e Y" }}</time>
 </div>
-<span class="kicker accent">{{ page.get_category_display }}</span>
-<h1 class="h2">{{ page.title }}</h1>
-<time datetime="{{ page.published_date|date:'Y-m-d' }}">{{ page.published_date|date:"d/m/Y" }}</time>
+</header>
+<div class="wrap sec news-body">
+<div class="rich-content">
+<p class="lead">{{ page.summary }}</p>{{ page.body|richtext }}
+{% if page.image.approved_for_publication %}<p class="photo-credit">Foto: {{ page.image.credit }}</p>{% endif %}
 </div>
-</div>
-<div class="wrap sec article-layout">{% if page.image.approved_for_publication %}{% image page.image max-1000x1200 format-webp as photo %}<figure>
-<img class="article-image" src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ page.image_alt }}">
-<figcaption>{{ page.image.credit }}</figcaption>
-</figure>{% endif %}<div class="rich-content">
-<p class="lead">{{ page.summary }}</p>{{ page.body|richtext }}</div>
+<aside class="news-aside">
+<a class="osw underlined" href="{% if navigation_sections.news %}{% pageurl navigation_sections.news %}{% else %}/noticias/{% endif %}">← TODAS LAS NOTICIAS</a>
+{% if club_settings.instagram_url %}<div class="card"><span class="kicker accent">SÍGUENOS</span><p>Toda la actualidad del día a día, en nuestro Instagram.</p><a class="btn btn-d" href="{{ club_settings.instagram_url }}" rel="noopener noreferrer">INSTAGRAM</a></div>{% endif %}
+</aside>
 </div>
 </article>
 {% endblock %}

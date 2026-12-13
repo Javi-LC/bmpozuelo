@@ -1,0 +1,15 @@
+{% autoescape off %}Nuevo pedido pagado: {{ order.reference }}
+
+Cliente: {{ order.full_name }} · {{ order.email }} · {{ order.phone }}
+{% if order.is_member %}Precio de socio · número {{ order.member_number }} (pendiente de comprobar)
+{% endif %}Entrega: {{ order.get_delivery_display }}
+{% if order.delivery == "shipping" %}{{ order.address }}, {{ order.postal_code }} {{ order.city }} ({{ order.province }})
+{% endif %}
+{% for line in lines %}- {{ line.quantity }} × {{ line.title }}{% if line.variant_label %} (talla {{ line.variant_label }}){% endif %}{% if line.personalization_name or line.personalization_number != None %} · {{ line.personalization_name }}{% if line.personalization_number != None %} #{{ line.personalization_number }}{% endif %}{% endif %}
+{% endfor %}
+Total: {{ order.total }} €
+{% if order.customer_notes %}
+Comentarios: {{ order.customer_notes }}{% endif %}
+
+Gestiona el pedido en el panel: Pedidos › {{ order.reference }}
+{% endautoescape %}

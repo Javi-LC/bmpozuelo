@@ -1,0 +1,15 @@
+{% load static wagtailcore_tags wagtailimages_tags %}
+{% if featured_roster %}<section class="home-roster" aria-labelledby="home-roster-title">
+<div class="wrap sec">
+<div class="row section-heading">
+<div><span class="kicker accent">{{ featured_team.competition|default:"PRIMER EQUIPO" }}</span><h2 class="h2" id="home-roster-title">Conoce a Las Espartanas</h2><p>La plantilla que defiende al club en la máxima categoría del balonmano femenino.</p></div>
+<div class="rail-controls">{% if featured_team %}<a class="osw underlined" href="{% pageurl featured_team %}">TODA LA PLANTILLA</a>{% endif %}
+<button type="button" class="rail-arrow rail-arrow-dark" data-rail="-1" aria-controls="roster-rail" aria-label="Jugadoras anteriores" hidden>←</button><button type="button" class="rail-arrow rail-arrow-dark" data-rail="1" aria-controls="roster-rail" aria-label="Jugadoras siguientes" hidden>→</button></div>
+</div>
+<ol class="rail rail-roster" id="roster-rail" tabindex="0" aria-label="Jugadoras del primer equipo">{% for player in featured_roster %}<li class="rail-item pcard"><a href="{{ player.get_url }}">
+<div class="pcard-photo">{% image player.portrait fill-480x640-c20 format-webp as portrait %}<img src="{{ portrait.url }}" width="{{ portrait.width }}" height="{{ portrait.height }}" loading="lazy" alt="{{ player.name }}">{% if player.number != None %}<span class="pcard-num osw" aria-hidden="true">{{ player.number }}</span>{% endif %}{% if player.previous_club %}<span class="pcard-new">Nueva</span>{% endif %}</div>
+<div class="pcard-info">{% if player.position %}<span class="kicker">{{ player.position }}</span>{% endif %}<h3 class="osw">{{ player.name }}</h3>{% if player.country %}<span class="pcard-dorsal">{{ player.country }}</span>{% endif %}</div>
+</a></li>{% endfor %}</ol>
+</div>
+</section>
+<script src="{% static 'club/rail.js' %}" defer></script>{% endif %}

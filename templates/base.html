@@ -31,7 +31,7 @@
 <div class="topbar">
 <div class="wrap">
 <span class="addr">{{ club_settings.venue }} · Pozuelo de Calatrava (Ciudad Real)</span>
-<nav aria-label="Redes sociales">{% if club_settings.instagram_url %}<a href="{{ club_settings.instagram_url }}" rel="noopener noreferrer">Instagram</a>{% endif %}{% if club_settings.twitter_url %}<a href="{{ club_settings.twitter_url }}" rel="noopener noreferrer">X</a>{% endif %}{% if club_settings.youtube_url %}<a href="{{ club_settings.youtube_url }}" rel="noopener noreferrer">YouTube</a>{% endif %}</nav>
+<nav aria-label="Redes sociales">{% if club_settings.instagram_url %}<a href="{{ club_settings.instagram_url }}" rel="noopener noreferrer">Instagram</a>{% endif %}{% if club_settings.facebook_url %}<a href="{{ club_settings.facebook_url }}" rel="noopener noreferrer">Facebook</a>{% endif %}{% if club_settings.twitter_url %}<a href="{{ club_settings.twitter_url }}" rel="noopener noreferrer">X</a>{% endif %}{% if club_settings.youtube_url %}<a href="{{ club_settings.youtube_url }}" rel="noopener noreferrer">YouTube</a>{% endif %}</nav>
 </div>
 </div>
 <header class="site">
@@ -47,15 +47,17 @@
 </svg>
 </button>
 <nav class="main" id="mainnav" aria-label="Principal">
-<a href="/" {% if page == club_home %}class="cur" aria-current="page"{% endif %}>Inicio</a>{% if club_information %}<a href="{% pageurl club_information %}" {% if page == club_information %}class="cur" aria-current="page"{% endif %}>Club</a>{% endif %}{% if navigation_sections.teams %}<a href="{% pageurl navigation_sections.teams %}" {% if page.section == 'teams' or page.season %}class="cur" aria-current="page"{% endif %}>Equipos</a>{% endif %}{% if navigation_sections.matches %}<a href="{% pageurl navigation_sections.matches %}" {% if page.section == 'matches' or page.opponent %}class="cur" aria-current="page"{% endif %}>Partidos</a>{% endif %}{% if navigation_sections.news %}<a href="{% pageurl navigation_sections.news %}" {% if page.section == 'news' or page.published_date %}class="cur" aria-current="page"{% endif %}>Noticias</a>{% endif %}{% if shop_information %}<a href="{% pageurl shop_information %}" {% if page == shop_information %}class="cur" aria-current="page"{% endif %}>Tienda</a>{% endif %}</nav>{% if membership_information %}<a class="hbtn" href="{% pageurl membership_information %}">ESCUELA Y CLUB</a>{% endif %}</div>
+<a href="/" {% if page == club_home %}class="cur" aria-current="page"{% endif %}>Inicio</a>{% if club_information %}<a href="{% pageurl club_information %}" {% if page == club_information %}class="cur" aria-current="page"{% endif %}>Club</a>{% endif %}{% if navigation_sections.teams %}<a href="{% pageurl navigation_sections.teams %}" {% if page.section == 'teams' or page.season %}class="cur" aria-current="page"{% endif %}>Equipos</a>{% endif %}{% if navigation_sections.matches %}<a href="{% pageurl navigation_sections.matches %}" {% if page.section == 'matches' or page.opponent %}class="cur" aria-current="page"{% endif %}>Partidos</a>{% endif %}{% if navigation_sections.news %}<a href="{% pageurl navigation_sections.news %}" {% if page.section == 'news' or page.published_date %}class="cur" aria-current="page"{% endif %}>Noticias</a>{% endif %}{% if shop_information %}<a href="{% pageurl shop_information %}" {% if page == shop_information %}class="cur" aria-current="page"{% endif %}>Tienda</a>{% endif %}{% if membership_information %}<a class="nav-extra{% if page == membership_information %} cur{% endif %}" href="{% pageurl membership_information %}" {% if page == membership_information %}aria-current="page"{% endif %}>Escuela</a>{% endif %}{% if club_settings.tickets_url %}<a class="nav-extra" href="{{ club_settings.tickets_url }}" rel="noopener noreferrer">Entradas</a>{% endif %}{% if club_settings.membership_url %}<a class="nav-extra nav-cta" href="{{ club_settings.membership_url }}" rel="noopener noreferrer">Hazte socio</a>{% endif %}</nav><div class="hright">{% if shop_information %}<a class="cart-link" href="{% url 'shop:cart' %}" aria-label="Carrito{% if cart_count %}: {{ cart_count }} productos{% endif %}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>{% if cart_count %}<span class="cart-count">{{ cart_count }}</span>{% endif %}</a>{% endif %}{% if club_settings.tickets_url %}<a class="hbtn" href="{{ club_settings.tickets_url }}" rel="noopener noreferrer">ENTRADAS</a>{% elif membership_information %}<a class="hbtn" href="{% pageurl membership_information %}">ESCUELA</a>{% endif %}{% if club_settings.membership_url %}<a class="hbtn hbtn-accent" href="{{ club_settings.membership_url }}" rel="noopener noreferrer">HAZTE SOCIO</a>{% endif %}</div></div>
 </header>
+{% if messages %}<div class="flash" role="status">{% for message in messages %}<p class="wrap flash-{{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
 <main id="contenido" tabindex="-1">{% block content %}
 
 {% endblock %}</main>
 {% if footer_sponsors %}<section class="partner-strip" aria-labelledby="partners-title">
 <div class="wrap">
 <h2 class="kicker" id="partners-title">PATROCINADORES Y COLABORADORES</h2>
-<div class="sponsors">{% for sponsor in footer_sponsors %}<a href="{% pageurl sponsor %}" class="sponsor-logo">{% if sponsor.image.approved_for_publication %}{% image sponsor.image max-420x180 format-webp as logo %}<img src="{{ logo.url }}" width="{{ logo.width }}" height="{{ logo.height }}" loading="lazy" alt="{{ sponsor.title }}">{% else %}{{ sponsor.title }}{% endif %}</a>{% endfor %}</div>
+<div class="sponsors">{% for sponsor in footer_sponsors %}<a href="{% if sponsor.website %}{{ sponsor.website }}{% else %}{% pageurl sponsor %}{% endif %}" class="sponsor-logo"{% if sponsor.website %} rel="sponsored noopener" target="_blank"{% endif %} title="{{ sponsor.title }}">{% if sponsor.image.approved_for_publication %}{% image sponsor.image max-420x180 format-webp as logo %}<img src="{{ logo.url }}" width="{{ logo.width }}" height="{{ logo.height }}" loading="lazy" alt="{{ sponsor.title }}{% if sponsor.website %} (abre su web){% endif %}">{% else %}<span class="sponsor-name">{{ sponsor.title }}</span>{% endif %}</a>{% endfor %}</div>
+{% if navigation_sections.sponsors %}<p class="partner-cta"><a class="osw underlined" href="{% pageurl navigation_sections.sponsors %}">QUIERO PATROCINAR AL CLUB</a></p>{% endif %}
 </div>
 </section>{% endif %}
 <footer class="site">
@@ -63,14 +65,14 @@
 <div class="cols">
 <div class="col">
 <span class="osw footer-name">{{ club_settings.club_name|default:"BM Pozuelo de Calatrava" }}</span>
-<span>{{ club_settings.venue }}<br>Pozuelo de Calatrava, Ciudad Real</span>{% if club_settings.contact_email %}<a href="mailto:{{ club_settings.contact_email }}">{{ club_settings.contact_email }}</a>{% endif %}</div>
+<span>{{ club_settings.venue }}<br>Pozuelo de Calatrava, Ciudad Real</span>{% if club_settings.contact_email %}<a href="mailto:{{ club_settings.contact_email }}">{{ club_settings.contact_email }}</a>{% endif %}{% if club_settings.contact_phone %}<a href="tel:{{ club_settings.contact_phone|cut:' ' }}">{{ club_settings.contact_phone }}</a>{% endif %}</div>
 <div class="col">
 <span class="t">EL CLUB</span>{% if club_information %}<a href="{% pageurl club_information %}">Historia y junta directiva</a>{% endif %}{% if navigation_sections.teams %}<a href="{% pageurl navigation_sections.teams %}">Equipos y plantillas</a>{% endif %}{% if membership_information %}<a href="{% pageurl membership_information %}">Escuela e información</a>{% endif %}</div>
 <div class="col">
 <span class="t">TEMPORADA</span>{% if navigation_sections.matches %}<a href="{% pageurl navigation_sections.matches %}">Calendario</a>
 <a href="{% pageurl navigation_sections.matches %}?vista=resultados">Resultados</a>{% endif %}{% if navigation_sections.news %}<a href="{% pageurl navigation_sections.news %}">Actualidad</a>{% endif %}</div>
 <div class="col">
-<span class="t">COLABORA CON EL CLUB</span>{% if navigation_sections.sponsors %}<a href="{% pageurl navigation_sections.sponsors %}">Patrocinadores y colaboradores</a>{% endif %}{% if shop_information %}<a href="{% pageurl shop_information %}">Información de tienda</a>{% endif %}</div>
+<span class="t">COLABORA CON EL CLUB</span>{% if club_settings.membership_url %}<a href="{{ club_settings.membership_url }}" rel="noopener noreferrer">Hazte socio</a>{% endif %}{% if club_settings.tickets_url %}<a href="{{ club_settings.tickets_url }}" rel="noopener noreferrer">Entradas</a>{% endif %}{% if navigation_sections.sponsors %}<a href="{% pageurl navigation_sections.sponsors %}">Patrocinadores y colaboradores</a>{% endif %}{% if shop_information %}<a href="{% pageurl shop_information %}">Información de tienda</a>{% endif %}</div>
 </div>
 <div class="legal">
 <span>© {% now "Y" %} {{ club_settings.club_name|default:"BM Pozuelo" }}</span>

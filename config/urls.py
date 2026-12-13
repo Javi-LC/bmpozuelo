@@ -22,5 +22,6 @@ urlpatterns = [
     path("health/ready/", readiness, name="health_ready"),
     path("media/images/<path:file_path>", public_image, name="public_image"),
     path("admin/", include(wagtailadmin_urls)),
+    path("carrito/", include("shop.urls")),
 ]
 urlpatterns += [path("", include(wagtail_urls))]
