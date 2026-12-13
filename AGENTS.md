@@ -44,8 +44,11 @@ No convertir un error de la API en datos deportivos inventados.
   No exponer el volumen `media` mediante un servidor de archivos o un bucket público.
 - Las referencias internas de autorización no se publican. Nunca subir consentimientos,
   DNI, información médica o datos de menores a este CMS o a fixtures del repositorio.
-  Las fichas deportivas públicas solo contienen nombre, dorsal, posición confirmada y retrato
-  aprobado, con controles individuales de visibilidad. No añadir fechas de nacimiento ni medidas.
+  Las fichas deportivas públicas del primer equipo pueden mostrar los datos que el club facilita
+  para su difusión (dorsal, posición, retrato aprobado, Instagram, fecha y lugar de nacimiento,
+  país, altura, peso y club de procedencia), con control individual de visibilidad. Decisión
+  del equipo del 12/12/2026. Nunca se publican fichas individuales de menores ni de equipos
+  de formación y escuela.
 - No añadir registro, pagos, newsletter ni formularios de datos personales como parte de
   un cambio visual. Esos módulos necesitan requisitos y medidas propias documentadas.
 - Usar HTML semántico, teclado, foco visible, contraste, etiquetas, textos alternativos,
