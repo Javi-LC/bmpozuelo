@@ -7,9 +7,24 @@
 {% if page.introduction %}<p>{{ page.introduction }}</p>{% endif %}
 </div>
 </section>
-<section class="wrap sec">
-<nav class="chips section-heading" aria-label="Filtrar noticias">
-<a class="chip {% if not selected_category %}on{% endif %}" href="?">Todas</a>{% for value,label in categories %}<a class="chip {% if selected_category == value %}on{% endif %}" href="?categoria={{ value }}">{{ label }}</a>{% endfor %}</nav>
-<div class="grid g-auto news">{% for news_item in news %}{% include "club/partials/news_card.html" %}{% empty %}<p>No hay noticias publicadas en esta categoría.</p>{% endfor %}</div>
+<section class="wrap sec" id="noticias">
+<div class="news-tools">
+<form class="news-search" role="search" method="get" action="#noticias">
+{% if selected_category %}<input type="hidden" name="categoria" value="{{ selected_category }}">{% endif %}
+<label class="visually-hidden" for="news-q">Buscar noticias</label>
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+<input id="news-q" type="search" name="q" value="{{ news_query }}" placeholder="Buscar: Supercopa, cadete, Omán…" maxlength="80" autocomplete="off">
+<button class="btn btn-d" type="submit">BUSCAR</button>
+</form>
+<nav class="chips" aria-label="Filtrar noticias por categoría">
+<a class="chip {% if not selected_category %}on{% endif %}" href="?{% if news_query %}q={{ news_query|urlencode }}{% endif %}#noticias">Todas</a>{% for value,label in categories %}<a class="chip {% if selected_category == value %}on{% endif %}" href="?categoria={{ value }}{% if news_query %}&amp;q={{ news_query|urlencode }}{% endif %}#noticias">{{ label }}</a>{% endfor %}</nav>
+</div>
+<p class="news-count" aria-live="polite">{% if news_query %}{{ news_total }} resultado{{ news_total|pluralize }} para «<b>{{ news_query }}</b>»{% else %}{{ news_total }} noticia{{ news_total|pluralize }}{% endif %}{% if news_page.paginator.num_pages > 1 %} · página {{ news_page.number }} de {{ news_page.paginator.num_pages }}{% endif %}{% if news_query or selected_category %} · <a class="underlined" href="?#noticias">Quitar filtros</a>{% endif %}</p>
+<div class="grid g-auto news">{% for news_item in news %}{% include "club/partials/news_card.html" %}{% empty %}<div class="news-empty card"><b class="osw">SIN RESULTADOS</b><p>{% if news_query %}No encontramos noticias con «{{ news_query }}». Prueba con otra palabra o quita los filtros.{% else %}No hay noticias publicadas en esta categoría.{% endif %}</p><a class="btn btn-d" href="?#noticias">VER TODAS</a></div>{% endfor %}</div>
+{% if news_page.paginator.num_pages > 1 %}<nav class="pager" aria-label="Paginación de noticias">
+{% if news_page.has_previous %}<a class="pager-step" href="?{% if news_filters %}{{ news_filters }}&amp;{% endif %}pagina={{ news_page.previous_page_number }}#noticias" rel="prev">← Anteriores</a>{% else %}<span class="pager-step off" aria-hidden="true">← Anteriores</span>{% endif %}
+<ol>{% for number in news_page.paginator.get_elided_page_range %}{% if number == news_page.paginator.ELLIPSIS %}<li class="pager-gap" aria-hidden="true">…</li>{% elif number == news_page.number %}<li><span class="pager-num on" aria-current="page">{{ number }}</span></li>{% else %}<li><a class="pager-num" href="?{% if news_filters %}{{ news_filters }}&amp;{% endif %}pagina={{ number }}#noticias" aria-label="Página {{ number }}">{{ number }}</a></li>{% endif %}{% endfor %}</ol>
+{% if news_page.has_next %}<a class="pager-step" href="?{% if news_filters %}{{ news_filters }}&amp;{% endif %}pagina={{ news_page.next_page_number }}#noticias" rel="next">Siguientes →</a>{% else %}<span class="pager-step off" aria-hidden="true">Siguientes →</span>{% endif %}
+</nav>{% endif %}
 </section>
 {% endblock %}

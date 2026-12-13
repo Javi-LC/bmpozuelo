@@ -1,5 +1,7 @@
 import io
 import tempfile
+from datetime import date
+from unittest.mock import patch
 
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
@@ -10,7 +12,9 @@ from wagtail.models import Page, Site
 from .homepage import InstagramPostBlock
 from .models import (
     ClubSettings,
+    LegalPage,
     MatchPage,
+    ProductPage,
     PublicImage,
     PublicRosterMember,
     PublicTeamStaff,
@@ -374,3 +378,45 @@ class ImportedFrontendTests(TestCase):
         self.assertContains(response, 'aria-label="Facebook del club')
         self.assertContains(response, 'aria-label="Instagram del club')
         self.assertNotContains(response, 'aria-label="YouTube del club')
+
+    def test_news_search_and_pagination(self):
+        response = self.client.get("/noticias/?q=jornadas")
+        self.assertContains(response, "1 resultado para")
+        self.assertContains(response, "Las 26 jornadas")
+        self.assertNotContains(response, "Liga Guerreras Iberdrola</h3>")
+        empty = self.client.get("/noticias/?q=zzzzzz")
+        self.assertContains(empty, "SIN RESULTADOS")
+        self.assertContains(empty, "zzzzzz")
+        with patch("club.presentation.NEWS_PER_PAGE", 1):
+            first = self.client.get("/noticias/")
+            self.assertContains(first, "página 1 de 3")
+            self.assertContains(first, 'aria-current="page"')
+            self.assertContains(first, "pagina=2")
+            last = self.client.get("/noticias/?pagina=99")
+            self.assertContains(last, "página 3 de 3")
+            self.assertEqual(self.client.get("/noticias/?pagina=abc").status_code, 200)
+
+    def test_legal_drafts_stay_unpublished_until_the_club_reviews_them(self):
+        legal = LegalPage.objects.get(slug="cookies")
+        self.assertFalse(legal.live)
+        draft = legal.get_latest_revision_as_object()
+        self.assertIn("sessionid", draft.body)
+        self.assertNotIn("<table", draft.body)
+        revisions = legal.revisions.count()
+        call_command("import_club_assets", publish=True, stdout=io.StringIO())
+        self.assertEqual(legal.revisions.count(), revisions)
+        self.assertEqual(self.client.get("/cookies/").status_code, 404)
+
+        draft.save_revision().publish()
+        page = self.client.get("/cookies/")
+        self.assertContains(page, "BORRADOR")
+        self.assertContains(page, "Versión Borrador 0.1")
+        self.assertContains(page, 'aria-current="page"')
+        product = ProductPage.objects.filter(for_sale=True, variants__isnull=False).first()
+        response = self.client.get(product.url)
+        self.assertContains(response, "cookie técnica")
+        self.assertContains(response, 'href="/cookies/">Más información')
+        legal.refresh_from_db()
+        legal.reviewed_on = date(2026, 12, 13)
+        legal.save_revision().publish()
+        self.assertNotContains(self.client.get("/cookies/"), "BORRADOR")

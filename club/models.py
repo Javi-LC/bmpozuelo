@@ -402,6 +402,9 @@ class LegalPage(InfoPage):
     class Meta:
         verbose_name = "Página legal"
 
+    def get_template(self, request, *args, **kwargs):
+        return "club/legal_page.html"
+
 
 class SectionPage(Page):
     class Section(models.TextChoices):

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load wagtailcore_tags %}{% block content %}
+<section class="dark">
+<div class="wrap page-heading">
+<div class="crumb"><a href="/">Inicio</a> / Información legal</div>
+<h1 class="h2">{{ page.title }}</h1>
+<p class="legal-meta">{% if page.version %}Versión {{ page.version }}{% endif %}{% if page.reviewed_on %}{% if page.version %} · {% endif %}Revisado el {{ page.reviewed_on|date:"j \d\e F \d\e Y" }}{% endif %}</p>
+</div>
+</section>
+<div class="wrap sec legal-layout">
+<article class="rich-content info-content legal-content">
+{% if not page.reviewed_on %}<div class="legal-draft" role="note"><b class="osw">BORRADOR</b> Este texto está pendiente de revisión por el club. Indica la fecha de revisión en el panel cuando esté aprobado.</div>{% endif %}
+{{ page.body|richtext }}
+</article>
+{% if legal_pages %}<nav class="legal-nav card" aria-label="Información legal"><span class="kicker accent">INFORMACIÓN LEGAL</span>{% for legal in legal_pages %}<a href="{% pageurl legal %}"{% if legal.pk == page.pk %} aria-current="page"{% endif %}>{{ legal.title }}</a>{% endfor %}</nav>{% endif %}
+</div>
+{% endblock %}

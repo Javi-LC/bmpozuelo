@@ -39,6 +39,7 @@
 </details>{% endif %}
 {% if cart_form.amount %}{{ cart_form.quantity }}{% else %}<div class="field field-qty"><label for="qty">Cantidad</label><input id="qty" type="number" name="quantity" min="1" max="10" value="{{ cart_form.quantity.value|default:1 }}"></div>{% endif %}
 <button class="btn btn-a btn-block" type="submit">{% if page.kind == "donation" %}DONAR{% else %}AÑADIR AL CARRITO{% endif %}</button>
+{% include "club/partials/cookie_note.html" %}
 </form>
 {% elif page.for_sale and page.variants.exists %}<p class="sold-out">Agotado por ahora. Consulta al club la próxima tirada.</p>
 {% elif club_settings.contact_email %}<a class="btn btn-d" href="mailto:{{ club_settings.contact_email }}?subject={{ page.title|urlencode }}">CONSULTAR AL CLUB</a>{% endif %}

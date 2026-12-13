@@ -1,3 +1,5 @@
+from urllib.parse import urlencode
+
 from django.core.paginator import Paginator
 from django.db.models import F, Q
 from django.utils import timezone
@@ -139,6 +141,9 @@ def grouped_teams(teams):
     return [(labels[value], members) for value, members in groups.items() if members]
 
 
+NEWS_PER_PAGE = 9
+
+
 def section_context(page, request):
     if page.section == "teams":
         teams = visible(TeamPage, request).child_of(page).select_related("image").order_by("path")
@@ -155,8 +160,21 @@ def section_context(page, request):
         )
         if category in NewsPage.Category.values:
             news = news.filter(category=category)
+        else:
+            category = ""
+        query = " ".join(request.GET.get("q", "").split())[:80]
+        for word in query.split():
+            news = news.filter(
+                Q(title__icontains=word) | Q(summary__icontains=word) | Q(body__icontains=word)
+            )
+        news_page = Paginator(news, NEWS_PER_PAGE).get_page(request.GET.get("pagina", 1))
+        filters = {key: value for key, value in (("categoria", category), ("q", query)) if value}
         return {
-            "news": news,
+            "news": news_page.object_list,
+            "news_page": news_page,
+            "news_total": news_page.paginator.count,
+            "news_filters": urlencode(filters),
+            "news_query": query,
             "categories": NewsPage.Category.choices,
             "selected_category": category,
         }

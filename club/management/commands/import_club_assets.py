@@ -20,6 +20,7 @@ from club.models import (
     ClubSettings,
     HomePage,
     InfoPage,
+    LegalPage,
     MatchPage,
     NewsPage,
     ProductPage,
@@ -254,6 +255,15 @@ class Command(BaseCommand):
                 info.hero_image = images[row["hero_image"]]
                 self.save_page(info, options["publish"])
         self.import_shop(home, content, images, options["publish"])
+        for slug, body in content.get("legal_pages", {}).items():
+            legal = LegalPage.objects.child_of(home).filter(slug=slug).first()
+            if legal:
+                legal = legal.get_latest_revision_as_object()
+            if legal and not legal.live and not legal.body:
+                # Los textos legales son borradores: los publica el club tras revisarlos.
+                legal.body = body
+                legal.version = "Borrador 0.1"
+                legal.save_revision()
 
         sections = {p.section: p for p in SectionPage.objects.child_of(home)}
         teams = {}

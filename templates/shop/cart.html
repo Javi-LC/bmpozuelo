@@ -33,6 +33,7 @@
 {% if needs_delivery %}<div><dt>Entrega</dt><dd>Se calcula en el siguiente paso</dd></div>{% endif %}</dl>
 {% if shop.enabled %}<a class="btn btn-a btn-block" href="{% url 'shop:checkout' %}">TRAMITAR PEDIDO</a>{% else %}<p class="hint">La tienda no acepta pedidos en este momento.</p>{% endif %}
 {% if needs_delivery %}<p class="hint">Recogida gratis en el pabellón. Envío a domicilio solo fuera de la provincia de Ciudad Real ({{ shop.shipping_cost|floatformat:2 }} €).</p>{% endif %}
+{% include "club/partials/cookie_note.html" %}
 </aside>
 {% else %}<div class="empty-cart">
 <p class="osw">Tu carrito está vacío</p>
