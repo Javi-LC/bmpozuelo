@@ -1,6 +1,6 @@
 # Recursos facilitados e integración
 
-El 14/10/2026 se incorporó el HTML facilitado en `assets/bm-pozuelo-mockup.html`.
+El 14/10/2026 se incorporó el HTML facilitado, conservado en `resources/club/original-mockup.html`.
 Su paleta, tipografías, cabecera, tarjetas, plantillas y distribución se mantienen en
 `static/club/site.css` y `templates/club/`. Las rutas son páginas reales de Wagtail;
 la navegación y los filtros funcionan también sin JavaScript. El script del frontend
@@ -32,7 +32,7 @@ aprobadas en Wagtail. La instalación local de revisión usa fotos originales de
 perfil. Los archivos de ese CMS se guardan en `media`.
 
 - Escudo y cartel de temporada extraídos de las páginas 76–77 de la guía facilitada.
-- 17 retratos de fichas deportivas públicas del primer equipo femenino, con nombre y dorsal.
+- Retratos y fichas deportivas del primer equipo femenino, fotografías de la historia del club e imágenes de equipación del catálogo.
 - Cuerpo técnico de la guía y junta directiva de `Extras.txt`.
 - 19 logos de patrocinadores y colaboradores y 13 escudos de rivales.
 - Las 26 jornadas de 2026/27, según el calendario de la página 77 de la guía.
@@ -43,24 +43,21 @@ ni resultados actuales, por lo que no se inventan. `time_confirmed=False` indica
 hora almacenada en `starts_at` es técnica y no debe mostrarse como un horario real.
 La inscripción municipal conserva su plazo original de agosto; no se anuncia como abierta.
 
-No se importan fechas de nacimiento, altura, peso, perfiles personales ni fichas de menores.
-Las posiciones no documentadas se dejan vacías. El original y el archivo de fotos aportados
+La ampliación del 12 de diciembre incorpora datos biográficos y deportivos del primer equipo.
+Las fichas públicas excluyen los equipos de formación y escuela y los menores con fecha de nacimiento registrada.
+Los campos no documentados se dejan vacíos. El original y el archivo de fotos aportados
 son referencias para revisar la publicación; no prueban por sí solos la licencia o autorización.
 La referencia `ASSETS-20261014-*` identifica la procedencia del recurso y no una certificación legal.
 Antes de producción corresponde al club completar su revisión de derechos.
 
-El mockup simulaba marcador en directo, compras y newsletter. Esas simulaciones se sustituyen
-por contenido del CMS o estados informativos. La tienda mantiene su espacio visual, pero está
-en preparación porque no se han facilitado catálogo confirmado, precios, stock ni pasarela.
-No hay captura de datos, pagos o suscripciones activas. Instagram y X son enlaces, sin embeds.
+El prototipo simulaba directo, compras y boletín. La versión actual muestra un calendario editable y ofrece un catálogo integrado, con pedidos y pago simulados en local. La selección de Instagram usa recursos servidos por el sitio y admite sincronización opcional. En Partidos se puede configurar el acceso al contenido externo de la federación.
 
 ## Archivos y mantenimiento
 
 `resources/club/content.json` describe los recursos seleccionados, su procedencia y SHA-256.
 `resources/club/images/` contiene versiones optimizadas sin metadatos EXIF. Los originales
 aportados permanecen en `assets/` y no se sube el archivo completo de 300 MB al repositorio.
-El formulario municipal revisado es la única descarga PDF pública seleccionada; la guía completa
-y los demás documentos no se sirven automáticamente.
+La web enlaza el formulario municipal en blanco y el dosier de patrocinio incorporado con los recursos del club. La guía completa de competición se conserva como fuente.
 
 Para recrear la selección desde los originales, con `assets/` disponible:
 

@@ -1,6 +1,37 @@
 # Validación y cierre técnico
 
-**5 de diciembre de 2026 · base `07fe1c8` más los cambios locales de cierre**
+## Entrega del 13 de diciembre de 2026
+
+Base revisada `d0464aa`, incorporada por avance rápido desde `origin/main`. El [dosier, la fuente editable y las capturas](entrega/README.md) corresponden a esta versión y a los ajustes de cierre.
+
+### Dependencias y seguridad
+
+La [ejecución de GitHub Actions de referencia](https://github.com/Javi-LC/bmpozuelo/actions/runs/49051804791) falló en el análisis de dependencias de aplicación. El trabajo de contenedor de esa ejecución pasó. La exportación de dependencias de producción y la auditoría del lock anterior reprodujeron **54 avisos conocidos en cuatro paquetes**. Con el lock nuevo, el mismo procedimiento devolvió **0 avisos conocidos**.
+
+| Paquete | Anterior | Entrega | Procedencia |
+| --- | --- | --- | --- |
+| Django | 5.2.18 | 5.2.20 | Dependencia directa y del CMS. Se mantiene la rama 5.2 LTS. |
+| Pillow | 12.3.0 | 13.0.0 | Tratamiento de imágenes de Wagtail y Willow. |
+| Soup Sieve | 3.0.3 | 4.1.5 | Transitiva de Beautiful Soup, utilizado por Wagtail. |
+| Certifi | 2026.7.22 | 2026.11.20 | Transitiva de Requests, utilizado por Wagtail. |
+
+Identificación Git de `uv.lock`: `34e146143c92823ef0616866d731154e94abbe87` en la base y `da0d95ae0a4aaa1020f045016d27e062ea91eab4` en la entrega. El CI conserva su trabajo de auditoría y no se excluyeron avisos.
+
+El pedido y el pago simulado quedan limitados a desarrollo y pruebas. Producción mantiene el catálogo y devuelve 404 en el carrito, la tramitación y la consulta de pedidos de demostración. La página de consulta local evita caché e indexación y define una política de referencia restrictiva. La publicación de la plantilla aplica el mismo filtro a la portada, el reto, el detalle de equipo, la ficha individual y la API. Se excluyen fichas privadas, categorías de formación y escuela y menores con fecha de nacimiento conocida.
+
+La revisión se centró en el alcance actual de la aplicación y los controles comprobables. La mayoría de edad de fichas sin fecha, derechos de imagen, avisos legales, condiciones de terceros y conexiones reales de Instagram y Cluber quedan para validación con el club. Las [condiciones de lanzamiento](LANZAMIENTO.md) incluyen la revisión del marco opcional de iSquad.
+
+### Evidencias de la entrega
+
+- Pasaron 73 pruebas en SQLite y 73 en PostgreSQL 18.6. Ruff, Django `check --fail-level WARNING`, `makemigrations --check --dry-run` y `git diff --check` también pasaron. Sin migraciones nuevas.
+- Chromium recorrió diez vistas en ordenador y móvil. La comprobación registró el menú por teclado, la búsqueda de noticias, la ronda completa de cinco tiros y el reinicio por teclado, y un tiro táctil con movimiento reducido. Se verificaron imágenes visibles, ausencia de desbordamiento horizontal y ausencia de peticiones externas durante el recorrido. La ficha de producto en modo local emitió la cookie de protección CSRF.
+- Una segunda comprobación en Chromium completó un pedido local con datos ficticios, talla y recogida. La pasarela indicó el carácter simulado y la consulta posterior devolvió las cabeceras de protección esperadas.
+- Se generó el PDF con el comando documentado. Se renderizaron y revisaron las diez páginas y se comprobaron el texto extraíble, su posición dentro de página y las veinte capturas incluidas.
+- Docker construyó la imagen y recopiló los estáticos. Con el perfil de producción en un entorno desechable y PostgreSQL se comprobaron migraciones, dos ejecuciones de `bootstrap_club`, `check --deploy`, inicio, API, estado de servicio y cierre de las rutas simuladas. El ensayo no incluye restauración en el futuro alojamiento.
+
+## Evidencia histórica del 5 de diciembre de 2026
+
+**Base `07fe1c8` más los cambios locales de aquel cierre**
 
 La web y el panel se validaron localmente. El producto está preparado para la entrega académica y para una revisión del club. La puesta en producción y la aprobación final requieren evidencia adicional.
 
@@ -45,7 +76,7 @@ El rol de redacción carecía de publicación directa y el navegador comprobó l
 - Disponibles para la entrega, además del código, la bitácora acumulativa localizada, los contratos de API y contenidos, la guía editorial y los procedimientos de operación.
 - Pendientes de acreditar con el equipo y el club, las fuentes primarias de entrevistas y aceptación, la atribución de aportaciones fuera de Git y los materiales aprobados para difusión.
 - Pendientes antes de lanzar, dominio y proveedor, restauración en el entorno destino, aprobación de identidad y textos legales, licencias y derechos de imagen, revisión de accesibilidad y evaluación editorial con personal real.
-- La auditoría recomienda una copia de portfolio con un historial nuevo y recursos autorizados o sintéticos. Se conservó el repositorio de trabajo y su historial en privado.
+- La auditoría de aquella revisión planteó una copia de portfolio con historial nuevo y recursos autorizados o sintéticos.
 
 ## Aportaciones y CV
 

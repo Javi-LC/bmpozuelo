@@ -2,7 +2,7 @@
 
 **Estado:** propuesta de trabajo para revisión del club y del equipo del proyecto. La base técnica de SEO está implementada en la versión actual del repositorio y cuenta con pruebas específicas; esto no constituye un plan de marketing aprobado, un estudio de volumen de palabras clave ni una prueba de que el sitio esté indexado.
 
-**Alcance del producto:** sitio informativo del club y el deporte, con CMS editorial y catálogo de productos. La bitácora del 25 de noviembre aplaza expresamente los pedidos, la compra, el pago, los marcadores en directo y el boletín a una fase posterior.
+**Alcance del producto.** Web del club con panel editorial, calendario suscribible, noticias, escuela, reto de 7 metros y tienda. La iteración 4 añade la demostración local del pedido y el pago. El perfil de producción ofrece el catálogo. Quedan fuera el cobro real, el marcador en directo y el boletín.
 
 ## 1. Posicionamiento y función de cada canal
 
@@ -91,10 +91,10 @@ La arquitectura actual favorece el contenido editable en el CMS y los enlaces fr
 
 | Candidato | Estado actual | Requisitos antes de añadirlo |
 | --- | --- | --- |
-| Perfiles de redes sociales | Se pueden configurar URL salientes; no se ha verificado ningún feed o inserción | El club confirma la cuenta y la URL exacta; revisar privacidad y cookies si se insertan contenidos. |
-| Fuente de partidos/resultados | Contenido precargado y curado manualmente; no consta sincronización en vivo | Confirmar fuente, licencia/condiciones, responsable de actualización, disponibilidad de API y comportamiento ante fallos. |
+| Perfiles de redes sociales | Enlaces salientes, selección editorial en portada y sincronización opcional de Instagram desde servidor. | Confirmar cuenta, autorización y conexión con Meta. |
+| Fuente de partidos/resultados | Calendario local editable y suscribible. Consulta externa de la RFEBM/iSquad a petición si se configura. | Confirmar fuente, condiciones de uso y responsable de actualización. Validar privacidad del marco externo antes del lanzamiento. |
 | Boletín | Aplazado en la primera iteración | Definir finalidad, base jurídica, consentimiento y retirada, proveedor, conservación y seguridad. |
-| Proveedor de pago | Aplazado; la bitácora nombra candidatos, pero no demuestra contrato ni aprobación actual de API | El club selecciona proveedor y obtiene condiciones y tarifas vigentes; revisar aspectos jurídicos y técnicos. Si el diseño lo permite, dejar el tratamiento de tarjetas al proveedor y validar el resto de obligaciones. |
+| Proveedor de pago | Pago simulado en desarrollo y pruebas. El perfil de producción sirve el catálogo. | Si se decide vender, el club selecciona proveedor, obtiene condiciones y tarifas vigentes y revisa aspectos jurídicos y técnicos. |
 | Analítica y píxeles | No habilitados por defecto | Decidir si son necesarios; minimizar datos, documentar proveedores/transferencias y obtener el consentimiento requerido antes de cookies no esenciales. |
 | Herramientas para webmasters | Propuestas para después del lanzamiento | Verificar titularidad y acceso a la cuenta; publicar únicamente el dominio definitivo y su sitemap. |
 
@@ -120,6 +120,6 @@ No se indican precios actuales de proveedores ni costes totales. Comparar oferta
 
 ## 8. Condiciones legales y de privacidad
 
-El catálogo informativo actual no demuestra que exista un proceso de contratación a distancia. Si se incorporan pedidos o pagos, antes de implementarlos habrá que evaluar la información del vendedor y las obligaciones precontractuales que correspondan en materia de consumo y comercio electrónico. Véase [`CIERRE-ACADEMICO.md`](CIERRE-ACADEMICO.md) para las fuentes oficiales de España/UE y los límites de este análisis.
+El catálogo del perfil de producción tiene alcance informativo. Antes de activar la contratación en línea, evaluar la información del vendedor y las obligaciones precontractuales que correspondan en materia de consumo y comercio electrónico. El [cierre académico](CIERRE-ACADEMICO.md) recoge las fuentes oficiales de España y de la UE.
 
 Antes de habilitar analítica, formularios, boletín, pagos, inserciones o fotos públicas, documentar finalidad, datos, base jurídica, destinatarios/encargados, conservación, derechos y seguridad; revisar avisos, condiciones de proveedores y comportamiento de cookies. Confirmar los derechos de todas las imágenes, escudos y materiales de terceros. Esta propuesta no constituye asesoramiento jurídico ni una declaración de cumplimiento.

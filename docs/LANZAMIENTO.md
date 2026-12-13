@@ -15,13 +15,21 @@ La base tecnológica no acredita por sí sola que se haya completado.
 
 ## Frontend
 
-- [ ] Implementación visual entregada por el equipo, con contenidos reales del CMS.
+- [ ] Contenidos, calendario, resultados, enlaces externos y recursos revisados por el club en preproducción.
 - [ ] Enlaces legales permanentes, SEO y URLs de errores correctos.
 - [ ] Evaluación de teclado, foco, contraste, lector de pantalla, zoom y móviles.
 - [ ] Inventario de solicitudes externas, cookies y almacenamiento verificado en navegador limpio.
 - [ ] Consentimiento previo y retirada probados si se han añadido tecnologías opcionales.
+- [ ] Revisados Instagram e iSquad. Usar enlaces salientes mientras falte validar la integración y sus efectos de privacidad.
 - [ ] Cachés o copias estáticas se actualizan ante publicación y retirada de contenido.
 - [ ] Formularios o servicios nuevos tienen su propia revisión; no reutilizan permisos editoriales.
+
+## Tienda y actividad deportiva
+
+- [ ] Confirmar catálogo, tarifas, stock y recogida. Lanzar el catálogo con el circuito de pedido deshabilitado.
+- [ ] Si se decide vender en línea, contratar pasarela, validar socios, revisar compra y devoluciones y probar cobros y avisos en el entorno de pruebas del proveedor.
+- [ ] Verificar mayoría de edad y qué datos necesita cada ficha pública de equipo sénior.
+- [ ] Confirmar enlaces de socios y entradas con sus responsables y comprobar la suscripción al calendario en clientes reales.
 
 ## Proveedor
 

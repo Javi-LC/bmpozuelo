@@ -50,7 +50,8 @@ administrativo protegido, la configuración no se considera lista para publicaci
 | `TeamPage` | Categoría, temporada e información pública | Sección equipos |
 | `MatchPage` | Equipo, rival, hora, instalación, estado y resultado | Sección partidos |
 | `SponsorPage` | Información, logo y URL | Sección patrocinadores |
-| `ProductPage` | Ficha, imagen, precio y disponibilidad del catálogo informativo | Hija de la página de tienda |
+| `ProductPage` | Ficha, galería, variantes, precios y guía de tallas | Hija de la página de tienda |
+| `ShopSettings`, `Order`, `OrderLine` | Ajustes y pedidos del circuito simulado | Módulo `shop/`. El perfil de producción desactiva los pedidos |
 | `PublicImage` | Activo público, crédito y referencia de derechos | Original privado; rendiciones verificadas |
 | `ClubSettings` | Identidad legal y contactos públicos | Ajustes del sitio |
 
@@ -59,9 +60,9 @@ guardan con zona horaria y se muestran según `Europe/Madrid`. El resultado pued
 `null` significa que no hay resultado, y solo se admiten marcadores en partidos finalizados.
 Un equipo con partidos relacionados no se elimina accidentalmente: la relación está protegida.
 
-Hay fichas deportivas públicas mínimas de nombre, dorsal, posición y retrato aprobado,
-con visibilidad individual. No hay expedientes, inscripciones, salud ni pagos. Añadir esos
-tratamientos requiere definir permisos, finalidad, conservación y separación del contenido público.
+Las fichas deportivas sénior permiten añadir datos biográficos con visibilidad individual. El HTML y la API excluyen las fichas privadas, los equipos de formación y escuela y los menores identificados por su fecha de nacimiento. La edad y la autorización requieren revisión editorial.
+
+La tienda conserva el catálogo en producción. El carrito, el formulario y la pasarela simulada quedan en desarrollo y pruebas. Los socios y las entradas se pueden enlazar a servicios externos previamente configurados. Consultar [tienda](TIENDA.md) y [privacidad](LEGAL.md).
 
 ## Evolución
 

@@ -12,7 +12,7 @@ A responsive website and editorial CMS built for a handball club in Pozuelo de C
 
 [![Desktop homepage showing the demo introduction, handball hero image and fixture cards](docs/portfolio/home-desktop.webp)](docs/portfolio/home-desktop.webp)
 
-The public site connects news, teams, fixture details, results and club information. The school section provides information and the shop presents an editorially managed catalogue. Online ordering, payments and registration are outside this iteration.
+The public site connects news, teams, fixture details, results and club information. The school section provides practical information and downloads. News has search and filters, matches have a subscribable calendar, and the homepage includes a five-shot challenge. The shop supports a local order and payment demonstration. Production serves the catalogue with ordering disabled. Real payments, native membership and online registration require separate work.
 
 | Tablet | Mobile |
 | --- | --- |
@@ -34,7 +34,7 @@ The deployment can assign review tasks to a publisher group. An editor drafts an
 
 ![Architecture of the Django public site, Wagtail editorial workspace and read-only content API](docs/portfolio/architecture.svg)
 
-A modular Django application keeps accounts, club content and infrastructure separate. Django templates render HTML on the server. Wagtail stores content and revision state and hosts the administrative interface. The production profile uses Gunicorn, WhiteNoise, PostgreSQL and a Caddy reverse proxy.
+A modular Django application separates accounts, club content, the shop and infrastructure. Django templates render HTML on the server. Wagtail stores content and revision state and hosts the administrative interface. The production profile uses Gunicorn, WhiteNoise, PostgreSQL and a Caddy reverse proxy.
 
 | Content | Editorial model |
 | --- | --- |
@@ -43,9 +43,9 @@ A modular Django application keeps accounts, club content and infrastructure sep
 | Teams | Category, season and optional public roster and staff. |
 | Matches | Team, opponent, date, venue, confirmation status, score and calendar source. |
 | Sponsors | Detail page, approved logo and external link. |
-| Products | Informational listing, optional euro price, availability and approved image. |
+| Products | Catalogue, variants, size guides, member pricing, approved images and a local checkout demonstration. |
 
-The read-only API exposes [public pages](docs/FRONTEND.md#api) via `/api/v2/pages/` and selected club metadata via `/api/v2/club/`. Calendar and supplied content are imported locally and updated in Wagtail. The home page can display a [synchronized Instagram feed](docs/CLUB.md#sincronización-de-instagram) with locally served thumbnails and links to the original posts.
+The read-only API exposes [public pages](docs/FRONTEND.md#api) via `/api/v2/pages/` and selected club metadata via `/api/v2/club/`. Calendar and supplied content are imported locally and updated in Wagtail. The homepage displays an editorial Instagram selection and supports [optional server-side synchronization](docs/CLUB.md#sincronización-de-instagram). Live synchronization with the club account is pending validation.
 
 ## Product and implementation decisions
 
@@ -80,4 +80,6 @@ The local review covers a clean install, Django checks, Ruff, automated tests an
 
 The work was developed for a real organization in an academic team context. The supplied visual design and reference material came from the project team or club materials as documented. Git records Javier's work on the Django/Wagtail foundation, editorial models and catalogue, CMS integration of the supplied frontend, deployment and backup tooling, and Windows launcher. The [attribution audit](docs/PUBLICACION-PORTFOLIO.md) gives commit-level evidence and its limits.
 
-Status · locally validated academic project. Production rollout, final club acceptance and complete legal or accessibility assessment are pending.
+[Club dossier, source and current screenshots](docs/entrega/README.md)
+
+Status · locally validated academic project. Production rollout, final club acceptance, image rights and legal and accessibility reviews are pending.

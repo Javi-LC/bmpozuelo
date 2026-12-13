@@ -1,8 +1,6 @@
 # Tienda del club
 
-La tienda está integrada en la web, como pidió la junta, para que en el futuro la misma
-pasarela pueda cobrar también socios y entradas. Hoy el pago es **simulado**: no se cobra
-dinero ni se piden datos de tarjeta.
+La tienda está integrada en la web. El recorrido de pedido se puede probar con **pago simulado**, sin cargos ni tarjetas. Está habilitado en desarrollo y pruebas. En el perfil de producción se publica el catálogo informativo y se bloquean el carrito y la tramitación de pedidos.
 
 ## Qué gestiona el club desde el panel
 
@@ -34,8 +32,8 @@ El grupo «Tienda del club» (creado por `bootstrap_club`) puede ver y gestionar
 - Se piden solo nombre, correo, teléfono y, para envíos, la dirección. El número de socio solo
   si se pide el precio de socio. Se registra la fecha de aceptación de la privacidad.
 - Finalidad: preparar, entregar y atender el pedido. No hay registro de usuarios, newsletter
-  ni cookies de terceros. La cookie de sesión solo aparece al usar el carrito.
-- El estado del pedido se consulta con un enlace firmado; no se puede adivinar ni modificar.
+  ni cookies de terceros en el circuito local. El formulario usa una cookie CSRF y el carrito usa una cookie de sesión.
+- El estado del pedido de prueba se consulta con un enlace firmado que caduca a los 30 días. Cualquier persona que reciba el enlace puede consultarlo hasta que caduque. No debe compartirse ni registrarse en trazas de acceso.
 - **Pendiente antes de publicar:** el club debe revisar el texto legal de privacidad y el aviso
   de compra (condiciones, devoluciones y desistimiento) y fijar cuánto tiempo conserva los
   pedidos para sus obligaciones contables.
@@ -50,3 +48,4 @@ El grupo «Tienda del club» (creado por `bootstrap_club`) puede ver y gestionar
 3. Guardar las claves del comercio solo en variables de entorno, nunca en Git.
 4. Marcar el pedido como pagado solo tras validar la notificación servidor a servidor, nunca por
    la redirección del navegador.
+5. Sustituir la habilitación de demostración por una configuración comercial explícita tras verificar pagos, errores, reintentos, cancelaciones, devolución, conciliación y validación de socios.

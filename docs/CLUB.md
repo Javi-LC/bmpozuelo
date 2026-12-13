@@ -10,6 +10,7 @@ asigna el grupo de cada persona desde el panel de usuarios.
 | --- | --- |
 | Redacción del club | Crear y corregir borradores, gestionar imágenes públicas aprobadas |
 | Publicación del club | Lo anterior, publicar y retirar páginas |
+| Tienda del club | Gestionar ajustes y pedidos en el entorno de demostración |
 | Administrador técnico | Usuarios, configuración e infraestructura |
 
 Los grupos preexistentes de Wagtail pueden tener permisos distintos: usar los grupos
@@ -49,7 +50,8 @@ hora reales; la aplicación está configurada con la zona horaria de Madrid.
 - En **Nuevo producto**, escribe el nombre, el resumen y la descripción. Si corresponde, añade
   un precio en euros, tallas o disponibilidad y una foto aprobada con texto alternativo.
   Al publicar, el producto aparece en la tienda con una ficha propia. Desde **Catálogo**
-  puedes volver a editarlo o retirar su publicación. El catálogo es informativo.
+  puedes volver a editarlo o retirar su publicación. En desarrollo se puede simular un pedido
+  con datos de prueba. En producción, el público solo accede al catálogo. Consulta la [guía de tienda](TIENDA.md).
 - Para ordenar productos, equipos o patrocinadores, abre su listado y usa el botón de
   ordenación de Wagtail. El orden de esas páginas determina su posición en la web.
   El calendario usa la fecha de cada partido.
@@ -84,9 +86,10 @@ publicaciones ya importadas. Renueva el token con Meta cuando corresponda.
 
 La pantalla de edición de un equipo incluye **Plantilla pública** y **Cuerpo técnico**.
 Cada ficha tiene un control de visibilidad, desactivado por defecto para filas nuevas.
-Solo admite nombre, dorsal, posición confirmada y retrato aprobado; no almacenar fechas
-de nacimiento ni medidas. La junta directiva se edita desde la página del club y los hitos
-históricos desde la página de inicio. Los logos se cambian en las páginas de patrocinadores.
+Las fichas sénior admiten datos biográficos. Antes de activar la visibilidad, confirma que la
+persona es adulta y que procede publicar los campos elegidos. El sitio oculta las fichas de
+formación y escuela y las de menores identificados por su fecha de nacimiento. La junta y
+los hitos se editan desde la página del club. Los logos se cambian en las páginas de patrocinadores.
 
 Los partidos incluyen **Horario confirmado**: dejarlo desmarcado cuando solo se conoce
 la fecha. Las jornadas importadas de la guía no tienen horarios ni resultados inventados.

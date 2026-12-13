@@ -74,8 +74,7 @@ El orden cronológico sigue disponible en la API de noticias con `order=-publish
 La integración del 14/10/2026 añade `headline`, `season_label` y `hero_image` a inicio;
 `category` a noticias; `competition`, `sponsor_name`, `roster` y `staff` a equipos;
 y `round_number`, `time_confirmed`, `source_label` y `opponent_badge` a partidos.
-Las fichas `roster` solo contienen `name`, `number`, `position` y `portrait`; `staff`,
-`role` y `name`. Las filas con `is_public=False` se excluyen del HTML y de la API.
+Las fichas `roster` contienen `name`, `number`, `position`, `portrait`, `instagram`, `birth_date`, `birthplace`, `country`, `height_m`, `weight_kg` y `previous_club`. El HTML y la API excluyen las fichas privadas, los equipos de formación y escuela y los menores con fecha de nacimiento registrada. `staff` publica `role` y `name` de las filas visibles.
 Si `time_confirmed=False`, mostrar la fecha y «Horario por confirmar», nunca la hora técnica.
 
 `body` es HTML expandido por Wagtail, no Markdown. Renderizar únicamente este contenido
@@ -96,6 +95,12 @@ nombre de equipo, no asumir que `club_score` es siempre el resultado local.
 `contact_email` y `privacy_email`. Los valores pueden estar vacíos mientras se configura el club.
 El frontend no debe sustituirlos por datos inventados. Los 404 y errores usan el estado HTTP;
 no depender de la redacción concreta de un mensaje de error.
+
+## Navegación y servicios públicos
+
+Noticias admite búsqueda, categorías y paginación. Partidos ofrece vistas de próximos encuentros y resultados, filtro por equipo, suscripción y descarga iCalendar en `/calendario/partidos.ics` y fichas de encuentro en `/calendario/partido/{id}.ics`. El contenido de la RFEBM/iSquad se ofrece si se configura su URL y el marco se carga solo a petición. La sincronización de Instagram es opcional, se ejecuta en el servidor y requiere autorización. El reto de portada conserva su mejor ronda en memoria hasta recargar.
+
+La tienda admite filtros de catálogo. Los formularios de compra y el carrito corresponden al modo local de demostración. Las rutas de pedidos y sus datos quedan fuera de la API pública.
 
 ## Descubrimiento de contenido
 

@@ -1,16 +1,11 @@
 # Privacidad y obligaciones para España
 
-Fecha de revisión de fuentes: 13 de octubre de 2026. Alcance: web institucional
-con CMS, noticias, equipos, partidos y patrocinadores. No se han incluido inscripciones,
-venta de entradas, tienda, newsletter ni expedientes de deportistas.
+Alcance revisado el 13 de diciembre de 2026. Web institucional con noticias, equipos, partidos, patrocinadores, escuela y catálogo. El circuito de pedido y pago simulado se limita a desarrollo y pruebas. Las altas de socios y la adquisición de entradas dependen de enlaces externos configurables. El reto de 7 metros no requiere cuenta y su marcador se pierde al recargar.
 
-Actualización de alcance, 14/10/2026: el frontend facilitado incorpora fichas deportivas
-públicas mínimas, logos y una descarga municipal en blanco. Los controles de visibilidad
-de cada ficha se aplican al HTML y a la API. No se publican edades, medidas ni fichas de menores.
-La tienda es informativa; no hay compras, suscripciones ni inscripciones online.
+Las fichas visibles de equipos sénior pueden contener nombre, dorsal, posición, retrato, Instagram, fecha y lugar de nacimiento, país, medidas y club de procedencia. HTML y API excluyen las fichas privadas, los equipos de formación y escuela y los menores identificados por su fecha de nacimiento. Revisar la mayoría de edad y justificar qué campos se publican, incluidos los casos sin fecha registrada.
 
 La base aporta medidas técnicas; el cumplimiento depende también del club, sus contenidos,
-proveedores y procesos. Las páginas legales están vacías y en borrador porque faltan
+proveedores y procesos. Las páginas legales importadas contienen textos de trabajo y permanecen en borrador porque faltan
 la identidad jurídica, los tratamientos reales y sus condiciones. Debe revisarlas el responsable
 con su asesoría antes del lanzamiento. `check_launch` comprueba presencia, no validez jurídica.
 
@@ -61,8 +56,8 @@ necesitan la información y el consentimiento aplicables antes de usarlas; exist
 para almacenamiento técnico necesario en los términos del artículo 22.2.
 [LSSI, arts. 10 y 22](https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758).
 
-En esta base las visitas públicas y la API no crean cookies del club. El panel usa sesión y
-protección CSRF. La portada muestra una selección editorial de Instagram con textos e imágenes
+La navegación editorial anónima y la API no necesitan sesión propia. El panel usa sesión y
+protección CSRF. En la demostración, el formulario de producto solicita una cookie CSRF al cargar y el carrito crea una cookie de sesión al usarse. El aviso de tienda describe estas finalidades. La portada muestra una selección editorial de Instagram con textos e imágenes
 aprobadas que sirve el propio sitio. La sincronización opcional consulta la cuenta del club
 desde el servidor y requiere una referencia de autorización para sus imágenes. El navegador
 contacta con Instagram cuando la persona abre
@@ -72,10 +67,16 @@ antes de consentir, ofrecer aceptación y rechazo con una presentación equivale
 elección por finalidades y facilitar la retirada. Auditar también proveedores sin cookies.
 [Guía de cookies de la AEPD](https://www.aepd.es/guias/guia-cookies.pdf).
 
+En Partidos, iSquad puede comunicarse con el navegador al pulsar el botón del marco configurado. Antes de ofrecerlo al público, revisar finalidad, cookies y condiciones de terceros. El enlace directo permite consultar la fuente sin cargar el marco en la web del club.
+
 Los vídeos, mapas, fuentes, CAPTCHA y widgets remotos pueden comunicar datos a terceros.
 Cada nueva integración cambia el inventario. Los formularios deben definir su base jurídica,
 información, campos mínimos, conservación, antispam y proceso de derechos. Marketing requiere
 su propio análisis y baja; no convertir una solicitud de contacto en suscripción automática.
+
+## Pedidos de demostración
+
+Usar datos de prueba. El pedido simulado guarda nombre, correo, teléfono, dirección si hay envío, número de socio si se declara y fecha de aceptación del aviso. Genera correos y un enlace firmado de consulta que debe tratarse como confidencial. La vista de pedido marca la respuesta como privada, no almacenable y no indexable, y evita enviar la URL como referencia de navegación. Excluir esos enlaces de registros y copias compartidos. Antes de integrar una pasarela, validar finalidad, información de compra, proveedores, retención y atención de derechos con el club y su asesoría.
 
 ## Accesibilidad
 
