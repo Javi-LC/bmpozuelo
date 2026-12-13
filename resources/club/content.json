@@ -2509,5 +2509,11 @@
   "sponsors_page": {
     "introduction": "Empresas e instituciones que hacen posible el proyecto del club. Pulsa en cada logo para visitar su web.",
     "body": "<h2>Hazte patrocinador</h2><p>Con más de 5.200 seguidores en Instagram, retransmisiones en YouTube que superan las 219.000 visualizaciones y un primer equipo en la máxima categoría, tu marca llega a toda la provincia.</p><ul><li><b>Desde 100 €:</b> empresa socio protectora y carné de socio.</li><li><b>Desde 500 €:</b> lona en el pabellón, presencia en redes y en las retransmisiones.</li><li><b>Desde 1.500 €:</b> logo en la camiseta de juego.</li><li><b>Desde 3.000 €:</b> nombre de un equipo del club.</li></ul>"
+  },
+  "info_pages": {
+    "escuela": {
+      "tagline": "La próxima generación",
+      "hero_image": "club-campus"
+    }
   }
 }

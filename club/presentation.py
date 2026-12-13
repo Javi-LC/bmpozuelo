@@ -58,6 +58,22 @@ def site_context(request):
     }
 
 
+FEATURED_TEAM = "primer-equipo-femenino"
+
+
+def featured_roster(request):
+    """Jugadoras públicas con foto aprobada del primer equipo, por dorsal."""
+    return (
+        PublicRosterMember.objects.filter(
+            page__in=visible(TeamPage, request).filter(slug=FEATURED_TEAM),
+            is_public=True,
+            portrait__approved_for_publication=True,
+        )
+        .select_related("portrait", "page")
+        .order_by(F("number").asc(nulls_last=True), "pk")
+    )
+
+
 def homepage_context(request):
     today = timezone.localdate()
     matches = visible(MatchPage, request).select_related("team", "opponent_badge")
@@ -100,13 +116,7 @@ def homepage_context(request):
         "teams": home_teams(teams),
         "challenge_keepers": challenge_keepers,
         "featured_team": teams.filter(slug="primer-equipo-femenino").first(),
-        "featured_roster": PublicRosterMember.objects.filter(
-            page__in=teams.filter(slug="primer-equipo-femenino"),
-            is_public=True,
-            portrait__approved_for_publication=True,
-        )
-        .select_related("portrait", "page")
-        .order_by(F("number").asc(nulls_last=True), "pk"),
+        "featured_roster": featured_roster(request),
         "instagram_page": instagram_page,
         "next_match": matches.filter(starts_at__date__gte=today, status="scheduled")
         .order_by("starts_at")

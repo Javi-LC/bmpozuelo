@@ -346,3 +346,20 @@ class ImportedFrontendTests(TestCase):
         page = self.client.get(match.url)
         self.assertContains(page, f"/calendario/partido/{match.pk}.ics")
         self.assertContains(page, "CÓMO LLEGAR")
+
+    def test_club_page_shows_squad_wall_and_school_lists_base_teams(self):
+        club = self.client.get("/club/")
+        self.assertContains(club, "Las Espartanas")
+        self.assertContains(club, "squad-wall")
+        self.assertContains(club, "Paula Quiles")
+        school = self.client.get("/escuela/")
+        self.assertContains(school, "Un equipo para cada edad")
+        self.assertContains(school, "Cadete femenino")
+        self.assertContains(school, "Prebenjamín mixto")
+        self.assertNotContains(school, "Primer equipo femenino</b>")
+        self.assertContains(school, "inscripcion-2026-2027.pdf")
+
+    def test_custom_not_found_page(self):
+        response = self.client.get("/esta-pagina-no-existe/")
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, "FUERA DE BANDA", status_code=404)

@@ -322,12 +322,26 @@ class InfoPage(Page):
                 ClubHonour.Kind.PROMOTION: "Ascensos",
                 ClubHonour.Kind.AWARD: "Distinciones",
             }
+            from .presentation import featured_roster, visible
+
             context["honours"] = honours
+            context["featured_roster"] = featured_roster(request)
+            context["featured_team"] = (
+                visible(TeamPage, request).filter(slug="primer-equipo-femenino").first()
+            )
             context["honour_summary"] = [
                 (kind, label, sum(1 for honour in honours if honour.kind == kind))
                 for kind, label in labels.items()
                 if any(honour.kind == kind for honour in honours)
             ]
+        if self.purpose == self.Purpose.MEMBERSHIP:
+            from .presentation import visible
+
+            context["base_teams"] = (
+                visible(TeamPage, request)
+                .filter(group__in=[TeamPage.Group.YOUTH, TeamPage.Group.SCHOOL])
+                .order_by("path")
+            )
         if self.purpose == self.Purpose.SHOP:
             from .presentation import visible
 

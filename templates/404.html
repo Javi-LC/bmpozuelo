@@ -1,6 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Página no encontrada
-{% endblock %}
+{% block title %}Página no encontrada{% endblock %}
 {% block content %}
-<h1>Página no encontrada</h1>
+<section class="error-page dark">
+<div class="wrap error-inner">
+<span class="error-code osw" aria-hidden="true">404</span>
+<span class="kicker accent">FUERA DE BANDA</span>
+<h1 class="club-hero-title">Esta página no está en la pista</h1>
+<p>Puede que el enlace haya cambiado o que la página ya no exista. Vuelve al juego desde aquí:</p>
+<div class="chips"><a class="btn btn-a" href="/">IR AL INICIO</a>{% if navigation_sections.matches %}<a class="btn btn-o" href="{{ navigation_sections.matches.url }}">PARTIDOS</a>{% endif %}{% if navigation_sections.teams %}<a class="btn btn-o" href="{{ navigation_sections.teams.url }}">EQUIPOS</a>{% endif %}{% if shop_information %}<a class="btn btn-o" href="{{ shop_information.url }}">TIENDA</a>{% endif %}</div>
+</div>
+</section>
 {% endblock %}

@@ -247,6 +247,12 @@ class Command(BaseCommand):
             options["publish"],
         )
 
+        for slug, row in content.get("info_pages", {}).items():
+            info = InfoPage.objects.child_of(home).filter(slug=slug).first()
+            if info and not info.tagline and not info.hero_image_id:
+                info.tagline = row["tagline"]
+                info.hero_image = images[row["hero_image"]]
+                self.save_page(info, options["publish"])
         self.import_shop(home, content, images, options["publish"])
 
         sections = {p.section: p for p in SectionPage.objects.child_of(home)}

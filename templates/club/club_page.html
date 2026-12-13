@@ -2,6 +2,7 @@
 {% with milestones=club_home.milestones.all figures=page.figures.all features=page.features.all members=page.board_members.all %}
 <section class="club-hero dark">
 {% if page.hero_image.approved_for_publication %}{% image page.hero_image fill-1800x900 format-webp as hero %}<img class="club-hero-bg" src="{{ hero.url }}" width="{{ hero.width }}" height="{{ hero.height }}" alt="" fetchpriority="high">{% endif %}
+<span class="club-hero-year osw" aria-hidden="true">{% if milestones %}{{ milestones.0.year }}{% else %}2007{% endif %}</span>
 <div class="wrap club-hero-content">
 <div class="crumb"><a href="/">Inicio</a> / El club</div>
 <span class="kicker tag">{% if milestones %}DESDE {{ milestones.0.year }}{% else %}EL CLUB{% endif %}</span>
@@ -17,10 +18,12 @@
 </nav>
 <section class="wrap sec club-intro">
 <div class="rich-content">{{ page.body|richtext }}</div>
-<aside class="club-motto dark">
-{% if club_settings.crest.approved_for_publication %}{% image club_settings.crest max-200x200 format-webp as crest %}<img src="{{ crest.url }}" width="{{ crest.width }}" height="{{ crest.height }}" alt="">{% endif %}
-<p class="osw">Nunca rendirse</p>
-<span>Orgullo espartano</span>
+<aside class="club-collage">
+{% for player in featured_roster|slice:":4" %}{% image player.portrait fill-360x460-c20 format-webp as photo %}<a href="{{ player.get_url }}" class="club-collage-item"><img src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ player.name }}" loading="lazy"></a>{% endfor %}
+<div class="club-collage-badge dark">
+{% if club_settings.crest.approved_for_publication %}{% image club_settings.crest max-160x160 format-webp as crest %}<img src="{{ crest.url }}" width="{{ crest.width }}" height="{{ crest.height }}" alt="">{% endif %}
+<p class="osw">Nunca rendirse</p><span>Orgullo espartano</span>
+</div>
 </aside>
 </section>
 {% if milestones %}<section class="club-history sec" id="historia" aria-labelledby="history-title">
@@ -48,6 +51,12 @@
 <div class="trophy-art">{% if honour.image.approved_for_publication %}{% image honour.image max-240x320 format-webp as cup %}<img src="{{ cup.url }}" width="{{ cup.width }}" height="{{ cup.height }}" alt="{{ honour.image.description }}" loading="lazy">{% else %}<span class="trophy-icon" aria-hidden="true">{% if honour.kind == "promotion" %}▲{% elif honour.kind == "award" %}★{% else %}●{% endif %}</span>{% endif %}</div>
 <div class="trophy-body"><span class="trophy-year osw">{{ honour.year }}</span><span class="kicker">{{ honour.get_kind_display }}</span><h3>{{ honour.title }}</h3>{% if honour.detail %}<p>{{ honour.detail }}</p>{% endif %}</div>
 </li>{% endfor %}</ul>
+</div>
+</section>{% endif %}
+{% if featured_roster %}<section class="club-squad dark" aria-labelledby="squad-title">
+<div class="wrap sec">
+<div class="row section-heading"><div><span class="kicker accent">{{ featured_team.competition|default:"PRIMER EQUIPO"|upper }}</span><h2 class="h2" id="squad-title">Las Espartanas</h2><p>Cantera de Pozuelo y talento de fuera, unidas por la misma camiseta.</p></div>{% if featured_team %}<a class="btn btn-a" href="{% pageurl featured_team %}">VER LA PLANTILLA</a>{% endif %}</div>
+<ul class="squad-wall">{% for player in featured_roster %}<li><a href="{{ player.get_url }}" title="{{ player.name }}">{% image player.portrait fill-240x300-c40 format-webp as face %}<img src="{{ face.url }}" width="{{ face.width }}" height="{{ face.height }}" alt="{{ player.name }}" loading="lazy">{% if player.number != None %}<span class="osw">{{ player.number }}</span>{% endif %}</a></li>{% endfor %}</ul>
 </div>
 </section>{% endif %}
 {% if features %}<section class="wrap sec" id="mas-alla" aria-labelledby="features-title">
