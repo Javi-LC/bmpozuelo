@@ -375,9 +375,11 @@ export function createCourt(stage, { goal, launch, radius, lanes }) {
       canvas.height = Math.round(height * pixelRatio);
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     });
-    const goalScale = Math.min(width / 5.42, height * 0.55 / 2.08);
+    // Frame the posts and the near edge of the ball with the same projection as the targets.
+    const ballBottom = (camera.y - launch.y + radius) * (goal.front - camera.z) / (launch.z - camera.z);
+    const goalScale = Math.min(width / 3.56, height * .88 / (goal.height + postSize - camera.y + ballBottom));
     focal = goalScale * (goal.front - camera.z);
-    horizon = height * 0.415 - (camera.y - goal.height / 2) * goalScale;
+    horizon = height / 2 + (goal.height + postSize - camera.y - ballBottom) * goalScale / 2;
     const [left, top] = project(-goal.halfWidth, goal.height, goal.front);
     stage.style.setProperty('--goal-left', `${left}px`);
     stage.style.setProperty('--goal-top', `${top}px`);

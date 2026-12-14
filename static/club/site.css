@@ -544,8 +544,7 @@ nav.main a.cur{border-bottom-color:var(--accent)}
   isolation: isolate;
   overflow: hidden;
   width: 100%;
-  min-height: clamp(204px, 65vw, 252px);
-  aspect-ratio: 1.76;
+  aspect-ratio: 1.45;
   border: 1px solid #59616f;
   background: #1b1f27;
 }
@@ -804,6 +803,7 @@ nav.main a.cur{border-bottom-color:var(--accent)}
 
 @media (max-width: 760px) {
   .throw-layout { grid-template-columns: minmax(0, 1fr); }
+  .throw-court { aspect-ratio: 1.1; }
 }
 .tag{align-self:flex-start;padding:6px 12px;background:var(--accent);color:#fff}
 .dots{display:flex;gap:8px}.dots button{width:32px;height:4px;border:0;padding:0;background:var(--line);cursor:pointer}.dots button.on{background:#fff}
