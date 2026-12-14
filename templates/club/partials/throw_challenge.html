@@ -4,12 +4,16 @@
   <div class="wrap throw-layout">
     <div class="throw-intro">
       <h2 class="h2" id="throw-title">Reto de 7 metros</h2>
-      <p>Lee el movimiento de la portera y elige por dónde tirar. ¿Cuántos goles puedes marcar en cinco lanzamientos?</p>
+      <p>Observa la portería y elige por dónde tirar. ¿Cuántos goles puedes marcar en cinco lanzamientos?</p>
       {% for keeper in challenge_keepers %}
       <p class="throw-player" data-keeper-name="{{ keeper.name }}"{% if not forloop.first %} hidden{% endif %}>
         <span>En portería</span> <strong>{{ keeper.name }}{% if keeper.number is not None %} · #{{ keeper.number }}{% endif %}</strong>
       </p>
       {% endfor %}
+      <div class="keeper-mode">
+        <span>En portería <strong>Espartano</strong></span>
+        <button type="button" data-switch-keeper hidden></button>
+      </div>
       <dl class="throw-scoreboard">
         <div><dt>Tiros</dt><dd data-attempts>0 / 5</dd></div>
         <div><dt>Goles</dt><dd data-goals>0</dd></div>
@@ -34,6 +38,9 @@
         {% empty %}
         <div class="throw-keeper throw-keeper-figure" aria-hidden="true"><span></span></div>
         {% endfor %}
+        <canvas class="spartan" width="800" height="480" aria-hidden="true"
+                data-module="{% static 'club/spartan.js' %}" data-model="{% static 'club/espartano.bin' %}"></canvas>
+        <div class="save-banner" aria-hidden="true">¡Parada!</div>
         <canvas class="throw-flight" aria-hidden="true"></canvas>
         <div class="throw-celebration" aria-hidden="true"><span>¡Gol!</span></div>
         <div class="throw-targets" role="group" aria-label="Dirección del lanzamiento">

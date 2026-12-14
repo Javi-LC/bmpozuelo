@@ -8,7 +8,6 @@
   ]);
   const { ThrowFlight, launch } = physics;
   const directions = ['left', 'center', 'right'];
-  const directionNames = { left: 'la izquierda', center: 'el centro', right: 'la derecha' };
   const roundLength = 5;
   const court = game.querySelector('.throw-court');
   const targets = [...game.querySelectorAll('[data-aim]')];
@@ -21,6 +20,17 @@
   const keeperPortraits = [...game.querySelectorAll('[data-keeper-portrait]')];
   const renderer = createCourt(court, physics);
   const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const avatar = court.querySelector('.spartan');
+  let spartan;
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    import(avatar.dataset.module)
+      .then(module => module.createKeeper(game, motionPreference))
+      .then(keeper => { spartan = keeper; })
+      .catch(() => { /* Keep the original goalkeeper when 3D is unavailable. */ });
+  }, { rootMargin: '400px' });
+  observer.observe(court);
   let shots = 0;
   let score = 0;
   let best = 0;
@@ -35,6 +45,7 @@
     delete court.dataset.outcome;
     delete court.dataset.impact;
     court.dataset.hint = hint;
+    spartan?.reset();
     keeperNames.forEach((name, index) => {
       name.hidden = index !== keeperIndex;
       keeperPortraits[index].hidden = index !== keeperIndex;
@@ -42,8 +53,7 @@
     attempts.textContent = `${shots} / ${roundLength}`;
     goals.textContent = score;
     targets.forEach(target => target.removeAttribute('aria-disabled'));
-    const keeper = keeperNames[keeperIndex]?.dataset.keeperName ?? 'La portera';
-    result.textContent = `${previous}Tiro ${shots + 1} de ${roundLength}. ${keeper} se prepara hacia ${directionNames[hint]}.`;
+    result.textContent = `${previous}Tiro ${shots + 1} de ${roundLength}.`;
     renderer?.draw({ position: launch, angle: 0 });
   }
 
@@ -70,7 +80,8 @@
     function tick(now) {
       const elapsed = motionPreference.matches ? duration : Math.min(duration, (now - start) / 1000);
       flight.advance(Math.max(0, elapsed - flight.age));
-      if (scored && flight.impact && !court.dataset.impact) court.dataset.impact = 'goal';
+      if (flight.impact && !court.dataset.impact) court.dataset.impact = scored ? 'goal' : 'save';
+      spartan?.move(elapsed, flight.saved);
       renderer?.draw(flight);
       if (elapsed < duration) {
         requestAnimationFrame(tick);

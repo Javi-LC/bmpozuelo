@@ -301,6 +301,26 @@ export function createCourt(stage, { goal, launch, radius, lanes }) {
     animation.restore();
   }
 
+  function paintSave(impact, age) {
+    const [x, y, scale] = project(impact.x, impact.y, goal.front - .29);
+    const t = Math.min(1, age / .43);
+    animation.save();
+    animation.translate(x, y);
+    animation.globalAlpha = (1 - t) ** 2;
+    animation.strokeStyle = '#fff6cc';
+    animation.lineWidth = scale * .039;
+    animation.beginPath();
+    animation.arc(0, 0, scale * (.085 + .48 * t), 0, TAU);
+    animation.stroke();
+    for (let i = 0; i < 12; i++) {
+      animation.rotate(TAU / 12);
+      const distance = scale * (.12 + (.4 + random(i, 2) * .34) * t);
+      animation.fillStyle = i % 2 ? '#fbb933' : '#fff';
+      animation.fillRect(distance, 0, scale * .145, scale * .025);
+    }
+    animation.restore();
+  }
+
   function draw(state = frame) {
     frame = state;
     if (!width || !height) return;
@@ -316,6 +336,7 @@ export function createCourt(stage, { goal, launch, radius, lanes }) {
     lastRipple = ripple;
 
     animation.clearRect(0, 0, width, height);
+    if (frame.impact && frame.saved && age < .43) paintSave(frame.impact, age);
     if (frame.impact && !frame.saved && age < 0.90) paintCelebration(frame.impact, age);
     const [sx, sy, scale] = project(x, y, z);
     const [, floorY] = project(x, 0, z);
