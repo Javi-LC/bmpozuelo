@@ -2,176 +2,36 @@
 const TAU = Math.PI * 2;
 const camera = { y: 1.4, z: -3.2 };
 const postSize = 0.085;
-const ivory = [237, 237, 220];
-const green = [47, 113, 56];
-const initialAngle = 0.68;
-
 function random(a, b) {
   const value = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
   return value - Math.floor(value);
 }
 
-function normalize(vector) {
-  const length = Math.hypot(...vector);
-  return vector.map(component => component / length);
+async function loadImage(src) {
+  const image = new Image();
+  image.src = src;
+  await image.decode();
+  return image;
 }
 
-function leatherPanels() {
-  const phi = (1 + Math.sqrt(5)) / 2;
-  const vertices = [-1, 1].flatMap(a => [-phi, phi].flatMap(b =>
-    [[0, a, b], [a, b, 0], [b, 0, a]].map(normalize),
-  ));
-  const centers = [...vertices];
-  // The vertices and face centres of an icosahedron form 32 stitched panels.
-  const adjacent = (a, b) => a.reduce((sum, component, i) => sum + component * b[i], 0) > 0.4;
-  vertices.forEach((a, i) => vertices.slice(i + 1).forEach((b, j) => {
-    if (!adjacent(a, b)) return;
-    for (const c of vertices.slice(i + j + 2)) {
-      if (adjacent(a, c) && adjacent(b, c)) {
-        centers.push(normalize(a.map((value, k) => value + b[k] + c[k])));
-      }
-    }
-  }));
-  return centers.map((normal, index) => {
-    const [x, y, z] = normal;
-    const right = Math.abs(y) > 0.999 ? [1, 0, 0] : normalize([z, 0, -x]);
-    const up = [-y * right[2], z * right[0] - x * right[2], y * right[0]];
-    return { normal, right, up, index };
-  });
-}
-
-function dot(vector, x, y, z) {
-  return vector[0] * x + vector[1] * y + vector[2] * z;
-}
-
-function greenPrint(panel, x, y, z) {
-  // Triangle clusters sit on the panel surface and rotate with the ball.
-  const u = dot(panel.right, x, y, z);
-  const v = dot(panel.up, x, y, z);
-  if ((panel.index % 6 === 0 || panel.index % 6 === 4) || v < -0.07 - Math.abs(u) * 0.65) {
-    return false;
-  }
-  const row = Math.floor(v * 10);
-  const column = u * 10 + (row & 1) * 0.5;
-  const cell = Math.floor(column);
-  const seed = random(cell + panel.index * 3, row);
-  const localX = column - cell - 0.5;
-  const localY = v * 10 - row;
-  const spread = (cell + row) % 2 ? localY : 1 - localY;
-  return seed > 0.22 && localY > 0.13 && localY < 0.90
-    && Math.abs(localX) < spread * (0.25 + seed * 0.24);
-}
-
-function ballMarkings(width, height) {
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
-  const front = (0.75 - initialAngle / TAU) * width;
-  for (const x of [front, front - width / 2]) {
-    ctx.fillStyle = '#171a18';
-    ctx.font = 'bold 16px Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.save();
-    ctx.translate(x, 0);
-    ctx.scale(-1, 1);
-    ctx.fillText('Joma', 0, height * 0.49);
-    ctx.restore();
-    ctx.fillStyle = '#367237';
-    ctx.beginPath();
-    ctx.ellipse(x, height * 0.62, 9.5, 9, 0, 0, TAU);
-    ctx.fill();
-    ctx.strokeStyle = '#d8e6bf';
-    ctx.lineWidth = 0.6;
-    ctx.beginPath();
-    ctx.ellipse(x, height * 0.62, 7.3, 6.8, 0, 0, TAU);
-    ctx.stroke();
-  }
-  return ctx.getImageData(0, 0, width, height).data;
-}
-
-function createLeather() {
-  const width = 256;
-  const height = 128;
-  const rgb = new Uint8ClampedArray(width * height * 3);
-  const panels = leatherPanels();
-  const markings = ballMarkings(width, height);
-  for (let y = 0; y < height; y += 1) {
-    const latitude = (y + 0.5) / height * Math.PI;
-    const v = Math.cos(latitude);
-    for (let x = 0; x < width; x += 1) {
-      const longitude = (x + 0.5) / width * TAU - Math.PI;
-      const u = Math.cos(longitude) * Math.sin(latitude);
-      const w = Math.sin(longitude) * Math.sin(latitude);
-      let first = -2;
-      let second = -2;
-      let index = 0;
-      panels.forEach(({ normal }, i) => {
-        const distance = dot(normal, u, v, w);
-        if (distance > first) {
-          second = first;
-          first = distance;
-          index = i;
-        } else if (distance > second) {
-          second = distance;
-        }
-      });
-      const seam = first - second;
-      const grain = (random(x, y) - 0.5) * 23 + (random(x >> 2, y >> 2) - 0.5) * 14;
-      const color = greenPrint(panels[index], u, v, w) ? green : ivory;
-      const offset = y * width + x;
-      const ink = markings[offset * 4 + 3] / 255;
-      const crease = Math.max(0, 1 - seam / 0.018) * 0.37;
-      color.forEach((component, k) => {
-        const printed = component * (1 - ink) + markings[offset * 4 + k] * ink;
-        rgb[offset * 3 + k] = printed * (1 - crease) + grain;
-      });
-    }
-  }
-  return { width, height, rgb };
-}
-
-function spherePainter() {
-  const texture = createLeather();
-  const sprite = document.createElement('canvas');
-  const size = 96;
-  sprite.width = sprite.height = size;
-  const surface = sprite.getContext('2d');
-  const pixels = surface.createImageData(size, size);
-  const normals = [];
-  for (let y = 0; y < size; y += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const nx = (x + 0.5) * 2 / size - 1;
-      const ny = 1 - (y + 0.5) * 2 / size;
-      const depth = 1 - nx * nx - ny * ny;
-      if (depth <= 0) continue;
-      const nz = Math.sqrt(depth);
-      const light = 0.43 + 0.66 * Math.max(0, -nx * 0.43 + ny * 0.72 + nz * 0.54);
-      const sheen = Math.max(0, -nx * 0.24 + ny * 0.39 + nz * 0.89) ** 35 * 35;
-      const pixel = (y * size + x) * 4;
-      pixels.data[pixel + 3] = Math.min(255, depth * 6800);
-      normals.push({ nx, ny, nz, light, sheen, pixel });
-    }
-  }
-
-  return (ctx, x, y, diameter, angle) => {
-    const cos = Math.cos(angle + initialAngle);
-    const sin = Math.sin(angle + initialAngle);
-    for (const { nx, ny, nz, light, sheen, pixel } of normals) {
-      // Rotate the sampling point around a tilted spin axis; lighting stays in world space.
-      const u = nx * 0.83 - ny * 0.56;
-      const v = nx * 0.56 + ny * 0.83;
-      const tx = Math.floor((Math.atan2(nz * cos - u * sin, u * cos + nz * sin) / TAU + 0.5)
-        * texture.width) % texture.width;
-      const ty = Math.min(texture.height - 1, Math.floor(Math.acos(v) / Math.PI * texture.height));
-      const offset = (ty * texture.width + tx) * 3;
-      for (let channel = 0; channel < 3; channel += 1) {
-        pixels.data[pixel + channel] = texture.rgb[offset + channel] * light + sheen;
-      }
-    }
-    surface.putImageData(pixels, 0, 0);
-    ctx.drawImage(sprite, x - diameter / 2, y - diameter / 2, diameter, diameter);
+// Reuse the pool mesh on a small transparent surface above the keeper.
+async function spherePainter(stage) {
+  const surface = document.createElement('canvas');
+  surface.width = surface.height = 192;
+  const gl = surface.getContext('webgl2', { alpha: true, antialias: true });
+  if (!gl) return null;
+  const [module, panels] = await Promise.all([
+    import(stage.dataset.sphere), loadImage(stage.dataset.panels),
+  ]);
+  let render = module.renderer(gl, panels);
+  surface.addEventListener('webglcontextlost', event => event.preventDefault());
+  surface.addEventListener('webglcontextrestored', () => { render = module.renderer(gl, panels); });
+  return angle => {
+    if (gl.isContextLost()) return null;
+    const spin = Math.sin(angle / 2);
+    const q = [spin * .48, spin * .8, spin * .36, Math.cos(angle / 2)];
+    render([{ x: 96, y: 96, z: 0, q, gold: false }], 192, 192, 94, 1800);
+    return surface;
   };
 }
 
@@ -184,7 +44,7 @@ export function createCourt(stage, { goal, launch, radius, lanes }) {
   const animation = motion.getContext('2d');
   if (!backdrop || !scene || !animation) return null;
 
-  const paintBall = spherePainter();
+  let arena, ball, sphere;
   const sparks = Array.from({ length: 44 }, (_, index) => {
     const side = index < 24 ? 0 : (index % 2 ? -1 : 1);
     return {
@@ -232,6 +92,22 @@ export function createCourt(stage, { goal, launch, radius, lanes }) {
   }
 
   function paintRoom() {
+    // Blender camera at (0, -3.2, 1.4), covering 8 x 6 m at the goal line.
+    if (arena) {
+      const [x, y, scale] = project(-4, 3.8, goal.front);
+      backdrop.drawImage(arena, x, y, 8 * scale, 6 * scale);
+      // Soft bloom follows the two lighting rigs in the Blender scene.
+      for (const side of [-1, 1]) {
+        const [cx, cy, zoom] = project(side * 2.83, 2.73, 9.96);
+        const glow = backdrop.createRadialGradient(cx, cy, 0, cx, cy, zoom * 1.24);
+        glow.addColorStop(0, '#d7eaff95');
+        glow.addColorStop(.38, '#95caff3d');
+        glow.addColorStop(1, '#74acff00');
+        backdrop.fillStyle = glow;
+        backdrop.fillRect(0, 0, width, height);
+      }
+      return;
+    }
     const depth = 11;
     const [,, floorScale] = project(0, 0, depth);
     const [, backFloor] = project(0, 0, depth);
@@ -314,7 +190,7 @@ export function createCourt(stage, { goal, launch, radius, lanes }) {
     const { halfWidth, front, back, height: top } = goal;
     const half = halfWidth + postSize / 2;
     const topRail = top + postSize / 2;
-    const rgba = '#c9d6d75c';
+    const rgba = '#e9f4ff82';
     const rear = (x, y) => {
       const offset = ripple
         ? ripple.amplitude * Math.exp(-5 * ((x - ripple.x) ** 2 + (y - ripple.y) ** 2))
@@ -323,7 +199,7 @@ export function createCourt(stage, { goal, launch, radius, lanes }) {
     };
 
     scene.drawImage(room, 0, 0, width, height);
-    fill(scene, [[-half, 0, front], [half, 0, front], [half + 0.15, 0, back + 0.18],
+    if (!arena) fill(scene, [[-half, 0, front], [half, 0, front], [half + 0.15, 0, back + 0.18],
       [-half + 0.14, 0, back + 0.18]], '#34283382');
     const [keeperX, keeperY, keeperScale] = project(0, 0, front - 0.34);
     scene.save();
@@ -358,6 +234,7 @@ export function createCourt(stage, { goal, launch, radius, lanes }) {
       }
     }
 
+    if (arena) return;
     for (const side of [-1, 1]) {
       const x = side * half;
       line(scene, [[x, 0, back], [x, top, back], [x, top, front]], '#959e9b', 2);
@@ -443,11 +320,28 @@ export function createCourt(stage, { goal, launch, radius, lanes }) {
     const [sx, sy, scale] = project(x, y, z);
     const [, floorY] = project(x, 0, z);
     const size = scale * radius;
-    animation.fillStyle = `rgb(22 11 14 / ${Math.max(0.13, 0.52 - y * 0.2)})`;
-    animation.beginPath();
-    animation.ellipse(sx + size * 0.18, floorY, size * (1.1 + y * 0.35), size * 0.24, 0, 0, TAU);
-    animation.fill();
-    paintBall(animation, sx, sy, size * 2, frame.angle);
+    animation.save();
+    animation.translate(sx, Math.min(floorY, height - size * .28));
+    animation.scale(size * (1.45 + y * .5), size * .31);
+    const shadow = animation.createRadialGradient(0, 0, 0, 0, 0, 1);
+    shadow.addColorStop(0, '#03121d99');
+    shadow.addColorStop(1, '#03121d00');
+    animation.fillStyle = shadow;
+    animation.fillRect(-1, -1, 2, 2);
+    animation.restore();
+    const mesh = sphere?.(frame.angle);
+    animation.save();
+    animation.translate(sx, sy);
+    if (!mesh) animation.rotate(frame.angle);
+    if (mesh || ball) {
+      animation.drawImage(mesh || ball, -size, -size, size * 2, size * 2);
+    } else {
+      animation.fillStyle = '#e23b46';
+      animation.beginPath();
+      animation.arc(0, 0, size, 0, TAU);
+      animation.fill();
+    }
+    animation.restore();
   }
 
   function resize() {
@@ -460,9 +354,9 @@ export function createCourt(stage, { goal, launch, radius, lanes }) {
       canvas.height = Math.round(height * pixelRatio);
       ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     });
-    const goalScale = Math.min(width * 0.8 / 3.2, height * 0.65 / 2.08);
+    const goalScale = Math.min(width / 5.42, height * 0.55 / 2.08);
     focal = goalScale * (goal.front - camera.z);
-    horizon = height * 0.39 - (camera.y - goal.height / 2) * goalScale;
+    horizon = height * 0.415 - (camera.y - goal.height / 2) * goalScale;
     const [left, top] = project(-goal.halfWidth, goal.height, goal.front);
     stage.style.setProperty('--goal-left', `${left}px`);
     stage.style.setProperty('--goal-top', `${top}px`);
@@ -473,6 +367,23 @@ export function createCourt(stage, { goal, launch, radius, lanes }) {
     draw();
   }
 
+  const assets = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    assets.disconnect();
+    loadImage(stage.dataset.arena).then(image => {
+      arena = image;
+      resize();
+    }).catch(() => { /* Keep the procedural court offline. */ });
+    loadImage(stage.dataset.ball).then(image => {
+      ball = image;
+      draw();
+    }).catch(() => { /* Keep the solid ball. */ });
+    spherePainter(stage).then(painter => {
+      sphere = painter;
+      draw();
+    }).catch(() => { /* Keep the Blender sprite without WebGL. */ });
+  }, { rootMargin: '500px' });
+  assets.observe(stage);
   new ResizeObserver(resize).observe(stage);
   resize();
   return { draw };

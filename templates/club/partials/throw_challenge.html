@@ -17,7 +17,11 @@
       </dl>
     </div>
     <div class="throw-game">
-      <div class="throw-court" data-hint="center">
+      <div class="throw-court" data-hint="center"
+           data-arena="{% static 'club/images/pista-7m.webp' %}"
+           data-ball="{% static 'club/images/balon.webp' %}"
+           data-panels="{% static 'club/images/panels.png' %}"
+           data-sphere="{% static 'club/pool-webgl.js' %}">
         <canvas class="throw-world" aria-hidden="true"></canvas>
         {% for keeper in challenge_keepers %}
         {% image keeper.portrait max-220x300 format-webp as keeper_portrait %}
