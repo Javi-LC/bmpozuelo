@@ -2,6 +2,7 @@
 {% with milestones=page.milestones.all %}{% if milestones %}<section class="home-history dark" aria-labelledby="home-history-title">
 <div class="wrap sec">
 <div class="row section-heading">
+<img class="history-cup" src="{% static 'club/images/copa.webp' %}" width="320" height="320" loading="lazy" decoding="async" alt="">
 <div><span class="kicker accent">HISTORIA Y LEGADO</span><h2 class="h2" id="home-history-title">Un club hecho desde la cantera</h2>
 <p>Desde {{ milestones.0.year }}, títulos de España, ascensos y una afición que no deja de crecer.</p></div>
 <div class="rail-controls">{% if club_information %}<a href="{% pageurl club_information %}#historia" class="osw underlined">TODA LA HISTORIA</a>{% endif %}
