@@ -1604,3 +1604,30 @@ section[id],[id="historia"],[id="palmares"],[id="mas-alla"],[id="junta"]{scroll-
   .membership-promo .row:is(:hover,:focus-within) .school-ball{transform:rotate(12deg) translateY(-4px)}
   .home-history .section-heading:is(:hover,:focus-within) .history-cup{transform:rotate(-6deg) translateY(-5px)}
 }
+
+.ball-pool[hidden]{display:none}
+.ball-pool{background:#12141b;color:white;scroll-margin-top:96px;padding-top:44px}
+.ball-pool p{margin:8px 0 0;color:#e4e3e6;font-size:18px}
+.ball-pool button span{font-size:22px;line-height:1;margin-left:12px}
+.pool-court{
+  position:relative;overflow:hidden;height:clamp(310px,32vw,480px);margin-top:30px;
+  background:radial-gradient(ellipse at 50% 120%,#be1536,transparent 76%),linear-gradient(#12141b,#480c20);
+}
+.pool-court::before,.pool-court::after{
+  content:"";position:absolute;inset:0;margin:auto;pointer-events:none;
+  border:2px solid #ffffff20;border-radius:50%;width:min(72vw,880px);aspect-ratio:1;
+}
+.pool-court::after{width:min(90vw,1080px);border-style:dashed}
+.pool-court span{
+  position:absolute;inset:0;display:grid;place-items:center;user-select:none;
+  font:700 clamp(72px,16vw,238px)/1 Oswald,sans-serif;letter-spacing:-.03em;
+  color:transparent;-webkit-text-stroke:1px #ffffff38;
+}
+.pool-court canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y pinch-zoom;cursor:grab;z-index:1}
+.pool-court canvas:active{cursor:grabbing}
+@media (prefers-reduced-motion:no-preference){
+  @keyframes court-entry{from{transform:translateY(16px);opacity:.2}}
+  @keyframes crest-entry{from{transform:scale(.88) rotate(-8deg);opacity:0}}
+  .hero .txt{animation:court-entry .45s ease-out}
+  .hero-crest img{animation:crest-entry .65s ease-out}
+}

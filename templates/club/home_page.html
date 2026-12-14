@@ -23,4 +23,18 @@
 </section>
 {% for section in page.homepage_sections %}{% include_block section %}{% endfor %}
 {% include "club/partials/throw_challenge.html" %}
+<section class="ball-pool dark" id="piscina" aria-labelledby="pool-title" hidden>
+  <div class="wrap row">
+    <div>
+      <h2 class="h2" id="pool-title">Piscina de balones</h2>
+      <p>Empuja los balones o toca el dorado para lanzarlos todos.</p>
+    </div>
+    <button class="btn btn-a" type="button">Lanzar todos <span aria-hidden="true">↑</span></button>
+  </div>
+  <div class="pool-court">
+    <span aria-hidden="true">POZUELO</span>
+    <canvas aria-hidden="true" data-panels="{% static 'club/images/panels.png' %}" data-ball="{% static 'club/images/balon.webp' %}" data-gold="{% static 'club/images/oro.webp' %}"></canvas>
+  </div>
+</section>
+<script type="module" data-renderer="{% static 'club/pool-webgl.js' %}" src="{% static 'club/ball-pool.js' %}"></script>
 {% endblock %}
