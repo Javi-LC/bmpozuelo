@@ -1,6 +1,7 @@
-{% load wagtailcore_tags wagtailimages_tags %}
+{% load wagtailcore_tags static %}
 {% if membership_information %}<section class="membership-promo">
 <div class="wrap row">
+<img class="school-ball" src="{% static 'club/images/balon.webp' %}" width="520" height="520" loading="lazy" decoding="async" alt="">
 <div>
 <h2 class="h2">La próxima generación</h2>
 <p>Información de la escuela municipal y del balonmano de base.</p>

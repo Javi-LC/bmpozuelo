@@ -8,11 +8,10 @@
   ]);
   const { ThrowFlight, launch } = physics;
   const directions = ['left', 'center', 'right'];
-  const directionNames = { left: 'la izquierda', center: 'el centro', right: 'la derecha' };
   const roundLength = 5;
   const court = game.querySelector('.throw-court');
   const targets = [...game.querySelectorAll('[data-aim]')];
-  const next = game.querySelector('[data-next]');
+  const replay = game.querySelector('[data-replay]');
   const result = game.querySelector('[data-result]');
   const attempts = game.querySelector('[data-attempts]');
   const goals = game.querySelector('[data-goals]');
@@ -21,19 +20,32 @@
   const keeperPortraits = [...game.querySelectorAll('[data-keeper-portrait]')];
   const renderer = createCourt(court, physics);
   const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const avatar = court.querySelector('.spartan');
+  let spartan;
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    import(avatar.dataset.module)
+      .then(module => module.createKeeper(game, motionPreference))
+      .then(keeper => { spartan = keeper; })
+      .catch(() => { /* Keep the original goalkeeper when 3D is unavailable. */ });
+  }, { rootMargin: '400px' });
+  observer.observe(court);
   let shots = 0;
   let score = 0;
   let best = 0;
-  let keeperIndex = 0;
+  let keeperIndex = -1;
   let hint;
   let lastTarget = targets[0];
 
-  function prepareShot() {
+  function prepareShot(previous = '') {
+    if (keeperNames.length) keeperIndex = (keeperIndex + 1) % keeperNames.length;
     hint = directions[Math.floor(Math.random() * directions.length)];
     delete court.dataset.keeper;
     delete court.dataset.outcome;
     delete court.dataset.impact;
     court.dataset.hint = hint;
+    spartan?.reset();
     keeperNames.forEach((name, index) => {
       name.hidden = index !== keeperIndex;
       keeperPortraits[index].hidden = index !== keeperIndex;
@@ -41,42 +53,40 @@
     attempts.textContent = `${shots} / ${roundLength}`;
     goals.textContent = score;
     targets.forEach(target => target.removeAttribute('aria-disabled'));
-    const keeper = keeperNames[keeperIndex]?.dataset.keeperName ?? 'La portera';
-    result.textContent = `Tiro ${shots + 1} de ${roundLength}. ${keeper} se prepara hacia ${directionNames[hint]}.`;
+    result.textContent = `${previous}Tiro ${shots + 1} de ${roundLength}.`;
     renderer?.draw({ position: launch, angle: 0 });
   }
 
-  function showResult(scored, keeper) {
+  function showResult(scored) {
     score += Number(scored);
     goals.textContent = score;
-    const finished = shots === roundLength;
-    court.dataset.outcome = scored ? 'goal' : 'save';
     const outcome = scored ? '¡Gol!' : '¡Parada!';
-    if (finished) {
-      best = Math.max(best, score);
-      record.textContent = best;
+    if (shots < roundLength) {
+      prepareShot(`${outcome} `);
+      return;
     }
-    result.textContent = finished
-      ? `${outcome} Ronda terminada con ${score} de ${roundLength} goles.`
-      : `${outcome} La portera ha cubierto ${directionNames[keeper]}.`;
-    next.textContent = finished ? 'Volver a jugar' : 'Siguiente tiro';
-    next.hidden = false;
-    if (document.activeElement === lastTarget) next.focus({ preventScroll: true });
+    court.dataset.outcome = scored ? 'goal' : 'save';
+    best = Math.max(best, score);
+    record.textContent = best;
+    result.textContent = `${outcome} Ronda terminada con ${score} de ${roundLength} goles.`;
+    replay.hidden = false;
+    if (document.activeElement === lastTarget) replay.focus({ preventScroll: true });
   }
 
-  function animateShot(aim, scored, keeper) {
+  function animateShot(aim, scored) {
     const flight = new ThrowFlight(aim, !scored);
     const start = performance.now();
     const duration = 1.53;
     function tick(now) {
       const elapsed = motionPreference.matches ? duration : Math.min(duration, (now - start) / 1000);
       flight.advance(Math.max(0, elapsed - flight.age));
-      if (scored && flight.impact && !court.dataset.impact) court.dataset.impact = 'goal';
+      if (flight.impact && !court.dataset.impact) court.dataset.impact = scored ? 'goal' : 'save';
+      spartan?.move(elapsed, flight.saved);
       renderer?.draw(flight);
       if (elapsed < duration) {
         requestAnimationFrame(tick);
       } else {
-        showResult(scored, keeper);
+        showResult(scored);
       }
     }
     tick(start);
@@ -96,18 +106,15 @@
     attempts.textContent = `${shots} / ${roundLength}`;
     targets.forEach(control => control.setAttribute('aria-disabled', 'true'));
     result.textContent = 'Lanzamiento en juego…';
-    animateShot(aim, scored, keeper);
+    animateShot(aim, scored);
   }));
 
-  next.addEventListener('click', () => {
-    if (keeperNames.length > 1) keeperIndex = (keeperIndex + 1) % keeperNames.length;
-    if (shots === roundLength) {
-      shots = 0;
-      score = 0;
-    }
+  replay.addEventListener('click', () => {
+    shots = 0;
+    score = 0;
     prepareShot();
     lastTarget.focus({ preventScroll: true });
-    next.hidden = true;
+    replay.hidden = true;
   });
 
   game.hidden = false;
