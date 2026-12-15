@@ -17,13 +17,13 @@
       {% include "club/partials/front_icon.html" with icon="menu" %}
     </button>
     <nav class="main" id="mainnav" aria-label="Principal">
-      {% if club_information %}<a href="{% pageurl club_information %}">Club</a>{% endif %}
-      {% if navigation_sections.teams %}<a href="{% pageurl navigation_sections.teams %}">Equipos</a>{% endif %}
-      {% if navigation_sections.matches %}<a href="{% pageurl navigation_sections.matches %}">Partidos</a>{% endif %}
-      {% if front_has_news %}<a href="#actualidad">Actualidad</a>{% elif navigation_sections.news %}<a href="{% pageurl navigation_sections.news %}">Actualidad</a>{% endif %}
-      {% if membership_information %}<a href="{% pageurl membership_information %}">Escuela</a>{% endif %}
-      {% if navigation_sections.sponsors %}<a href="{% pageurl navigation_sections.sponsors %}">Patrocinadores</a>{% endif %}
-      {% if shop_information %}<a href="{% pageurl shop_information %}">Tienda</a>{% endif %}
+      {% if club_information %}<a href="{% pageurl club_information %}"{% if page == club_information %} class="cur" aria-current="page"{% endif %}>Club</a>{% endif %}
+      {% if navigation_sections.teams %}<a href="{% pageurl navigation_sections.teams %}"{% if page.section == 'teams' or page.season %} class="cur" aria-current="page"{% endif %}>Equipos</a>{% endif %}
+      {% if navigation_sections.matches %}<a href="{% pageurl navigation_sections.matches %}"{% if page.section == 'matches' or page.opponent %} class="cur" aria-current="page"{% endif %}>Partidos</a>{% endif %}
+      {% if front_has_news %}<a href="#actualidad">Actualidad</a>{% elif navigation_sections.news %}<a href="{% pageurl navigation_sections.news %}"{% if page.section == 'news' or page.published_date %} class="cur" aria-current="page"{% endif %}>Actualidad</a>{% endif %}
+      {% if membership_information %}<a href="{% pageurl membership_information %}"{% if page == membership_information %} class="cur" aria-current="page"{% endif %}>Escuela</a>{% endif %}
+      {% if navigation_sections.sponsors %}<a href="{% pageurl navigation_sections.sponsors %}"{% if page.section == 'sponsors' or page.section_name == 'sponsors' %} class="cur" aria-current="page"{% endif %}>Patrocinadores</a>{% endif %}
+      {% if shop_information %}<a href="{% pageurl shop_information %}"{% if page == shop_information or page.kind %} class="cur" aria-current="page"{% endif %}>Tienda</a>{% endif %}
       {% if club_settings.tickets_url or matches_url %}
         <a class="nav-extra" href="{% if club_settings.tickets_url %}{{ club_settings.tickets_url }}{% else %}{{ matches_url }}#entradas{% endif %}" rel="noopener noreferrer">Entradas</a>
       {% endif %}

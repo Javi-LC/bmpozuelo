@@ -1,0 +1,148 @@
+{% load wagtailcore_tags wagtailimages_tags %}
+{% if footer_sponsors and page.section != 'sponsors' %}
+<section class="front-partners" id="patrocinadores" aria-labelledby="partners-title">
+  {% if club_settings.crest.approved_for_publication %}
+    {% image club_settings.crest max-480x480 format-webp as partner_crest %}
+    <img class="front-partners-watermark" src="{{ partner_crest.url }}" width="{{ partner_crest.width }}" height="{{ partner_crest.height }}" alt="" loading="lazy">
+  {% endif %}
+  <div class="front-wrap">
+    <header class="front-partners-head">
+      <div class="front-partners-lead">
+        <p class="front-partners-kicker">Gracias por creer en nosotros</p>
+        <h2 id="partners-title">Patrocinadores y colaboradores</h2>
+      </div>
+      {% if navigation_sections.sponsors %}
+        <a class="front-button front-partners-cta" href="{% pageurl navigation_sections.sponsors %}">
+          Quiero patrocinar al club {% include "club/partials/front_icon.html" with icon="arrow" %}
+        </a>
+      {% endif %}
+    </header>
+
+    {% if footer_sponsors|length > 6 %}
+      <div class="front-partners-tier front-partners-featured">
+        {% for sponsor in footer_sponsors|slice:":4" %}
+          <a href="{% if sponsor.website %}{{ sponsor.website }}{% else %}{% pageurl sponsor %}{% endif %}" class="front-partner-card front-partner-card-major"{% if sponsor.website %} rel="sponsored noopener" target="_blank"{% endif %} title="{{ sponsor.title }}">
+            {% if sponsor.image.approved_for_publication %}
+              {% image sponsor.image max-420x180 format-webp as logo %}
+              <img src="{{ logo.url }}" width="{{ logo.width }}" height="{{ logo.height }}" loading="lazy" alt="{{ sponsor.title }}{% if sponsor.website %} (abre su web){% endif %}">
+            {% else %}
+              <span class="front-partner-name">{{ sponsor.title }}</span>
+            {% endif %}
+          </a>
+        {% endfor %}
+      </div>
+      <div class="front-partners-divider" aria-hidden="true"><span>Empresas colaboradoras</span></div>
+      <div class="front-partners-tier front-partners-grid">
+        {% for sponsor in footer_sponsors|slice:"4:" %}
+          <a href="{% if sponsor.website %}{{ sponsor.website }}{% else %}{% pageurl sponsor %}{% endif %}" class="front-partner-card"{% if sponsor.website %} rel="sponsored noopener" target="_blank"{% endif %} title="{{ sponsor.title }}">
+            {% if sponsor.image.approved_for_publication %}
+              {% image sponsor.image max-420x180 format-webp as logo %}
+              <img src="{{ logo.url }}" width="{{ logo.width }}" height="{{ logo.height }}" loading="lazy" alt="{{ sponsor.title }}{% if sponsor.website %} (abre su web){% endif %}">
+            {% else %}
+              <span class="front-partner-name">{{ sponsor.title }}</span>
+            {% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="front-partners-tier front-partners-featured">
+        {% for sponsor in footer_sponsors %}
+          <a href="{% if sponsor.website %}{{ sponsor.website }}{% else %}{% pageurl sponsor %}{% endif %}" class="front-partner-card front-partner-card-major"{% if sponsor.website %} rel="sponsored noopener" target="_blank"{% endif %} title="{{ sponsor.title }}">
+            {% if sponsor.image.approved_for_publication %}
+              {% image sponsor.image max-420x180 format-webp as logo %}
+              <img src="{{ logo.url }}" width="{{ logo.width }}" height="{{ logo.height }}" loading="lazy" alt="{{ sponsor.title }}{% if sponsor.website %} (abre su web){% endif %}">
+            {% else %}
+              <span class="front-partner-name">{{ sponsor.title }}</span>
+            {% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+<footer class="front-footer">
+  {% if club_settings.crest.approved_for_publication %}
+    {% image club_settings.crest max-480x480 format-webp as footer_crest %}
+    <img class="front-footer-watermark" src="{{ footer_crest.url }}" width="{{ footer_crest.width }}" height="{{ footer_crest.height }}" alt="" loading="lazy">
+  {% endif %}
+  <div class="front-wrap">
+    <div class="front-footer-main">
+      <div class="front-footer-brand">
+        <a class="front-logo front-footer-logo" href="/" aria-label="{{ club_settings.club_name|default:'Balonmano Pozuelo de Calatrava' }}, inicio">
+          {% if club_settings.crest.approved_for_publication %}
+            {% image club_settings.crest max-160x160 format-webp as crest %}
+            <img src="{{ crest.url }}" width="{{ crest.width }}" height="{{ crest.height }}" alt="" loading="lazy">
+          {% endif %}
+          <span aria-hidden="true"><span>Balonmano</span><strong>Pozuelo</strong><small>de Calatrava</small></span>
+        </a>
+        <p class="front-footer-identity">{{ club_settings.club_name|default:"BM Pozuelo de Calatrava" }} · Las Espartanas</p>
+        <ul class="front-footer-meta">
+          <li>
+            {% include "club/partials/front_icon.html" with icon="pin" %}
+            <span>{{ club_settings.venue }}<br>Pozuelo de Calatrava, Ciudad Real</span>
+          </li>
+          {% if club_settings.contact_email %}
+            <li>
+              {% include "club/partials/front_icon.html" with icon="mail" %}
+              <a href="mailto:{{ club_settings.contact_email }}">{{ club_settings.contact_email }}</a>
+            </li>
+          {% endif %}
+          {% if club_settings.contact_phone %}
+            <li>
+              {% include "club/partials/front_icon.html" with icon="phone" %}
+              <a href="tel:{{ club_settings.contact_phone|cut:' ' }}">{{ club_settings.contact_phone }}</a>
+            </li>
+          {% endif %}
+        </ul>
+        <div class="front-footer-social">
+          <span class="front-footer-social-label">Síguenos</span>
+          {% include "club/partials/social_icons.html" %}
+        </div>
+      </div>
+
+      <nav class="front-footer-col" aria-label="El club">
+        <h2>El club</h2>
+        <ul>
+          {% if club_information %}<li><a href="{% pageurl club_information %}">Historia y junta directiva</a></li>{% endif %}
+          {% if navigation_sections.teams %}<li><a href="{% pageurl navigation_sections.teams %}">Equipos y plantillas</a></li>{% endif %}
+          {% if membership_information %}<li><a href="{% pageurl membership_information %}">Escuela e información</a></li>{% endif %}
+        </ul>
+      </nav>
+
+      <nav class="front-footer-col" aria-label="Temporada">
+        <h2>Temporada</h2>
+        <ul>
+          {% if navigation_sections.matches %}
+            <li><a href="{% pageurl navigation_sections.matches %}">Calendario</a></li>
+            <li><a href="{% pageurl navigation_sections.matches %}?vista=resultados">Resultados</a></li>
+          {% endif %}
+          {% if navigation_sections.news %}<li><a href="{% pageurl navigation_sections.news %}">Actualidad</a></li>{% endif %}
+        </ul>
+      </nav>
+
+      <nav class="front-footer-col" aria-label="Colabora con el club">
+        <h2>Colabora con el club</h2>
+        <ul>
+          {% if club_settings.membership_url %}<li><a href="{{ club_settings.membership_url }}" rel="noopener noreferrer">Hazte socio</a></li>{% endif %}
+          {% if club_settings.tickets_url %}<li><a href="{{ club_settings.tickets_url }}" rel="noopener noreferrer">Entradas</a></li>{% endif %}
+          {% if navigation_sections.sponsors %}<li><a href="{% pageurl navigation_sections.sponsors %}">Patrocinadores y colaboradores</a></li>{% endif %}
+          {% if shop_information %}<li><a href="{% pageurl shop_information %}">Información de tienda</a></li>{% endif %}
+        </ul>
+      </nav>
+    </div>
+
+    <div class="front-footer-bottom">
+      <p class="front-footer-copy">© {% now "Y" %} {{ club_settings.club_name|default:"BM Pozuelo" }}</p>
+      {% if legal_pages %}
+        <nav class="front-footer-legal" aria-label="Información legal">
+          {% for legal in legal_pages %}<a href="{% pageurl legal %}">{{ legal.title }}</a>{% endfor %}
+        </nav>
+      {% endif %}
+      <a class="front-footer-top" href="#" aria-label="Volver arriba">
+        <span>Subir</span> {% include "club/partials/front_icon.html" with icon="up" %}
+      </a>
+    </div>
+  </div>
+</footer>

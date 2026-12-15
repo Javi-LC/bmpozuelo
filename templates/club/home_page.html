@@ -1,16 +1,15 @@
 {% extends "base.html" %}{% load static wagtailcore_tags wagtailimages_tags %}{% block extra_head %}
-<link rel="stylesheet" href="{% static 'club/front.css' %}">
 <link rel="stylesheet" href="{% static 'club/current.css' %}">
 <link rel="stylesheet" href="{% static 'club/matchday.css' %}">
 <link rel="stylesheet" href="{% static 'club/front-teams.css' %}">
 <link rel="stylesheet" href="{% static 'club/front-shop.css' %}">
 <link rel="stylesheet" href="{% static 'club/front-history.css' %}">
+<link rel="stylesheet" href="{% static 'club/front-school.css' %}">
 <link rel="stylesheet" href="{% static 'club/front-instagram.css' %}">
 <link rel="stylesheet" href="{% static 'club/front-throw.css' %}">
 <script src="{% static 'club/front.js' %}" defer></script>
 <script src="{% static 'club/current.js' %}" defer></script>
 {% endblock %}
-{% block site_header %}{% include "club/partials/front_header.html" %}{% endblock %}
 {% block content %}
 {% include "club/partials/front_hero.html" %}
 {% include "club/partials/front_news.html" %}

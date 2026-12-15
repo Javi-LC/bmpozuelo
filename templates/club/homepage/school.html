@@ -1,11 +1,24 @@
-{% load wagtailcore_tags static %}
-{% if membership_information %}<section class="membership-promo">
-<div class="wrap row">
-<img class="school-ball" src="{% static 'club/images/balon.webp' %}" width="520" height="520" loading="lazy" decoding="async" alt="">
-<div>
-<h2 class="h2">La próxima generación</h2>
-<p>Información de la escuela municipal y del balonmano de base.</p>
-</div>
-<a href="{% pageurl membership_information %}" class="btn btn-o">ESCUELA E INSCRIPCIÓN</a>
-</div>
-</section>{% endif %}
+{% load wagtailcore_tags wagtailimages_tags static %}
+{% if membership_information %}
+<section class="front-school" id="escuela-portada" aria-labelledby="front-school-title">
+  {% if club_settings.crest.approved_for_publication %}
+    {% image club_settings.crest max-480x480 format-webp as crest %}
+    <img class="front-school-watermark" src="{{ crest.url }}" width="{{ crest.width }}" height="{{ crest.height }}" alt="" loading="lazy">
+  {% endif %}
+  <div class="front-wrap front-school-layout">
+    <div class="front-school-media" aria-hidden="true">
+      <img class="front-school-ball" src="{% static 'club/images/balon.webp' %}" width="520" height="520" loading="lazy" decoding="async" alt="">
+    </div>
+    <div class="front-school-copy">
+      <p class="front-school-kicker">Escuela municipal y cantera</p>
+      <h2 id="front-school-title">La próxima generación</h2>
+      <p class="front-school-text">Información de la escuela municipal y del balonmano de base.</p>
+    </div>
+    <div class="front-school-action">
+      <a class="front-school-cta" href="{% pageurl membership_information %}">
+        Escuela e inscripción {% include "club/partials/front_icon.html" with icon="arrow" %}
+      </a>
+    </div>
+  </div>
+</section>
+{% endif %}

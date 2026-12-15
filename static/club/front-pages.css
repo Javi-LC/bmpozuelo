@@ -1,0 +1,1099 @@
+/* ==========================================================================
+   Sistema visual unificado (mismo lenguaje que la portada) para todos los
+   apartados interiores del sitio: Club, Equipos, Partidos, Actualidad,
+   Escuela, Patrocinadores, Tienda, Legal y Error.
+   ========================================================================== */
+
+:root {
+  --bg: #f6f6f8;
+  --ink: #09090b;
+  --ink2: #141418;
+  --accent: #ed0718;
+  --accent-dark: #b80014;
+  --soft: #c7c7d1;
+  --muted: #565660;
+  --line: #282830;
+}
+
+body {
+  background: var(--bg);
+  color: #111114;
+}
+
+/* Alineación fluida idéntica a .front-wrap para que todas las páginas
+   encajen exactamente con la cabecera y el pie rediseñados. */
+body:has(.front-header) .wrap {
+  max-width: none;
+  padding-inline: var(--front-gutter, clamp(20px, 4.35vw, 125px));
+}
+
+body:has(.front-header) .sec {
+  padding-top: clamp(36px, 4vw, 84px);
+  padding-bottom: clamp(42px, 4.6vw, 96px);
+}
+
+/* ===== Tipografía, kickers y cabeceras de sección ===== */
+body:has(.front-header) .h2 {
+  font-family: var(--front-display);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+  line-height: 1.02;
+}
+
+body:has(.front-header) .section-heading .h2::after,
+body:has(.front-header) .page-heading .h2::after,
+body:has(.front-header) .club-hero-title::after,
+body:has(.front-header) .news-hero-title::after {
+  display: block;
+  width: clamp(54px, 4.8vw, 124px);
+  height: clamp(3px, .24vw, 6px);
+  margin-top: .34em;
+  background: var(--front-red);
+  transform: skewX(-20deg);
+  content: '';
+}
+
+body:has(.front-header) .kicker {
+  font-family: var(--front-display);
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+body:has(.front-header) .kicker.accent {
+  color: #c20017;
+}
+
+body:has(.front-header) .dark .kicker.accent,
+body:has(.front-header) .club-hero .kicker.accent,
+body:has(.front-header) .match-hero .kicker.accent {
+  color: #ff4454;
+}
+
+body:has(.front-header) .kicker.tag {
+  display: inline-block;
+  padding: .36em 1.25em .4em;
+  background: linear-gradient(160deg, #f70b1c, #b4000b);
+  color: #fff;
+  clip-path: polygon(.6em 0, 100% 0, calc(100% - .6em) 100%, 0 100%);
+  letter-spacing: .12em;
+}
+
+body:has(.front-header) .crumb {
+  font-family: var(--front-display);
+  font-size: clamp(12px, .88vw, 16px);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #a9a9b5;
+}
+
+body:has(.front-header) .crumb a {
+  color: #fff;
+}
+
+body:has(.front-header) .crumb a:hover {
+  color: #ff4757;
+}
+
+body:has(.front-header) .shop-crumbs .crumb {
+  color: #5b5b66;
+}
+
+body:has(.front-header) .shop-crumbs .crumb a {
+  color: #111114;
+}
+
+/* ===== Botones con el lenguaje sesgado de portada ===== */
+body:has(.front-header) .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55em;
+  min-height: 46px;
+  padding: .7em 1.55em .76em;
+  border-radius: 8px;
+  font: italic 700 clamp(14px, 1.02vw, 20px)/1.1 var(--front-display);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  transition: transform .2s ease, background .2s ease, border-color .2s ease, filter .2s ease, box-shadow .2s ease;
+}
+
+body:has(.front-header) .btn-a {
+  border: 0;
+  border-radius: 3px;
+  background: linear-gradient(165deg, #f70b1c, #b4000b);
+  color: #fff;
+  clip-path: polygon(.65em 0, 100% 0, calc(100% - .65em) 100%, 0 100%);
+  box-shadow: 0 8px 24px #b4000b38;
+}
+
+body:has(.front-header) .btn-a:is(:hover, :focus-visible) {
+  opacity: 1;
+  color: #fff;
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+}
+
+body:has(.front-header) .btn-d {
+  border: 0;
+  border-radius: 3px;
+  background: linear-gradient(165deg, #212127, #0a0a0d);
+  color: #fff;
+  clip-path: polygon(.65em 0, 100% 0, calc(100% - .65em) 100%, 0 100%);
+}
+
+body:has(.front-header) .btn-d:is(:hover, :focus-visible) {
+  opacity: 1;
+  background: linear-gradient(165deg, #f70b1c, #b4000b);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+body:has(.front-header) .btn-o {
+  border: 1.5px solid #18181e;
+  background: transparent;
+  color: #111114;
+}
+
+body:has(.front-header) .btn-o:is(:hover, :focus-visible) {
+  opacity: 1;
+  border-color: var(--front-red);
+  background: var(--front-red);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+body:has(.front-header) .dark .btn-o,
+body:has(.front-header) .club-cta .btn-o,
+body:has(.front-header) .school-download .btn-o {
+  border: 1px solid #ffffff55;
+  background: #ffffff10;
+  backdrop-filter: blur(12px);
+  color: #fff;
+}
+
+body:has(.front-header) .dark .btn-o:is(:hover, :focus-visible),
+body:has(.front-header) .club-cta .btn-o:is(:hover, :focus-visible),
+body:has(.front-header) .school-download .btn-o:is(:hover, :focus-visible) {
+  border-color: #fff;
+  background: #ffffff24;
+  color: #fff;
+}
+
+body:has(.front-header) .btn-block {
+  display: flex;
+  width: 100%;
+  clip-path: polygon(2.5% 0, 100% 0, 97.5% 100%, 0 100%);
+}
+
+body:has(.front-header) .underlined {
+  border-bottom: 2px solid var(--front-red);
+  padding-bottom: 3px;
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: .05em;
+}
+
+/* ===== Cabeceras oscuras y héroes de página ===== */
+body:has(.front-header) section.dark:not(.throw-challenge):not(.ball-pool),
+body:has(.front-header) header.dark {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background:
+    linear-gradient(134deg, transparent 62%, #ed071824 62.1%, transparent 62.5% 74%, #ed071819 74.1%, transparent 74.5%),
+    radial-gradient(ellipse at 18% 85%, #a7000c45, transparent 48%),
+    linear-gradient(120deg, #08080a 0%, #121217 55%, #09090b 100%);
+  color: #fff;
+  border-bottom: 1px solid #ffffff1c;
+}
+
+body:has(.front-header) .page-heading {
+  padding-top: clamp(32px, 3.4vw, 68px);
+  padding-bottom: clamp(34px, 3.8vw, 74px);
+  gap: 16px;
+}
+
+body:has(.front-header) .page-heading .h2 {
+  font-size: clamp(36px, 4.2vw, 82px);
+  color: #fff;
+}
+
+body:has(.front-header) .page-heading p {
+  color: #d6d6df;
+  max-width: 66ch;
+}
+
+/* ===== Tarjetas, chips, pestañas y filtros ===== */
+body:has(.front-header) .card {
+  background: #fff;
+  border: 1px solid #e1e1e7;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px #0a0a0e08;
+}
+
+body:has(.front-header) .chip {
+  padding: 9px 18px;
+  border: 1.5px solid #d5d5de;
+  border-radius: 999px;
+  background: #fff;
+  color: #18181f;
+  font: 700 14px/1 var(--front-display);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+body:has(.front-header) .chip:is(:hover, :focus-visible) {
+  opacity: 1;
+  border-color: var(--front-red);
+  color: var(--front-red);
+}
+
+body:has(.front-header) .chip.on {
+  background: linear-gradient(160deg, #f70b1c, #b4000b);
+  border-color: var(--front-red);
+  color: #fff;
+}
+
+body:has(.front-header) .tab {
+  padding: 10px 18px;
+  border: 1px solid #ffffff28;
+  border-radius: 999px;
+  background: #ffffff0c;
+  color: #e4e4ec;
+  font: 700 14px/1 var(--front-display);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+}
+
+body:has(.front-header) .tab:is(:hover, :focus-visible) {
+  opacity: 1;
+  border-color: #ffffff70;
+  background: #ffffff1a;
+  color: #fff;
+}
+
+body:has(.front-header) .tab.on {
+  background: linear-gradient(160deg, #f70b1c, #b4000b);
+  border-color: var(--front-red);
+  color: #fff;
+  box-shadow: 0 6px 18px #ed071840;
+}
+
+body:has(.front-header) .seg {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 10px;
+  background: #e7e7ee;
+  gap: 4px;
+}
+
+body:has(.front-header) .seg a,
+body:has(.front-header) .seg button {
+  border-radius: 7px;
+  padding: 10px 18px;
+  background: transparent;
+  color: #24242c;
+  font: italic 700 15px/1 var(--front-display);
+  letter-spacing: .06em;
+}
+
+body:has(.front-header) .seg a.on,
+body:has(.front-header) .seg button.on {
+  background: linear-gradient(160deg, #f70b1c, #b4000b);
+  color: #fff;
+  box-shadow: 0 4px 12px #ed071836;
+}
+
+/* ===== EL CLUB (/club/) ===== */
+body:has(.front-header) .club-hero {
+  min-height: clamp(440px, 44vw, 680px);
+}
+
+body:has(.front-header) .club-hero::after {
+  background:
+    linear-gradient(134deg, transparent 58%, #ed071835 58.1%, transparent 58.6%),
+    linear-gradient(180deg, rgba(8, 8, 10, .38) 0%, rgba(8, 8, 10, .62) 48%, rgba(8, 8, 10, .96) 100%);
+}
+
+body:has(.front-header) .club-hero-title {
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: -.025em;
+  text-shadow: 0 4px 24px #0009;
+}
+
+body:has(.front-header) .club-hero-year {
+  font-style: italic;
+  -webkit-text-stroke: 2px rgba(255, 255, 255, .16);
+}
+
+body:has(.front-header) .figures-band {
+  background: linear-gradient(110deg, #d8081c 0%, #9b0618 55%, #5b0510 100%);
+  border-bottom: 1px solid #ffffff20;
+}
+
+body:has(.front-header) .figures {
+  padding-block: clamp(22px, 2.4vw, 42px);
+}
+
+body:has(.front-header) .figure {
+  padding-inline-start: 16px;
+  border-inline-start: 3px solid #ffffff55;
+}
+
+body:has(.front-header) .figure strong {
+  font-style: italic;
+  font-size: clamp(36px, 3.6vw, 62px);
+}
+
+body:has(.front-header) .club-subnav {
+  top: 0;
+  background: #ffffffeb;
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #e1e1e7;
+}
+
+body:has(.front-header) .club-subnav a {
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: #16161c;
+}
+
+body:has(.front-header) .club-subnav a:is(:hover, :focus-visible) {
+  color: var(--front-red);
+  border-bottom-color: var(--front-red);
+}
+
+body:has(.front-header) .club-collage-item {
+  border-radius: 14px;
+  box-shadow: 0 12px 26px #09090d16;
+}
+
+body:has(.front-header) .club-collage-badge {
+  border-radius: 16px;
+  border: 1px solid #ffffff2b;
+  border-top: 4px solid var(--front-red);
+  background: linear-gradient(145deg, #1b1b20ee, #0a0a0df5);
+  backdrop-filter: blur(14px);
+}
+
+body:has(.front-header) .club-collage-badge img {
+  border-radius: 50%;
+}
+
+body:has(.front-header) .club-history {
+  background:
+    linear-gradient(135deg, #f7f7f9 65%, #efeff3 65% 72%, #f7f7f9 72%),
+    #f7f7f8;
+  border-block: 1px solid #e1e1e7;
+}
+
+body:has(.front-header) .vtimeline::before {
+  background: linear-gradient(var(--front-red), #1d1d24);
+}
+
+body:has(.front-header) .vt-year {
+  font-style: italic;
+  color: #d6d6de;
+}
+
+body:has(.front-header) .vt-highlight .vt-year {
+  color: var(--front-red);
+}
+
+body:has(.front-header) .vt-card {
+  background: #fff;
+  border: 1px solid #e1e1e7;
+  border-top: 4px solid #16161c;
+  border-radius: 14px;
+  box-shadow: 0 6px 20px #0a0a0e09;
+}
+
+body:has(.front-header) .vt-highlight .vt-card {
+  border-top-color: var(--front-red);
+  box-shadow: 0 14px 32px #0a0a0e14;
+}
+
+body:has(.front-header) .vt-photo {
+  border-radius: 8px;
+}
+
+body:has(.front-header) .club-trophies {
+  background:
+    repeating-linear-gradient(135deg, transparent 0 124px, #ed07181c 125px, transparent 126px 218px),
+    radial-gradient(ellipse at 50% -10%, #8f061666, transparent 58%),
+    #09090b;
+}
+
+body:has(.front-header) .trophy-summary li {
+  border: 1px solid #ffffff24;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #1b1b20, #0d0d10);
+}
+
+body:has(.front-header) .trophy-summary strong {
+  font-style: italic;
+}
+
+body:has(.front-header) .trophy-filters .chip {
+  background: #ffffff0a;
+  border-color: #ffffff30;
+  color: #fff;
+}
+
+body:has(.front-header) .trophy-filters .chip.on {
+  background: linear-gradient(160deg, #f70b1c, #b4000b);
+  border-color: var(--front-red);
+}
+
+body:has(.front-header) .trophy {
+  border: 1px solid #ffffff22;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #19191d, #0e0e11);
+}
+
+body:has(.front-header) .trophy:hover {
+  border-color: var(--front-red);
+  box-shadow: 0 12px 26px #00000066;
+}
+
+body:has(.front-header) .trophy-art {
+  border-radius: 10px;
+  background: #070709;
+}
+
+body:has(.front-header) .trophy-year {
+  font-style: italic;
+}
+
+body:has(.front-header) .squad-wall a {
+  border-radius: 10px;
+  border: 1px solid #ffffff1a;
+}
+
+body:has(.front-header) .feature {
+  border: 1px solid #e1e1e7;
+  border-radius: 16px;
+  box-shadow: 0 6px 20px #0a0a0e08;
+  transition: transform .22s ease, box-shadow .22s ease;
+}
+
+body:has(.front-header) .feature:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px #0a0a0e14;
+}
+
+body:has(.front-header) .feature-body h3 {
+  font-style: italic;
+}
+
+body:has(.front-header) .club-board {
+  background: #fff;
+  border-top: 1px solid #e1e1e7;
+}
+
+body:has(.front-header) .board-person {
+  border: 1px solid #e1e1e7;
+  border-radius: 14px;
+  background: #f6f6f8;
+}
+
+body:has(.front-header) .avatar {
+  background: linear-gradient(160deg, #f70b1c, #a30617);
+  font-style: italic;
+}
+
+body:has(.front-header) .club-cta {
+  background:
+    linear-gradient(132deg, transparent 42%, #ff485328 42.06%, transparent 42.2% 76%, #ff485320 76.06%, transparent 76.2%),
+    radial-gradient(ellipse at 18% 50%, #df0a22 0%, #a50618 48%, #4b050f 100%);
+  border-top: 1px solid #ffffff24;
+}
+
+/* ===== EQUIPOS Y PLANTILLAS (/equipos/, jugadoras) ===== */
+body:has(.front-header) .team-art {
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid #e1e1e7;
+  background: #0d0d10;
+  box-shadow: 0 14px 32px #0a0a0e14;
+}
+
+body:has(.front-header) .team-name {
+  font-style: italic;
+  font-size: clamp(34px, 3.2vw, 56px);
+}
+
+body:has(.front-header) .staff-card {
+  border-top: 3px solid var(--front-red);
+}
+
+body:has(.front-header) .pcard a {
+  border-radius: 16px;
+  background: linear-gradient(160deg, #16161b, #09090b);
+  border: 1px solid #26262e;
+}
+
+body:has(.front-header) .pcard-photo::after {
+  background: linear-gradient(transparent, rgba(9, 9, 11, .94));
+}
+
+body:has(.front-header) .pcard-num {
+  font-style: italic;
+}
+
+body:has(.front-header) .pcard-info {
+  border-top: 3px solid var(--front-red);
+}
+
+body:has(.front-header) .pcard-info h3 {
+  font-style: italic;
+}
+
+body:has(.front-header) .scard {
+  border: 1px solid #e1e1e7;
+  border-radius: 14px;
+  box-shadow: 0 4px 16px #0a0a0e08;
+}
+
+body:has(.front-header) .scard-info {
+  border-top: 3px solid var(--front-red);
+}
+
+body:has(.front-header) .scard-info h3 {
+  font-style: italic;
+}
+
+body:has(.front-header) .player-profile-photo {
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0f0f13;
+  box-shadow: 0 18px 36px #0a0a0e18;
+}
+
+body:has(.front-header) .player-profile-name {
+  font-style: italic;
+}
+
+body:has(.front-header) .player-profile-number {
+  font-style: italic;
+  color: var(--front-red);
+  opacity: .14;
+}
+
+body:has(.front-header) .player-facts {
+  border-radius: 14px;
+  overflow: hidden;
+  background: #e1e1e7;
+  border: 1px solid #e1e1e7;
+}
+
+/* ===== PARTIDOS Y CALENDARIO (/partidos/, partido) ===== */
+body:has(.front-header) .team-filter select {
+  border: 1.5px solid #d4d4dd;
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: #fff;
+  font: inherit;
+}
+
+body:has(.front-header) .match2 {
+  border: 1px solid #e1e1e7;
+  border-left: 4px solid #16161c;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px #0a0a0e07;
+}
+
+body:has(.front-header) .match2:hover {
+  border-left-color: var(--front-red);
+  box-shadow: 0 12px 26px #0a0a0e12;
+}
+
+body:has(.front-header) .match2-next {
+  border-left-color: var(--front-red);
+  box-shadow: 0 12px 28px #ed07181a;
+}
+
+body:has(.front-header) .match2-date {
+  border-radius: 10px;
+  background: #0d0d10;
+}
+
+body:has(.front-header) .match2-next .match2-date {
+  background: linear-gradient(160deg, #f70b1c, #b4000b);
+}
+
+body:has(.front-header) .match2-day {
+  font-style: italic;
+}
+
+body:has(.front-header) .match2-score {
+  border-radius: 6px;
+  background: #0d0d10;
+  font-style: italic;
+  padding: 5px 12px;
+}
+
+body:has(.front-header) .match2-next .match2-score {
+  background: var(--front-red);
+}
+
+body:has(.front-header) .aside-card {
+  top: 24px;
+  background: linear-gradient(145deg, #1a1a1f, #0b0b0e);
+  border: 1px solid #ffffff24;
+  border-top: 3px solid var(--front-red);
+  color: #fff;
+}
+
+body:has(.front-header) .aside-card .kicker.accent {
+  color: #ff4757;
+}
+
+body:has(.front-header) .aside-card h3 {
+  font-style: italic;
+  color: #fff;
+}
+
+body:has(.front-header) .aside-card p {
+  color: #d4d4de;
+}
+
+body:has(.front-header) .aside-card .btn-o {
+  border-color: #ffffff44;
+  background: #ffffff0e;
+  color: #fff;
+}
+
+body:has(.front-header) .aside-card .btn-o:is(:hover, :focus-visible) {
+  background: #ffffff24;
+  border-color: #fff;
+}
+
+body:has(.front-header) .isquad-frame {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #ffffff24;
+  background: linear-gradient(145deg, #18181d, #0d0d10);
+  color: #fff;
+}
+
+body:has(.front-header) .isquad-consent p {
+  color: #d6d6e0;
+}
+
+body:has(.front-header) .scoreboard {
+  padding: clamp(22px, 2.6vw, 44px);
+  border: 1px solid #ffffff2a;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #272227c7, #100e12bc 55%, #260a12b5);
+  backdrop-filter: blur(15px);
+}
+
+body:has(.front-header) .scoreboard-team b,
+body:has(.front-header) .scoreboard-vs,
+body:has(.front-header) .scoreboard-score {
+  font-style: italic;
+}
+
+body:has(.front-header) .match-facts {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #ffffff22;
+  background: #ffffff1c;
+}
+
+body:has(.front-header) .match-facts li {
+  background: #101014;
+}
+
+/* ===== ACTUALIDAD / NOTICIAS (/noticias/, noticia) ===== */
+body:has(.front-header) .news-search {
+  border: 1.5px solid #d4d4dd;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 2px 10px #0a0a0e07;
+}
+
+body:has(.front-header) .news-search .btn {
+  border-radius: 0;
+  clip-path: none;
+}
+
+body:has(.front-header) .news-card2 {
+  border-radius: 16px;
+  border: 1px solid #e1e1e7;
+}
+
+body:has(.front-header) .news-card2-img img {
+  object-position: center 22%;
+}
+
+body:has(.front-header) .news-card2-cat {
+  clip-path: polygon(.55em 0, 100% 0, calc(100% - .55em) 100%, 0 100%);
+  padding: 5px 15px;
+}
+
+body:has(.front-header) .news-card2 h3 {
+  font-family: var(--front-display);
+  font-style: italic;
+  font-size: clamp(20px, 1.5vw, 26px);
+  text-transform: uppercase;
+  line-height: 1.12;
+}
+
+body:has(.front-header) .pager-num {
+  border: 1.5px solid #d4d4dd;
+  border-radius: 10px;
+  font-style: italic;
+  font-weight: 700;
+}
+
+body:has(.front-header) .pager-num.on {
+  background: linear-gradient(160deg, #f70b1c, #b4000b);
+  border-color: var(--front-red);
+}
+
+body:has(.front-header) .news-hero::after {
+  background:
+    linear-gradient(134deg, transparent 58%, #ed071830 58.1%, transparent 58.6%),
+    linear-gradient(180deg, rgba(8, 8, 10, .28), rgba(8, 8, 10, .96));
+}
+
+body:has(.front-header) .news-hero-title {
+  font-style: italic;
+}
+
+body:has(.front-header) .news-aside {
+  top: 24px;
+}
+
+/* ===== ESCUELA (/escuela/) ===== */
+body:has(.front-header) .school-facts {
+  top: 24px;
+  background: linear-gradient(145deg, #1a1a1f, #0b0b0e);
+  border: 1px solid #ffffff24;
+  border-top: 3px solid var(--front-red);
+  color: #fff;
+}
+
+body:has(.front-header) .school-facts .kicker.accent {
+  color: #ff4757;
+}
+
+body:has(.front-header) .school-facts b {
+  font-style: italic;
+  color: #ff3044;
+}
+
+body:has(.front-header) .school-facts span {
+  color: #d6d6e0;
+}
+
+body:has(.front-header) .school-teams {
+  background:
+    linear-gradient(135deg, #f7f7f9 65%, #efeff3 65% 72%, #f7f7f9 72%),
+    #fff;
+  border-block: 1px solid #e1e1e7;
+}
+
+body:has(.front-header) .school-card {
+  border-radius: 16px;
+  background: linear-gradient(145deg, #d8081e, #790616);
+  border: 1px solid #ffffff24;
+}
+
+body:has(.front-header) .school-card:nth-child(even) {
+  background: linear-gradient(145deg, #1b1b22, #0b0b0e);
+}
+
+body:has(.front-header) .school-card b {
+  font-style: italic;
+}
+
+body:has(.front-header) .school-steps li {
+  border: 1px solid #e1e1e7;
+  border-top: 4px solid var(--front-red);
+  border-radius: 16px;
+  box-shadow: 0 6px 18px #0a0a0e08;
+}
+
+body:has(.front-header) .school-steps b {
+  border-radius: 8px;
+  transform: skewX(-12deg);
+  background: linear-gradient(160deg, #f70b1c, #b4000b);
+  font-style: italic;
+}
+
+body:has(.front-header) .school-download {
+  border-radius: 18px;
+  border: 1px solid #ffffff24;
+  border-left: 5px solid var(--front-red);
+  background:
+    linear-gradient(134deg, transparent 68%, #ed071822 68.1%, transparent 68.6%),
+    linear-gradient(145deg, #19191f, #0a0a0d);
+}
+
+body:has(.front-header) .school-download h3 {
+  font-style: italic;
+}
+
+/* ===== PATROCINADORES (/patrocinadores/) ===== */
+body:has(.front-header) .sponsor-tile {
+  border-radius: 14px;
+  border: 1px solid #e1e1e7;
+  box-shadow: 0 3px 12px #0a0a0e07;
+  overflow: hidden;
+}
+
+body:has(.front-header) .sponsor-tile:hover {
+  border-color: var(--front-red);
+  box-shadow: 0 14px 28px #0a0a0e14;
+}
+
+body:has(.front-header) .sponsor-tile-name {
+  border-top: 1px solid #ececf2;
+  background: #fafafc;
+}
+
+body:has(.front-header) .sponsor-join-actions {
+  border-radius: 18px;
+  border: 1px solid #ffffff28;
+  border-top: 4px solid var(--front-red);
+  background: linear-gradient(145deg, #1b1b20, #0d0d10);
+  color: #fff;
+}
+
+body:has(.front-header) .sponsor-join-actions p {
+  color: #d6d6e0;
+}
+
+body:has(.front-header) .sponsor-join-actions .underlined {
+  color: #fff;
+}
+
+/* ===== TIENDA, PRODUCTO, CARRITO Y CHECKOUT ===== */
+body:has(.front-header) .shop-hero::after {
+  background:
+    linear-gradient(134deg, transparent 58%, #ed071835 58.1%, transparent 58.6%),
+    linear-gradient(90deg, rgba(8, 8, 10, .95) 0%, rgba(8, 8, 10, .72) 55%, rgba(180, 0, 15, .36) 100%);
+}
+
+body:has(.front-header) .shop-perks {
+  background: #0d0d10;
+  color: #fff;
+  border-bottom: 1px solid #ffffff1c;
+}
+
+body:has(.front-header) .shop-perks-grid div {
+  border-left: 3px solid var(--front-red);
+}
+
+body:has(.front-header) .shop-perks-grid b {
+  font-style: italic;
+  color: #fff;
+}
+
+body:has(.front-header) .shop-perks-grid span {
+  color: #c7c7d2;
+}
+
+body:has(.front-header) .product-card {
+  border: 1px solid #e1e1e7;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px #0a0a0e08;
+}
+
+body:has(.front-header) .product-card:hover {
+  border-color: #c8c8d4;
+  box-shadow: 0 16px 32px #0a0a0e14;
+}
+
+body:has(.front-header) .product-card-img {
+  background: #f4f4f7;
+}
+
+body:has(.front-header) .product-flag {
+  background: linear-gradient(160deg, #f70b1c, #b4000b);
+  clip-path: polygon(.55em 0, 100% 0, calc(100% - .55em) 100%, 0 100%);
+  padding: 6px 15px;
+}
+
+body:has(.front-header) .product-card-body h3 {
+  font-style: italic;
+}
+
+body:has(.front-header) .shop-crumbs {
+  background: #fff;
+  border-bottom: 1px solid #e1e1e7;
+}
+
+body:has(.front-header) .product-gallery {
+  top: 24px;
+}
+
+body:has(.front-header) .product-stage {
+  border-radius: 18px;
+  border: 1px solid #e1e1e7;
+  box-shadow: 0 8px 24px #0a0a0e0a;
+}
+
+body:has(.front-header) .product-thumbs button {
+  border-radius: 10px;
+  overflow: hidden;
+  border-color: #e1e1e7;
+}
+
+body:has(.front-header) .product-title {
+  font-style: italic;
+}
+
+body:has(.front-header) .price-box {
+  border-radius: 12px;
+  border-color: #e1e1e7;
+}
+
+body:has(.front-header) .price-box strong {
+  font-style: italic;
+}
+
+body:has(.front-header) .price-member {
+  background: linear-gradient(160deg, #f70b1c, #b4000b);
+  border-color: var(--front-red);
+}
+
+body:has(.front-header) .buy-form {
+  border: 1px solid #e1e1e7;
+  border-top: 4px solid var(--front-red);
+  border-radius: 16px;
+  box-shadow: 0 6px 20px #0a0a0e08;
+}
+
+body:has(.front-header) .size span {
+  border-radius: 10px;
+  border-color: #d4d4dd;
+}
+
+body:has(.front-header) .size input:checked + span {
+  border-color: var(--front-red);
+  background: #0d0d10;
+  color: #fff;
+}
+
+body:has(.front-header) .field input,
+body:has(.front-header) .field select,
+body:has(.front-header) .field textarea,
+body:has(.front-header) .cart-qty input {
+  border: 1.5px solid #d4d4dd;
+  border-radius: 10px;
+}
+
+body:has(.front-header) .field input:focus,
+body:has(.front-header) .field select:focus,
+body:has(.front-header) .field textarea:focus {
+  border-color: var(--front-red);
+}
+
+body:has(.front-header) .personalize {
+  border-radius: 12px;
+  border-color: #d4d4dd;
+}
+
+body:has(.front-header) .size-guides .guide {
+  border: 1px solid #e1e1e7;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+body:has(.front-header) .size-guides summary {
+  font-style: italic;
+}
+
+body:has(.front-header) .size-guide {
+  border-radius: 18px;
+}
+
+body:has(.front-header) .cart-line,
+body:has(.front-header) .checkout-form fieldset {
+  border: 1px solid #e1e1e7;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px #0a0a0e07;
+}
+
+body:has(.front-header) .cart-line-img {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+body:has(.front-header) .order-summary {
+  top: 24px;
+  padding: 24px;
+  border-top: 4px solid var(--front-red);
+}
+
+body:has(.front-header) .order-summary h2,
+body:has(.front-header) .checkout-form legend {
+  font-style: italic;
+}
+
+body:has(.front-header) .member-toggle {
+  border-radius: 12px;
+  border: 1px solid #e1e1e7;
+}
+
+body:has(.front-header) .delivery-option {
+  border-radius: 12px;
+  border-color: #d4d4dd;
+}
+
+body:has(.front-header) .delivery-option:has(input:checked) {
+  border-color: var(--front-red);
+}
+
+body:has(.front-header) .gateway-card {
+  padding: 32px;
+  border-top: 5px solid var(--front-red);
+}
+
+/* ===== LEGAL Y 404 ===== */
+body:has(.front-header) .legal-nav {
+  top: 24px;
+  border-top: 3px solid var(--front-red);
+}
+
+body:has(.front-header) .legal-draft {
+  border-radius: 12px;
+}
+
+body:has(.front-header) .error-code {
+  font-style: italic;
+  -webkit-text-stroke: 2px rgba(237, 7, 24, .32);
+}
+
+@media (max-width: 700px) {
+  body:has(.front-header) .btn-a,
+  body:has(.front-header) .btn-d {
+    clip-path: polygon(4% 0, 100% 0, 96% 100%, 0 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(.front-header) .btn,
+  body:has(.front-header) .chip,
+  body:has(.front-header) .tab,
+  body:has(.front-header) .feature,
+  body:has(.front-header) .product-card,
+  body:has(.front-header) .sponsor-tile,
+  body:has(.front-header) .match2 {
+    transition: none;
+    transform: none;
+  }
+}

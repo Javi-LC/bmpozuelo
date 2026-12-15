@@ -107,7 +107,22 @@ body:has(.front-header) {
 }
 
 .front-header nav.main a {
+  position: relative;
+  padding-block: 6px;
   white-space: nowrap;
+}
+
+.front-header nav.main a.cur {
+  color: #fff;
+}
+
+.front-header nav.main a.cur::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--front-red);
+  transform: skewX(-20deg);
+  content: '';
 }
 
 .front-header-actions {
