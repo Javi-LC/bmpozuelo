@@ -39,14 +39,14 @@
 <span class="match2-go" aria-hidden="true">→</span>
 </a>{% empty %}<p class="empty-state">No hay partidos publicados para este filtro.</p>{% endfor %}</section>
 <aside class="calendar-aside">
-<div class="card aside-card">
+<section class="card aside-card" id="entradas" aria-labelledby="match-tickets-title">
 <span class="kicker accent">LIGA GUERRERAS IBERDROLA</span>
-<h3 class="osw">El siguiente reto, juntos</h3>
+<h3 class="osw" id="match-tickets-title">Entradas</h3>
 <p>Acompaña a Las Espartanas en cada jornada. En casa, tu apoyo cuenta.</p>
-{% if club_settings.tickets_url %}<a class="btn btn-a" href="{{ club_settings.tickets_url }}" rel="noopener noreferrer">COMPRAR ENTRADAS</a>{% endif %}
+{% if club_settings.tickets_url %}<a class="btn btn-a" href="{{ club_settings.tickets_url }}" rel="noopener noreferrer">COMPRAR ENTRADAS</a>{% else %}<p>Enlace de venta pendiente de publicar.</p>{% endif %}
 {% if club_settings.membership_url %}<a class="btn btn-o" href="{{ club_settings.membership_url }}" rel="noopener noreferrer">HAZTE SOCIO</a>{% endif %}
 {% if navigation_sections.teams %}<a class="btn btn-o" href="{% pageurl navigation_sections.teams %}">CONOCE A LA PLANTILLA</a>{% endif %}
-</div>
+</section>
 </aside>
 </div>
 {% if club_settings.results_embed_url %}<section class="isquad dark" aria-labelledby="isquad-title">

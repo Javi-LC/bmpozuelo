@@ -1,0 +1,21 @@
+{% load wagtailcore_tags %}
+{% if next_match or navigation_sections.matches %}
+<section class="front-match" aria-labelledby="front-match-title">
+  <h2 id="front-match-title">
+    <a href="{% if next_match %}{% pageurl next_match %}{% else %}{% pageurl navigation_sections.matches %}{% endif %}">
+      Próximo partido {% include "club/partials/front_icon.html" with icon="arrow" %}
+    </a>
+  </h2>
+  {% if next_match %}
+    {% include "club/partials/match_teams.html" with match=next_match %}
+    <div class="front-match-meta">
+      <p>{% include "club/partials/front_icon.html" with icon="calendar" %}
+        <span><time datetime="{% if next_match.time_confirmed %}{{ next_match.starts_at|date:'c' }}{% else %}{{ next_match.starts_at|date:'Y-m-d' }}{% endif %}">{{ next_match.starts_at|date:"D, j M" }}{% if next_match.time_confirmed %} · {{ next_match.starts_at|date:"H:i" }}{% endif %}</time>{% if not next_match.time_confirmed %}<small>Horario por confirmar</small>{% endif %}</span>
+      </p>
+      {% if next_match.venue %}<p>{% include "club/partials/front_icon.html" with icon="pin" %}<span>{{ next_match.venue }}</span></p>{% endif %}
+    </div>
+  {% else %}
+    <p>El club publicará aquí las próximas jornadas.</p>
+  {% endif %}
+</section>
+{% endif %}

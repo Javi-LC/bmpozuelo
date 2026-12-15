@@ -1,0 +1,67 @@
+{% load wagtailcore_tags wagtailimages_tags %}
+<section class="front-hero" aria-label="Portada del club" data-front-hero>
+  <div class="front-art" aria-hidden="true"></div>
+  {% if club_settings.crest.approved_for_publication %}
+    {% image club_settings.crest max-480x480 format-webp as watermark %}
+    <img class="front-watermark" src="{{ watermark.url }}" alt="" width="{{ watermark.width }}" height="{{ watermark.height }}">
+  {% endif %}
+  <div class="front-panel" id="front-slide-club" data-front-panel>
+    {% if front_action_photo %}
+      {% image front_action_photo original format-webp as photo %}
+      <img class="front-player" src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ front_action_photo.description }}" fetchpriority="high">
+    {% elif page.hero_image.approved_for_publication %}
+      {% image page.hero_image max-1600x1200 format-webp as photo %}
+      <img class="front-editorial-photo" src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ page.hero_image.description }}" fetchpriority="high">
+    {% endif %}
+    <div class="front-wrap front-panel-inner">
+      <div class="front-copy">
+        <p class="front-kicker">Club Balonmano Pozuelo</p>
+        <h1 class="front-headline">El orgullo<br>de las<br><em>Espartanas</em></h1>
+        {% if club_information %}
+          <a class="front-button front-club-cta" href="{% pageurl club_information %}">Conoce el club {% include "club/partials/front_icon.html" with icon="arrow" %}</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% if page.headline and navigation_sections.teams %}
+    <div class="front-panel" id="front-slide-team" data-front-panel hidden>
+      {% if featured_team.image.approved_for_publication %}
+        {% image featured_team.image max-1500x1150 format-webp as photo %}
+        <img class="front-editorial-photo" src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="" loading="lazy">
+      {% endif %}
+      <div class="front-wrap front-panel-inner">
+        <div class="front-copy">
+          {% if page.season_label %}<p class="front-kicker">{{ page.season_label }}</p>{% endif %}
+          <h2 class="front-headline front-headline-secondary">{{ page.headline }}</h2>
+          {% if page.introduction %}<p class="front-intro">{{ page.introduction }}</p>{% endif %}
+          <a class="front-button front-club-cta" href="{% if featured_team %}{% pageurl featured_team %}{% else %}{% pageurl navigation_sections.teams %}{% endif %}">Conoce al equipo {% include "club/partials/front_icon.html" with icon="arrow" %}</a>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+  {% if membership_information %}
+    <div class="front-panel" id="front-slide-school" data-front-panel hidden>
+      {% if membership_information.hero_image.approved_for_publication %}
+        {% image membership_information.hero_image max-1500x1150 format-webp as photo %}
+        <img class="front-editorial-photo" src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="" loading="lazy">
+      {% endif %}
+      <div class="front-wrap front-panel-inner">
+        <div class="front-copy">
+          <p class="front-kicker">Club Balonmano Pozuelo</p>
+          <h2 class="front-headline front-headline-secondary">{{ membership_information.title }}</h2>
+          <a class="front-button front-club-cta" href="{% pageurl membership_information %}">Conoce la escuela {% include "club/partials/front_icon.html" with icon="arrow" %}</a>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+  {% if next_match or navigation_sections.matches %}
+    <div class="front-wrap front-match-position">{% include "club/partials/front_match.html" %}</div>
+  {% endif %}
+  {% if page.headline and navigation_sections.teams or membership_information %}
+    <div class="front-slides" data-front-slides hidden role="group" aria-label="Destacados de portada">
+      <button type="button" aria-label="El orgullo de las Espartanas" aria-pressed="true" aria-controls="front-slide-club"></button>
+      {% if page.headline and navigation_sections.teams %}<button type="button" aria-label="{{ page.headline }}" aria-pressed="false" aria-controls="front-slide-team"></button>{% endif %}
+      {% if membership_information %}<button type="button" aria-label="{{ membership_information.title }}" aria-pressed="false" aria-controls="front-slide-school"></button>{% endif %}
+    </div>
+  {% endif %}
+</section>

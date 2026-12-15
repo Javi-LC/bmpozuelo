@@ -5,6 +5,7 @@ from wagtail import urls as wagtail_urls
 from wagtail.admin import urls as wagtailadmin_urls
 
 from club.api import api_router
+from club.experience import experience
 from club.views import (
     club_metadata,
     match_calendar,
@@ -22,6 +23,7 @@ def health(request):
 
 
 urlpatterns = [
+    path("experiencia/", experience, name="experience"),
     path("robots.txt", robots_txt, name="robots_txt"),
     path("sitemap.xml", sitemap_xml, name="sitemap_xml"),
     path("api/v2/club/", club_metadata, name="club_metadata"),

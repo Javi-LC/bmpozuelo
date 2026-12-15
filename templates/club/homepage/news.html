@@ -1,15 +1,110 @@
 {% load wagtailcore_tags wagtailimages_tags %}
-<section class="wrap sec">
-<div class="row section-heading">
-<div><span class="kicker accent">ACTUALIDAD</span><h2 class="h2">Lo último del club</h2></div>
-{% if navigation_sections.news %}<a href="{% pageurl navigation_sections.news %}" class="osw underlined">TODAS LAS NOTICIAS</a>{% endif %}
-</div>
-{% if latest_news %}<div class="news-mosaic">{% for news_item in latest_news %}{% if forloop.first %}<a href="{% pageurl news_item %}" class="news-lead">
-{% if news_item.image.approved_for_publication %}{% image news_item.image fill-1200x760 format-webp as photo %}<img src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ news_item.image_alt }}">{% endif %}
-<div class="news-lead-text"><span class="kicker tag">{{ news_item.get_category_display }}</span><h3 class="osw">{{ news_item.title }}</h3><p>{{ news_item.summary }}</p><time datetime="{{ news_item.published_date|date:'Y-m-d' }}">{{ news_item.published_date|date:"j \d\e F \d\e Y" }}</time></div>
-</a>{% else %}{% if forloop.counter == 2 %}<div class="news-side">{% endif %}<a href="{% pageurl news_item %}" class="news-mini">
-<div class="news-mini-img">{% if news_item.image.approved_for_publication %}{% image news_item.image fill-360x260 format-webp as photo %}<img src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="" loading="lazy">{% endif %}</div>
-<div><span class="kicker accent">{{ news_item.get_category_display }}</span><h3>{{ news_item.title }}</h3><time datetime="{{ news_item.published_date|date:'Y-m-d' }}">{{ news_item.published_date|date:"d/m/Y" }}</time></div>
-</a>{% if forloop.last %}</div>{% endif %}{% endif %}{% endfor %}</div>
-{% else %}<p>Próximamente, novedades del club.</p>{% endif %}
+<section class="front-current" id="actualidad" aria-labelledby="front-current-title">
+  <div class="front-wrap front-current-heading">
+    <h2 id="front-current-title">Actualidad</h2>
+    {% if navigation_sections.news %}<a href="{% pageurl navigation_sections.news %}">Ver todo {% include "club/partials/front_icon.html" with icon="arrow" %}</a>{% endif %}
+  </div>
+  <div class="front-wrap front-current-content">
+    {% if latest_news %}
+    <div class="current-feature" data-current-carousel aria-label="Noticias destacadas">
+      <div class="current-carousel">
+        <div class="current-track" id="current-track">
+          {% for news_item in latest_news %}
+          <article class="current-slide" data-current-slide{% if not forloop.first %} hidden{% endif %}>
+            <a href="{% pageurl news_item %}">
+              {% if news_item.image.approved_for_publication %}
+                {% image news_item.image max-1400x900 format-webp as photo %}
+                <img{% if photo.width < photo.height %} class="current-portrait"{% endif %} src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ news_item.image_alt }}" loading="lazy">
+              {% endif %}
+              <span class="current-tag">{{ news_item.get_category_display }}</span>
+              <div class="current-caption">
+                <h3>{{ news_item.title }}</h3>
+                {% include "club/partials/current_date.html" %}
+              </div>
+            </a>
+          </article>
+          {% endfor %}
+        </div>
+        {% if latest_news|length > 1 %}
+          <div class="current-carousel-controls" data-current-controls hidden role="group" aria-label="Controles de noticias destacadas">
+            <button type="button" data-current-prev aria-label="Noticia destacada anterior" aria-controls="current-track">{% include "club/partials/front_icon.html" with icon="prev" %}</button>
+            <button type="button" data-current-toggle aria-label="Pausar noticias destacadas" aria-controls="current-track">
+              <span data-current-pause>{% include "club/partials/front_icon.html" with icon="pause" %}</span>
+              <span data-current-play hidden>{% include "club/partials/front_icon.html" with icon="play" %}</span>
+            </button>
+            <button type="button" data-current-next aria-label="Noticia destacada siguiente" aria-controls="current-track">{% include "club/partials/front_icon.html" with icon="next" %}</button>
+          </div>
+          <div class="current-indicators" data-current-indicators hidden role="group" aria-label="Elegir noticia destacada">
+            {% for news_item in latest_news %}
+              <button type="button" aria-label="{{ news_item.title }}" aria-controls="current-track" aria-pressed="{{ forloop.first|yesno:'true,false' }}"><span aria-hidden="true"></span></button>
+            {% endfor %}
+          </div>
+          <span class="visually-hidden" data-current-status aria-live="polite"></span>
+        {% endif %}
+      </div>
+      {% if latest_news|length > 1 %}
+        <ul class="current-side" aria-label="Más noticias destacadas">
+          {% for news_item in latest_news %}
+            <li data-current-summary{% if forloop.first %} hidden{% endif %}>
+              <a href="{% pageurl news_item %}">
+                <div class="current-thumbnail">
+                  {% if news_item.image.approved_for_publication %}
+                    {% image news_item.image max-460x460 format-webp as photo %}
+                    <img src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="" loading="lazy">
+                  {% endif %}
+                </div>
+                <div class="current-side-copy">
+                  <span class="current-tag">{{ news_item.get_category_display }}</span>
+                  <h3>{{ news_item.title }}</h3>
+                  {% include "club/partials/current_date.html" %}
+                </div>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if latest_news or front_news_category %}
+      <div class="current-listing" id="actualidad-listado">
+        <nav class="current-filters" aria-label="Categorías de Actualidad">
+          <a href="{% pageurl page %}#actualidad-listado"{% if not front_news_category %} aria-current="true"{% endif %}>Todas</a>
+          {% for value, label in front_news_categories %}
+            <a href="{% pageurl page %}?categoria={{ value|urlencode }}#actualidad-listado"{% if value == front_news_category %} aria-current="true"{% endif %}>{{ label }}</a>
+          {% endfor %}
+        </nav>
+        {% if front_news_cards %}
+          <div class="current-grid">
+            {% for news_item in front_news_cards %}
+              <article class="current-card">
+                <a href="{% pageurl news_item %}">
+                  <div class="current-thumbnail">
+                    {% if news_item.image.approved_for_publication %}
+                      {% image news_item.image max-720x720 format-webp as photo %}
+                      <img src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="" loading="lazy">
+                    {% endif %}
+                  </div>
+                  <div class="current-card-copy">
+                    <span class="current-tag">{{ news_item.get_category_display }}</span>
+                    <h3>{{ news_item.title }}</h3>
+                    {% include "club/partials/current_date.html" %}
+                  </div>
+                </a>
+              </article>
+            {% endfor %}
+          </div>
+          {% if front_news_has_more and navigation_sections.news %}
+            <a class="current-more" href="{% pageurl navigation_sections.news %}{% if front_news_category %}?categoria={{ front_news_category|urlencode }}{% endif %}#noticias">
+              Más noticias {% include "club/partials/front_icon.html" with icon="arrow" %}
+            </a>
+          {% endif %}
+        {% else %}
+          <p class="current-empty">Todavía no hay noticias publicadas en esta categoría.</p>
+        {% endif %}
+      </div>
+    {% else %}
+      <p class="current-empty">Próximamente, novedades del club.</p>
+    {% endif %}
+  </div>
 </section>

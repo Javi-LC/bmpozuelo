@@ -1,22 +1,103 @@
-{% load static wagtailcore_tags wagtailimages_tags %}
-<div class="wrap mc">
-<div class="grid g-auto">
-<section class="card next-match">
-<span class="kicker match-kicker">PRÓXIMO PARTIDO{% if next_match.round_number %} · JORNADA {{ next_match.round_number }}{% endif %}</span>{% if next_match %}{% include "club/partials/match_teams.html" with match=next_match %}
-<p class="small">{{ next_match.starts_at|date:"l j \d\e F"|capfirst }} · {% if next_match.time_confirmed %}{{ next_match.starts_at|date:"H:i" }}{% else %}Horario por confirmar{% endif %}</p>
-<div class="countdown" data-countdown="{{ next_match.starts_at|date:'c' }}" data-time-confirmed="{{ next_match.time_confirmed|yesno:'1,0' }}" hidden aria-live="off">
-<div><b data-unit="days">0</b><span>días</span></div><div><b data-unit="hours">0</b><span>horas</span></div><div><b data-unit="minutes">0</b><span>min</span></div>
-</div>
-<div class="next-match-actions"><a class="btn btn-d" href="{% pageurl next_match %}">INFORMACIÓN DEL PARTIDO</a>{% if next_match.home_game and club_settings.tickets_url %}<a class="btn btn-a" href="{{ club_settings.tickets_url }}" rel="noopener noreferrer">ENTRADAS</a>{% endif %}</div>{% else %}<h2 class="osw">Calendario pendiente</h2>
-<p>El club publicará aquí las próximas jornadas.</p>{% endif %}</section>
-<section class="card">
-<span class="kicker match-kicker">ÚLTIMO RESULTADO</span>{% if last_result %}{% include "club/partials/match_teams.html" with match=last_result %}<a href="{% pageurl last_result %}" class="btn btn-o">VER RESULTADO</a>{% else %}<h2 class="osw status-title">Cada jornada cuenta</h2>
-<p>Los resultados confirmados por el club aparecerán aquí.</p>
-{% if navigation_sections.matches %}<a class="btn btn-o" href="{% pageurl navigation_sections.matches %}?vista=resultados">CONSULTAR JORNADAS</a>{% endif %}{% endif %}</section>
-<section class="dark">
-<span class="kicker">NUESTRO CLUB</span>
-<h2 class="osw status-title">Desde 2007, con identidad propia</h2>
-<p>Tres títulos de España, más de 300 deportistas y una afición que llena el pabellón.</p>{% if club_settings.membership_url %}<a class="btn btn-a" href="{{ club_settings.membership_url }}" rel="noopener noreferrer">HAZTE SOCIO</a>{% elif club_information %}<a class="btn btn-a" href="{% pageurl club_information %}">CONOCE EL CLUB</a>{% endif %}</section>
-</div>
-</div>
-<script src="{% static 'club/countdown.js' %}" defer></script>
+{% load wagtailcore_tags wagtailimages_tags %}
+<section class="matchday-board" id="partidos-portada" aria-label="Partidos del club">
+  {% if club_settings.crest.approved_for_publication %}
+    {% image club_settings.crest max-480x480 format-webp as watermark %}
+    <img class="matchday-watermark" src="{{ watermark.url }}" width="{{ watermark.width }}" height="{{ watermark.height }}" alt="" loading="lazy">
+  {% endif %}
+  <div class="front-wrap matchday-grid">
+    <div class="matchday-results">
+      <h2 class="matchday-heading">Último resultado</h2>
+      <div class="matchday-feature{% if not featured_match.image.approved_for_publication and not matchday_photo %} matchday-feature-no-photo{% endif %}">
+        {% if featured_match.image.approved_for_publication %}
+          {% image featured_match.image fill-470x360 format-webp as photo %}
+        {% elif matchday_photo %}
+          {% image matchday_photo fill-470x360 format-webp as photo %}
+        {% endif %}
+        {% if photo %}<img class="matchday-feature-photo" src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="" loading="lazy">{% endif %}
+        {% if featured_match %}
+          <a class="matchday-feature-content" href="{% pageurl featured_match %}">
+            {% if featured_match.status == 'played' %}
+              {% include "club/partials/match_teams.html" with match=featured_match %}
+            {% else %}
+              <span class="matchday-pending-label">Resultado pendiente</span>
+              {% include "club/partials/match_teams.html" with match=featured_match %}
+            {% endif %}
+            <span class="matchday-feature-meta">
+              <time datetime="{{ featured_match.starts_at|date:'Y-m-d' }}">{{ featured_match.starts_at|date:"j M Y" }}</time>
+              {% if featured_match.round_number %}<span>Jornada {{ featured_match.round_number }}</span>{% endif %}
+              {% if featured_match.competition %}<span>{{ featured_match.competition }}</span>{% endif %}
+            </span>
+          </a>
+        {% else %}
+          <div class="matchday-feature-content">
+            <p class="matchday-empty">Todavía no hay resultados confirmados.</p>
+          </div>
+        {% endif %}
+      </div>
+      {% if previous_matches or navigation_sections.matches %}
+        <div class="matchday-history">
+          <div class="matchday-subhead">
+            <h3>Partidos anteriores</h3>
+            {% if navigation_sections.matches %}
+              <a class="matchday-link" href="{% pageurl navigation_sections.matches %}?vista=resultados">Ver historial {% include "club/partials/front_icon.html" with icon="arrow" %}</a>
+            {% endif %}
+          </div>
+          {% if previous_matches %}
+            <ul class="matchday-list matchday-past">
+              {% for match in previous_matches %}
+                <li>
+                  <a href="{% pageurl match %}">
+                    <time datetime="{{ match.starts_at|date:'Y-m-d' }}">{{ match.starts_at|date:"j M Y" }}</time>
+                    <span class="matchday-opponent">{{ match.opponent }}</span>
+                    {% if match.status == 'played' %}
+                      <strong>{{ match.club_score }} – {{ match.opponent_score }}</strong>
+                    {% else %}
+                      <span class="matchday-pending">Resultado pendiente</span>
+                    {% endif %}
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="matchday-upcoming">
+      <h2 class="matchday-heading">Próximos encuentros</h2>
+      {% if upcoming_matches %}
+        <ul class="matchday-list matchday-fixtures">
+          {% for match in upcoming_matches %}
+            <li>
+              <a href="{% pageurl match %}">
+                <time class="matchday-date" datetime="{{ match.starts_at|date:'Y-m-d' }}">
+                  <span>{{ match.starts_at|date:"D" }}</span>
+                  <strong>{{ match.starts_at|date:"j" }}</strong>
+                  <span>{{ match.starts_at|date:"M" }}</span>
+                </time>
+                {% if match.opponent_badge.approved_for_publication %}
+                  {% image match.opponent_badge max-110x110 format-webp as rival %}
+                  <img class="matchday-badge" src="{{ rival.url }}" width="{{ rival.width }}" height="{{ rival.height }}" alt="" loading="lazy">
+                {% endif %}
+                <span class="matchday-fixture-detail">
+                  <strong class="matchday-opponent">{{ match.opponent }}</strong>
+                  {% if match.venue %}<span>{{ match.venue }}</span>{% endif %}
+                </span>
+                {% if match.time_confirmed %}
+                  <time class="matchday-hour" datetime="{{ match.starts_at|date:'c' }}">{{ match.starts_at|date:"H:i" }}</time>
+                {% else %}
+                  <span class="matchday-hour matchday-pending">Horario por confirmar</span>
+                {% endif %}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="matchday-empty">Calendario pendiente</p>
+      {% endif %}
+      {% if navigation_sections.matches %}
+        <a class="matchday-link matchday-calendar" href="{% pageurl navigation_sections.matches %}">Ver calendario {% include "club/partials/front_icon.html" with icon="arrow" %}</a>
+      {% endif %}
+    </div>
+  </div>
+</section>

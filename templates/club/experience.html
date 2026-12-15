@@ -1,0 +1,86 @@
+{% load static wagtailimages_tags %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Partido de demostración · BM Pozuelo</title>
+  <link rel="stylesheet" href="{% static 'club/experience.css' %}">
+  <script type="module" src="{% static 'club/experience.js' %}"></script>
+</head>
+<body {% if overlay %}class="overlay"{% endif %}>
+{% if not overlay %}
+<header>
+  <div class="brand">
+    {% if club_settings.crest.approved_for_publication %}
+      {% image club_settings.crest max-130x130 format-webp as crest %}
+      <img src="{{ crest.url }}" alt="">
+    {% endif %}
+    <strong>BM POZUELO</strong>
+  </div>
+  <nav aria-label="Panel de demostración">
+    <button data-state="prepartido">Prepartido</button>
+    <button data-state="directo">En directo</button>
+    <button data-state="victoria">Victoria</button>
+  </nav>
+  <button id="replay"><span aria-hidden="true">↻</span> Repetir entrada</button>
+</header>
+<main>
+  <section id="prepartido" hidden>
+    <div class="lights"></div>
+    <div class="fixture">
+      <p class="label">Día de partido</p>
+      <h1>Pozuelo <em>vs</em> Norte</h1>
+    </div>
+    <div class="ball">
+      <img src="{% static 'club/images/balon.webp' %}" alt="">
+      <canvas width="600" height="600" data-renderer="{% static 'club/pool-webgl.js' %}"
+              data-map="{% static 'club/images/panels.png' %}" hidden></canvas>
+    </div>
+    <div class="count">
+      <p>El partido comienza en</p>
+      <time id="countdown"></time>
+      <div>Horas <span>Minutos</span> Segundos</div>
+    </div>
+  </section>
+  <section id="victoria" hidden>
+    <div class="lights"></div>
+    <div class="podium">
+      <img src="{% static 'club/images/copa.webp' %}" alt="">
+      <img src="{% static 'club/images/oro.webp' %}" alt="">
+    </div>
+    <h1>¡Victoria!</h1>
+    <p class="label">Resultado final</p>
+    <div class="result">Pozuelo <strong>31 – 27</strong> Norte</div>
+  </section>
+  <section id="directo" hidden>
+    <div class="player" data-video="{{ video }}">
+      <div class="throw-court" aria-hidden="true">
+        <canvas class="spartan" width="600" height="600" data-module="{% static 'club/spartan.js' %}"
+                data-model="{% static 'club/espartano.bin' %}"></canvas>
+        <img src="{% static 'club/images/balon.webp' %}" alt="">
+      </div>
+      <b>{% if video %}Señal de YouTube{% else %}Reproductor de demostración{% endif %}</b>
+      <button id="play">{% if video %}Cargar vídeo y conectar con YouTube{% else %}▶ Reproducir simulación{% endif %}</button>
+      <button data-switch-keeper hidden></button>
+    </div>
+    <a href="?estado=directo&amp;marcador=1" target="_blank" rel="noopener">Abrir marcador para OBS ↗</a>
+  </section>
+  <div id="dust" aria-hidden="true"></div>
+  <div id="burst" aria-hidden="true"></div><div id="wipe" aria-hidden="true"></div>
+{% endif %}
+  <div id="score" hidden>
+    <span>Pozuelo</span><strong id="goals"></strong><span>Norte</span>
+    <small>Demo · <span id="period"></span> · <time id="clock"></time></small>
+  </div>
+{% if not overlay %}
+</main>
+<footer>
+  <span>Demo · Partido ficticio</span>
+  <button id="reset" hidden>Reiniciar celebración</button>
+  <button id="motion">Pausar efectos</button>
+</footer>
+{% endif %}
+</body>
+</html>

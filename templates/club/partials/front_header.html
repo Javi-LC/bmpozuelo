@@ -1,0 +1,51 @@
+{% load wagtailcore_tags wagtailimages_tags %}
+{% if navigation_sections.matches %}{% pageurl navigation_sections.matches as matches_url %}{% endif %}
+<div class="front-masthead" data-front-masthead>
+{% if club_settings.instagram_url or club_settings.facebook_url or club_settings.twitter_url or club_settings.youtube_url %}
+<div class="front-social">{% include "club/partials/social_icons.html" %}</div>
+{% endif %}
+<header class="front-header" data-front-header>
+  <div class="front-wrap front-header-inner">
+    <a class="front-logo" href="/" aria-label="{{ club_settings.club_name|default:'Balonmano Pozuelo de Calatrava' }}, inicio">
+      {% if club_settings.crest.approved_for_publication %}
+        {% image club_settings.crest max-160x160 format-webp as crest %}
+        <img src="{{ crest.url }}" width="{{ crest.width }}" height="{{ crest.height }}" alt="">
+      {% endif %}
+      <span aria-hidden="true"><span>Balonmano</span><strong>Pozuelo</strong><small>de Calatrava</small></span>
+    </a>
+    <button class="burger" id="burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mainnav">
+      {% include "club/partials/front_icon.html" with icon="menu" %}
+    </button>
+    <nav class="main" id="mainnav" aria-label="Principal">
+      {% if club_information %}<a href="{% pageurl club_information %}">Club</a>{% endif %}
+      {% if navigation_sections.teams %}<a href="{% pageurl navigation_sections.teams %}">Equipos</a>{% endif %}
+      {% if navigation_sections.matches %}<a href="{% pageurl navigation_sections.matches %}">Partidos</a>{% endif %}
+      {% if front_has_news %}<a href="#actualidad">Actualidad</a>{% elif navigation_sections.news %}<a href="{% pageurl navigation_sections.news %}">Actualidad</a>{% endif %}
+      {% if membership_information %}<a href="{% pageurl membership_information %}">Escuela</a>{% endif %}
+      {% if navigation_sections.sponsors %}<a href="{% pageurl navigation_sections.sponsors %}">Patrocinadores</a>{% endif %}
+      {% if shop_information %}<a href="{% pageurl shop_information %}">Tienda</a>{% endif %}
+      {% if club_settings.tickets_url or matches_url %}
+        <a class="nav-extra" href="{% if club_settings.tickets_url %}{{ club_settings.tickets_url }}{% else %}{{ matches_url }}#entradas{% endif %}" rel="noopener noreferrer">Entradas</a>
+      {% endif %}
+      {% if club_settings.membership_url %}<a class="nav-extra" href="{{ club_settings.membership_url }}" rel="noopener noreferrer">Hazte socio</a>{% endif %}
+    </nav>
+    <div class="front-header-actions">
+      {% if navigation_sections.news %}
+        <a class="front-tool" href="{% pageurl navigation_sections.news %}#news-q" aria-label="Buscar noticias">{% include "club/partials/front_icon.html" with icon="search" %}</a>
+      {% endif %}
+      {% if club_settings.membership_url %}
+        <a class="front-tool front-member" href="{{ club_settings.membership_url }}" rel="noopener noreferrer" aria-label="Hazte socio">{% include "club/partials/front_icon.html" with icon="member" %}</a>
+      {% endif %}
+      {% if shop_information and shop_demo_orders %}
+        <a class="front-tool cart-link" href="{% url 'shop:cart' %}" aria-label="Carrito{% if cart_count %}: {{ cart_count }} productos{% endif %}">
+          {% include "club/partials/front_icon.html" with icon="cart" %}
+          {% if cart_count %}<span class="cart-count">{{ cart_count }}</span>{% endif %}
+        </a>
+      {% endif %}
+      {% if club_settings.tickets_url or matches_url %}
+        <a class="front-button front-header-cta" href="{% if club_settings.tickets_url %}{{ club_settings.tickets_url }}{% else %}{{ matches_url }}#entradas{% endif %}" rel="noopener noreferrer">{% include "club/partials/front_icon.html" with icon="ticket" %} Entradas</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+</div>

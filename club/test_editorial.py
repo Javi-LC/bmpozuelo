@@ -75,7 +75,12 @@ class EditorialToolsTests(TestCase):
                     title=title, slug=slug, display_order=priority, body="<p>Texto</p>"
                 )
             )
-        self.assertContains(self.client.get("/"), "Nuestros equipos")
+        default_home = self.client.get("/")
+        self.assertContains(default_home, "Nuestros equipos")
+        self.assertLess(
+            default_home.content.index(b'id="front-current-title"'),
+            default_home.content.index(b"Calendario pendiente"),
+        )
         self.home.homepage_sections = [
             ("text", {"heading": "Aviso del club", "body": "<p>Texto del aviso</p>"}),
             ("news", None),
@@ -87,7 +92,8 @@ class EditorialToolsTests(TestCase):
         self.assertContains(response, "<p>Texto del aviso</p>", html=True)
         self.assertNotContains(response, "Nuestros equipos")
         self.assertLess(
-            response.content.index(b"Aviso del club"), response.content.index(b"Actualidad")
+            response.content.index(b"Aviso del club"),
+            response.content.index(b'id="front-current-title"'),
         )
         for route in ("/", "/noticias/"):
             content = self.client.get(route).content

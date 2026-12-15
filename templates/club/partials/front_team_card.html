@@ -1,0 +1,21 @@
+{% load wagtailcore_tags wagtailimages_tags %}
+<a class="front-team-card" href="{% pageurl destination %}">
+  {% if card.image.approved_for_publication and card.image.pk != club_settings.crest_id %}
+    {% image card.image max-1050x1400 format-webp as photo %}
+    <div class="front-team-media{% if card.crop %} front-team-media-{{ card.crop }}{% endif %}">
+      <img src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="" loading="lazy">
+    </div>
+  {% elif club_settings.crest.approved_for_publication %}
+    {% image club_settings.crest max-480x480 format-webp as crest %}
+    <div class="front-team-media front-team-media-emblem">
+      <img src="{{ crest.url }}" width="{{ crest.width }}" height="{{ crest.height }}" alt="" loading="lazy">
+    </div>
+  {% endif %}
+  <div class="front-team-caption">
+    <h3>{{ card.title }}</h3>
+    <div class="front-team-link-row">
+      <span>{{ card.cta }}</span>
+      <span class="front-team-arrow">{% include "club/partials/front_icon.html" with icon="arrow" %}</span>
+    </div>
+  </div>
+</a>

@@ -1,6 +1,6 @@
 # Privacidad y obligaciones para España
 
-Alcance revisado el 13 de diciembre de 2026. Web institucional con noticias, equipos, partidos, patrocinadores, escuela y catálogo. El circuito de pedido y pago simulado se limita a desarrollo y pruebas. Las altas de socios y la adquisición de entradas dependen de enlaces externos configurables. El reto de 7 metros no requiere cuenta y su marcador se pierde al recargar.
+Alcance revisado el 13 de diciembre de 2026. Web institucional con noticias, equipos, partidos, patrocinadores, escuela y catálogo. El circuito de pedido y pago simulado se limita a desarrollo y pruebas. Las altas de socios y la adquisición de entradas dependen de enlaces externos configurables. El reto de 7 metros no requiere cuenta. Al terminar una ronda, guarda el mes y la puntuación en el almacenamiento local del navegador para mostrar su ranking personal. El sitio no recibe esas puntuaciones y se pueden borrar con los datos del sitio en el navegador.
 
 Las fichas visibles de equipos sénior pueden contener nombre, dorsal, posición, retrato, Instagram, fecha y lugar de nacimiento, país, medidas y club de procedencia. HTML y API excluyen las fichas privadas, los equipos de formación y escuela y los menores identificados por su fecha de nacimiento. Revisar la mayoría de edad y justificar qué campos se publican, incluidos los casos sin fecha registrada.
 

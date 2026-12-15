@@ -1,40 +1,26 @@
-{% extends "base.html" %}{% load static wagtailcore_tags wagtailimages_tags %}{% block content %}
-
-<section class="hero dark">
-<picture class="hero-backdrop" aria-hidden="true">
-  <source media="(max-width: 600px)" srcset="{% static 'club/images/handball-court-mobile.webp' %}">
-  <img src="{% static 'club/images/handball-court.webp' %}" alt="" fetchpriority="high">
-</picture>
-<div class="wrap">
-{% if club_settings.crest.approved_for_publication %}
-{% image club_settings.crest max-300x300 format-webp as hero_crest %}
-<div class="hero-crest" aria-hidden="true">
-  <img src="{{ hero_crest.url }}" width="{{ hero_crest.width }}" height="{{ hero_crest.height }}" alt="">
-</div>
-{% endif %}
-<div class="txt">
-{% if page.season_label %}<span class="kicker tag">{{ page.season_label }}</span>{% endif %}
-<h1>{{ page.headline|default:page.title }}</h1>
-{% if page.introduction %}<p>{{ page.introduction }}</p>{% endif %}
-<div class="chips">{% if navigation_sections.teams %}<a class="btn btn-a" href="{% pageurl navigation_sections.teams %}">CONOCE A LAS ESPARTANAS</a>{% endif %}{% if navigation_sections.matches %}<a class="btn btn-o" href="{% pageurl navigation_sections.matches %}">CALENDARIO</a>{% endif %}</div>
-<a class="hero-challenge" href="#reto-7-metros" data-challenge-link hidden>Juega al reto de 7 metros <span aria-hidden="true">↓</span></a>
-</div>
-</div>
-</section>
-{% for section in page.homepage_sections %}{% include_block section %}{% endfor %}
+{% extends "base.html" %}{% load static wagtailcore_tags wagtailimages_tags %}{% block extra_head %}
+<link rel="stylesheet" href="{% static 'club/front.css' %}">
+<link rel="stylesheet" href="{% static 'club/current.css' %}">
+<link rel="stylesheet" href="{% static 'club/matchday.css' %}">
+<link rel="stylesheet" href="{% static 'club/front-teams.css' %}">
+<link rel="stylesheet" href="{% static 'club/front-shop.css' %}">
+<link rel="stylesheet" href="{% static 'club/front-history.css' %}">
+<link rel="stylesheet" href="{% static 'club/front-instagram.css' %}">
+<link rel="stylesheet" href="{% static 'club/front-throw.css' %}">
+<script src="{% static 'club/front.js' %}" defer></script>
+<script src="{% static 'club/current.js' %}" defer></script>
+{% endblock %}
+{% block site_header %}{% include "club/partials/front_header.html" %}{% endblock %}
+{% block content %}
+{% include "club/partials/front_hero.html" %}
+{% include "club/partials/front_news.html" %}
+{% for section in front_sections %}{% include_block section %}{% endfor %}
 {% include "club/partials/throw_challenge.html" %}
-<section class="ball-pool dark" id="piscina" aria-labelledby="pool-title" hidden>
-  <div class="wrap row">
-    <div>
-      <h2 class="h2" id="pool-title">Piscina de balones</h2>
-      <p>Empuja los balones o toca el dorado para lanzarlos todos.</p>
-    </div>
-    <button class="btn btn-a" type="button">Lanzar todos <span aria-hidden="true">↑</span></button>
-  </div>
+<section class="ball-pool dark" id="piscina" aria-label="Piscina de balones" hidden>
   <div class="pool-court">
     <span aria-hidden="true">POZUELO</span>
     <canvas aria-hidden="true" data-panels="{% static 'club/images/panels.png' %}" data-ball="{% static 'club/images/balon.webp' %}" data-gold="{% static 'club/images/oro.webp' %}"></canvas>
   </div>
 </section>
-<script type="module" data-renderer="{% static 'club/pool-webgl.js' %}" src="{% static 'club/ball-pool.js' %}"></script>
+<script type="module" data-renderer="{% static 'club/pool-webgl.js' %}" src="{% static 'club/front-pool.js' %}"></script>
 {% endblock %}

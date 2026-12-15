@@ -1,10 +1,28 @@
 {% load wagtailcore_tags wagtailimages_tags %}
-{% if shop_information %}<section class="home-shop dark">
-<div class="wrap sec">
-<div class="row section-heading">
-<div><span class="kicker accent">TIENDA OFICIAL</span><h2 class="h2">Viste de espartana</h2><p>Equipaciones 2026/27 con precio especial para socios y personalización con tu nombre y dorsal.</p></div>
-<a class="btn btn-a" href="{% pageurl shop_information %}">VER TODA LA TIENDA</a>
-</div>
-{% if shop_products %}<div class="grid g-auto product-grid">{% for product in shop_products %}{% include "club/partials/product_card.html" %}{% endfor %}</div>{% endif %}
-</div>
-</section>{% endif %}
+{% if shop_information %}
+<section class="front-shop" id="tienda-portada" aria-labelledby="front-shop-heading">
+  <div class="front-wrap front-shop-layout{% if not shop_showcase %} front-shop-empty{% endif %}">
+    <div class="front-shop-copy">
+      <p class="front-shop-kicker">Tienda oficial</p>
+      <h2 id="front-shop-heading"><span>Lleva</span> <span>nuestros</span> <span>colores</span></h2>
+    </div>
+
+    {% if shop_showcase %}
+      <div class="front-shop-products">
+        {% for card in shop_showcase %}
+          {% image card.product.image max-1050x750 format-webp as photo %}
+          <a class="front-shop-product{% if card.crop %} front-shop-product-{{ card.crop }}{% endif %}" href="{% pageurl card.product %}" aria-label="{{ card.product.title }}">
+            <span class="front-shop-garment">
+              <img src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="" loading="lazy">
+            </span>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <a class="front-shop-cta" href="{% pageurl shop_information %}">
+      Ir a la tienda {% include "club/partials/front_icon.html" with icon="arrow" %}
+    </a>
+  </div>
+</section>
+{% endif %}

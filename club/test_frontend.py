@@ -14,6 +14,7 @@ from .models import (
     ClubSettings,
     LegalPage,
     MatchPage,
+    NewsPage,
     ProductPage,
     PublicImage,
     PublicRosterMember,
@@ -88,6 +89,22 @@ class ImportedFrontendTests(TestCase):
         self.assertEqual(MatchPage.objects.exclude(club_score=None).count(), 0)
         self.assertContains(self.client.get("/partidos/"), "Horario por confirmar")
         self.assertContains(self.client.get("/partidos/?vista=resultados"), "Resultado pendiente")
+
+    def test_home_matchday_separates_the_latest_result_from_other_matches(self):
+        with patch("club.presentation.timezone.localdate", return_value=date(2026, 12, 15)):
+            pending = self.client.get("/")
+            self.assertContains(pending, "Resultado pendiente")
+            latest = pending.context["featured_match"]
+            MatchPage.objects.filter(pk=latest.pk).update(
+                status=MatchPage.Status.PLAYED, club_score=0, opponent_score=29
+            )
+            result = self.client.get("/")
+
+        self.assertContains(result, "0 – 29")
+        self.assertEqual(result.context["featured_match"].pk, latest.pk)
+        self.assertNotIn(latest.pk, [match.pk for match in result.context["previous_matches"]])
+        self.assertEqual(len(result.context["upcoming_matches"]), 3)
+        self.assertContains(result, "Horario por confirmar")
 
     def test_team_filter_and_news_filter_use_real_data(self):
         response = self.client.get("/equipos/?equipo=primer-equipo-masculino")
@@ -232,12 +249,19 @@ class ImportedFrontendTests(TestCase):
         response = self.client.get("/")
         self.assertNotContains(response, "Hazte socio")
         self.assertNotContains(response, "COMPRAR ENTRADAS")
+        self.assertContains(
+            response, 'class="front-button front-header-cta" href="/partidos/#entradas"'
+        )
+        self.assertContains(self.client.get("/partidos/"), 'id="entradas"')
         config = ClubSettings.for_site(Site.objects.get(is_default_site=True))
         config.membership_url = "https://example.org/socios"
         config.tickets_url = "https://example.org/entradas"
         config.save()
         response = self.client.get("/")
-        self.assertContains(response, "https://example.org/socios", count=4)
+        self.assertContains(response, "https://example.org/socios", count=3)
+        self.assertContains(
+            response, 'class="front-button front-header-cta" href="https://example.org/entradas"'
+        )
         match = MatchPage.objects.filter(home_game=True).earliest("starts_at")
         self.assertContains(self.client.get(match.url), "COMPRAR ENTRADAS")
         away = MatchPage.objects.filter(home_game=False).earliest("starts_at")
@@ -408,13 +432,36 @@ class ImportedFrontendTests(TestCase):
         self.assertContains(empty, "SIN RESULTADOS")
         self.assertContains(empty, "zzzzzz")
         with patch("club.presentation.NEWS_PER_PAGE", 1):
+            total = NewsPage.objects.live().public().count()
             first = self.client.get("/noticias/")
-            self.assertContains(first, "página 1 de 3")
+            self.assertContains(first, f"página 1 de {total}")
             self.assertContains(first, 'aria-current="page"')
             self.assertContains(first, "pagina=2")
             last = self.client.get("/noticias/?pagina=99")
-            self.assertContains(last, "página 3 de 3")
+            self.assertContains(last, f"página {total} de {total}")
             self.assertEqual(self.client.get("/noticias/?pagina=abc").status_code, 200)
+
+    def test_home_news_category_filters_the_grid_and_keeps_the_highlights(self):
+        response = self.client.get("/?categoria=competition")
+        self.assertContains(response, 'aria-current="true">Competición</a>')
+        self.assertEqual(
+            [story.slug for story in response.context["front_news_cards"]],
+            ["plata-femenino-rumbo-a-cartagena", "victoria-del-plata-femenino"],
+        )
+        self.assertEqual(
+            response.context["latest_news"][0].slug,
+            "espartanas-liga-guerreras-2026-27",
+        )
+        self.assertEqual(
+            [
+                story.slug
+                for story in self.client.get("/?categoria=events").context["front_news_cards"]
+            ],
+            ["una-cita-en-las-espartanas"],
+        )
+        self.assertEqual(
+            self.client.get("/?categoria=inexistente").context["front_news_category"], ""
+        )
 
     def test_legal_drafts_stay_unpublished_until_the_club_reviews_them(self):
         legal = LegalPage.objects.get(slug="cookies")

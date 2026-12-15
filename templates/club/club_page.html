@@ -30,7 +30,7 @@
 <div class="wrap">
 <div class="section-heading"><span class="kicker accent">LÍNEA TEMPORAL</span><h2 class="h2" id="history-title">Nuestra historia</h2></div>
 {% regroup milestones by year as years %}
-<ol class="vtimeline">{% for year in years %}<li class="vt-item{% for m in year.list %}{% if m.highlight %} vt-highlight{% endif %}{% endfor %}" data-reveal>
+<ol class="vtimeline">{% for year in years %}<li id="historia-{{ year.grouper|slugify }}" class="vt-item{% for m in year.list %}{% if m.highlight %} vt-highlight{% endif %}{% endfor %}" data-reveal>
 <div class="vt-year osw" aria-hidden="true">{{ year.grouper }}</div>
 <article class="vt-card">
 <h3 class="vt-card-year osw">{{ year.grouper }}</h3>

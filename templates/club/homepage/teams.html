@@ -1,12 +1,36 @@
 {% load wagtailcore_tags wagtailimages_tags %}
-<section class="wrap team-home sec">
-<div class="row section-heading">
-<div><span class="kicker accent">TEMPORADA 2026/27</span><h2 class="h2">Nuestros equipos</h2></div>
-{% if navigation_sections.teams %}<a href="{% pageurl navigation_sections.teams %}" class="osw underlined">TODOS LOS EQUIPOS</a>{% endif %}
-</div>
-<div class="grid g-auto team-tiles">{% for team in teams %}<a href="{% pageurl team %}" class="team-tile2{% if forloop.first %} team-tile2-lead{% endif %}">
-{% if team.image.approved_for_publication and team.image_id != club_settings.crest_id %}{% image team.image fill-900x700 format-webp as photo %}<img src="{{ photo.url }}" width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ team.image_alt }}" loading="lazy">
-{% else %}<span class="team-tile2-art" aria-hidden="true">{% if club_settings.crest.approved_for_publication %}{% image club_settings.crest max-400x400 format-webp as crest %}<img src="{{ crest.url }}" width="{{ crest.width }}" height="{{ crest.height }}" alt="">{% endif %}<b class="osw">{{ team.category }}</b></span>{% endif %}
-<div class="team-tile2-text"><span class="kicker">{{ team.competition|default:team.category }}</span><b class="osw">{{ team.title }}</b><span class="team-tile2-cta">Ver equipo <span aria-hidden="true">→</span></span></div>
-</a>{% empty %}<p>Las fichas de los equipos se publicarán desde el panel del club.</p>{% endfor %}</div>
+<section class="front-teams" id="nuestros-equipos" aria-labelledby="front-teams-title">
+  {% if club_settings.crest.approved_for_publication %}
+    {% image club_settings.crest max-480x480 format-webp as watermark %}
+    <img class="front-teams-watermark" src="{{ watermark.url }}" width="{{ watermark.width }}" height="{{ watermark.height }}" alt="" loading="lazy">
+  {% endif %}
+  <div class="front-wrap">
+    <div class="front-teams-header">
+      <h2 id="front-teams-title">Nuestros equipos</h2>
+      {% if navigation_sections.teams %}
+        <a class="front-teams-all" href="{% pageurl navigation_sections.teams %}">Todos los equipos {% include "club/partials/front_icon.html" with icon="arrow" %}</a>
+      {% endif %}
+    </div>
+
+    {% if front_teams or front_academy.page or membership_information %}
+      <div class="front-team-cards">
+        {% for card in front_teams %}
+          {% include "club/partials/front_team_card.html" with destination=card.page %}
+        {% endfor %}
+        {% if front_academy.page or membership_information %}
+          {% include "club/partials/front_team_card.html" with card=front_academy destination=front_academy.page|default:membership_information %}
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if teams %}
+      <ul class="front-teams-more">
+        {% for team in teams %}
+          <li><a href="{% pageurl team %}">{{ team.title }} {% include "club/partials/front_icon.html" with icon="arrow" %}</a></li>
+        {% endfor %}
+      </ul>
+    {% elif not front_teams and not front_academy.page and not membership_information %}
+      <p>Las fichas de los equipos se publicarán desde el panel del club.</p>
+    {% endif %}
+  </div>
 </section>

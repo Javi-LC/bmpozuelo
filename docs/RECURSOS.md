@@ -7,11 +7,12 @@ la navegación y los filtros funcionan también sin JavaScript. El script del fr
 controla el menú móvil y el reto de lanzamientos. Las fuentes Barlow y Oswald se sirven
 localmente con sus licencias OFL.
 
-La portada usa una escena ilustrativa de balonmano generada para la web. Las variantes
-WebP de `static/club/images/` se sirven localmente y el movimiento inicial respeta
-la preferencia de movimiento reducido. La imagen editorial de Wagtail se usa
-para la vista previa al compartir y sigue disponible en la API. El escudo de la cabecera
-se obtiene de los ajustes del club y solo se muestra si está aprobado en Wagtail.
+La fotografía de portada muestra a Sol Azcune en un lanzamiento. Procede de la
+página 79 de la Guía RFEBM 2026/27 y se carga con el importador de recursos del club.
+La composición recorta la foto en CSS y usa la imagen editorial de Wagtail si falta
+la fotografía o se retira su aprobación. Las noticias y el próximo partido se leen
+del CMS. La franja de titulares respeta la preferencia de movimiento reducido.
+El escudo se obtiene de los ajustes del club y se muestra si está aprobado en Wagtail.
 
 El reto de 7 metros es una simulación local. El marcador y la mejor ronda se mantienen
 en memoria durante la visita a la portada. El juego alterna entre las porteras visibles

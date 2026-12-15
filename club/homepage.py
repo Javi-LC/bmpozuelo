@@ -3,7 +3,7 @@ from wagtail import blocks
 from wagtail.images.blocks import ImageChooserBlock
 
 TEXT_FEATURES = ["h2", "h3", "bold", "italic", "ol", "ul", "link"]
-STANDARD_SECTIONS = ("matchday", "news", "teams", "roster", "shop", "history", "school", "social")
+STANDARD_SECTIONS = ("news", "matchday", "teams", "roster", "shop", "history", "school", "social")
 
 
 class InstagramPostBlock(blocks.StructBlock):

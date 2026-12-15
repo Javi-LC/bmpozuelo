@@ -1,0 +1,4 @@
+<time class="current-date" datetime="{{ news_item.published_date|date:'Y-m-d' }}">
+  {% include "club/partials/front_icon.html" with icon="calendar" %}
+  {{ news_item.published_date|date:"j M Y" }}
+</time>

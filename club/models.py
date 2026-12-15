@@ -250,6 +250,18 @@ class HomePage(Page):
         context["children"] = self.get_children().live().public().specific()
         from .presentation import homepage_context
 
+        sections = list(self.homepage_sections)
+        if [section.block_type for section in sections[:2]] == ["matchday", "news"]:
+            sections[0], sections[1] = sections[1], sections[0]
+        context["front_sections"] = sections
+        context["front_has_news"] = any(section.block_type == "news" for section in sections)
+        context["front_history"] = self.milestones.select_related("image").order_by(
+            "year",
+            models.Case(models.When(image__approved_for_publication=True, then=0), default=1),
+            "-highlight",
+            "sort_order",
+            "pk",
+        )
         context.update(homepage_context(request))
         return context
 
@@ -505,6 +517,8 @@ class NewsPage(EditorialPage):
         FIRST_TEAM = "first_team", "Primer equipo"
         ACADEMY = "academy", "Cantera"
         CLUB = "club", "Club"
+        COMPETITION = "competition", "Competición"
+        EVENTS = "events", "Eventos"
 
     category = models.CharField(
         "Categoría", max_length=20, choices=Category.choices, default="club"
@@ -980,6 +994,8 @@ class StoryMilestone(Orderable):
     page = ParentalKey(HomePage, on_delete=models.CASCADE, related_name="milestones")
     year = models.PositiveSmallIntegerField("Año")
     description = models.CharField("Hito", max_length=300)
+    timeline_title = models.CharField("Título breve para la portada", max_length=72, blank=True)
+    timeline_label = models.CharField("Etiqueta para la portada", max_length=24, blank=True)
     highlight = models.BooleanField(
         "Hito destacado", default=False, help_text="Se resalta en la línea temporal."
     )
@@ -994,6 +1010,8 @@ class StoryMilestone(Orderable):
     panels = [
         FieldPanel("year"),
         FieldPanel("description"),
+        FieldPanel("timeline_title"),
+        FieldPanel("timeline_label"),
         FieldPanel("highlight"),
         FieldPanel("image"),
     ]

@@ -1,0 +1,21 @@
+{% load wagtailcore_tags %}
+{% if latest_news %}
+<section class="front-news" aria-labelledby="front-news-title" data-front-news>
+  <div class="front-wrap front-news-inner">
+    <h2 id="front-news-title">Últimas noticias</h2>
+    <ul class="front-news-items" id="front-news-items">
+      {% for story in latest_news %}<li><a href="{% pageurl story %}">{{ story.title }}</a></li>{% endfor %}
+    </ul>
+    {% if latest_news|length > 1 %}
+      <div class="front-news-controls" data-front-news-controls hidden>
+        <button type="button" data-news-prev aria-label="Noticia anterior" aria-controls="front-news-items">{% include "club/partials/front_icon.html" with icon="prev" %}</button>
+        <button type="button" data-news-toggle aria-label="Pausar titulares" aria-controls="front-news-items">
+          <span data-news-pause>{% include "club/partials/front_icon.html" with icon="pause" %}</span>
+          <span data-news-play hidden>{% include "club/partials/front_icon.html" with icon="play" %}</span>
+        </button>
+        <button type="button" data-news-next aria-label="Noticia siguiente" aria-controls="front-news-items">{% include "club/partials/front_icon.html" with icon="next" %}</button>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}

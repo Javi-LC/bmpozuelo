@@ -40,6 +40,17 @@
       "url": "https://www.instagram.com/p/DX2M01miEYZ/"
     }
   ],
+  "news_from_instagram": [
+    {"post": "Dgmhn67RELb", "slug": "plata-global-tour-oman", "category": "club"},
+    {"post": "Dgca9X-Rjre", "slug": "plata-femenino-rumbo-a-cartagena", "category": "competition"},
+    {"post": "DgZqTYHooHI", "slug": "una-cita-en-las-espartanas", "category": "events"},
+    {
+      "post": "DgXI8rziP-_",
+      "slug": "victoria-del-plata-femenino",
+      "category": "competition",
+      "summary": "El club informó de la victoria de su equipo femenino de División de Honor Plata."
+    }
+  ],
   "images": {
     "club-poster": {
       "file": "images/club-poster.webp",
@@ -1429,34 +1440,46 @@
     {
       "year": 2007,
       "description": "Fundación del Club Balonmano Pozuelo de Calatrava.",
+      "timeline_title": "Los orígenes del club",
+      "timeline_label": "Orígenes",
       "highlight": true
     },
     {
       "year": 2015,
       "description": "Campeonas de España Cadete Femenino en Sagunto (Valencia).",
+      "timeline_title": "Campeonas de España cadete",
+      "timeline_label": "Primer título nacional",
       "highlight": true,
       "image": "hist-2015"
     },
     {
       "year": 2016,
       "description": "Ascenso del sénior femenino a División de Honor Plata: primera liga de categoría nacional.",
+      "timeline_title": "Salto a División de Honor Plata",
+      "timeline_label": "Ascenso",
       "highlight": false
     },
     {
       "year": 2017,
       "description": "Campeonas de España Juvenil Femenino en Zarautz (Guipúzcoa).",
+      "timeline_title": "Campeonas de España juvenil",
+      "timeline_label": "Palmarés",
       "highlight": true,
       "image": "hist-2017"
     },
     {
       "year": 2018,
       "description": "Primera edición de la Spartan Handball Cup.",
+      "timeline_title": "Nace la Spartan Handball Cup",
+      "timeline_label": "Torneo",
       "highlight": false,
       "image": "club-spartan"
     },
     {
       "year": 2021,
       "description": "Subcampeonas de España Juvenil Femenino en Torrevieja (Alicante).",
+      "timeline_title": "La cantera, subcampeona de España",
+      "timeline_label": "Palmarés",
       "highlight": false,
       "image": "hist-2021"
     },
@@ -1483,6 +1506,8 @@
     {
       "year": 2022,
       "description": "Campeonas de España Juvenil Femenino en Mislata (Valencia).",
+      "timeline_title": "Otro título de España juvenil",
+      "timeline_label": "Palmarés",
       "highlight": false,
       "image": "hist-2022"
     },
@@ -1494,12 +1519,16 @@
     {
       "year": 2023,
       "description": "Terceras de España Infantil Femenino en Lanzarote.",
+      "timeline_title": "Bronce nacional infantil",
+      "timeline_label": "Cantera",
       "highlight": false,
       "image": "hist-2023"
     },
     {
       "year": 2026,
       "description": "Campeonas de División de Honor Oro y ascenso a la Liga Guerreras Iberdrola: primer equipo femenino de la región que lo consigue.",
+      "timeline_title": "Ascenso a la Liga Guerreras Iberdrola",
+      "timeline_label": "Ascenso histórico",
       "highlight": true,
       "image": "club-ascenso-2026"
     }

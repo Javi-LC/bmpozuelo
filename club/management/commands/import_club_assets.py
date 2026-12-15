@@ -1,6 +1,6 @@
 import hashlib
 import json
-from datetime import datetime, time
+from datetime import date, datetime, time
 from pathlib import Path
 
 from django.conf import settings
@@ -9,6 +9,7 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
+from django.utils.html import format_html
 from wagtail.models import Collection, Site
 
 from club.models import (
@@ -153,6 +154,8 @@ class Command(BaseCommand):
                     page=home,
                     year=row["year"],
                     description=row["description"],
+                    timeline_title=row.get("timeline_title", ""),
+                    timeline_label=row.get("timeline_label", ""),
                     highlight=row.get("highlight", False),
                     image=images.get(row.get("image")),
                     sort_order=i,
@@ -375,12 +378,22 @@ class Command(BaseCommand):
             )
             self.save_page(match, options["publish"])
 
+        self.import_news(sections["news"], content, images, options["publish"])
+        self.stdout.write(
+            self.style.SUCCESS(
+                "Recursos importados. Se conservan ediciones existentes; no se "
+                "inventan horarios ni resultados."
+            )
+        )
+
+    def import_news(self, section, content, images, publish):
+        lead_slug = "espartanas-liga-guerreras-2026-27"
         for slug, title, category, image_key, summary, body in (
             (
-                "espartanas-liga-guerreras-2026-27",
+                lead_slug,
                 "Las Espartanas, en la Liga Guerreras Iberdrola",
                 "first_team",
-                "club-ascenso-2026",
+                "club-pina",
                 "Soliss Pozuelo de Calatrava afronta su primera temporada en la élite.",
                 "<p>La guía oficial de 2026/27 presenta al club manchego en la Liga "
                 "Guerreras Iberdrola. "
@@ -412,11 +425,11 @@ class Command(BaseCommand):
                 "actualizaciones con la organización municipal.</p>",
             ),
         ):
-            existing = NewsPage.objects.child_of(sections["news"]).filter(slug=slug).first()
+            existing = NewsPage.objects.child_of(section).filter(slug=slug).first()
             if existing:
-                self.replace_placeholder(existing, images, image_key, options["publish"])
+                self.replace_placeholder(existing, images, image_key, publish)
                 continue
-            news = sections["news"].add_child(
+            news = section.add_child(
                 instance=NewsPage(
                     title=title,
                     slug=slug,
@@ -425,17 +438,41 @@ class Command(BaseCommand):
                     image_alt=content["images"][image_key].get("alt", "Foto del club"),
                     summary=summary,
                     body=body,
-                    published_date=datetime(2026, 10, 14).date(),
+                    published_date=date(2026, 10, 14),
+                    display_order=1 if slug == lead_slug else None,
                     live=False,
                 )
             )
-            self.save_page(news, options["publish"])
-        self.stdout.write(
-            self.style.SUCCESS(
-                "Recursos importados. Se conservan ediciones existentes; no se "
-                "inventan horarios ni resultados."
+            self.save_page(news, publish)
+
+        posts = {
+            row["url"].rstrip("/").rsplit("/", 1)[-1]: row
+            for row in content.get("instagram_posts", [])
+        }
+        for row in content.get("news_from_instagram", []):
+            if NewsPage.objects.child_of(section).filter(slug=row["slug"]).exists():
+                continue
+            post = posts[row["post"]]
+            image = PublicImage.objects.filter(
+                rights_reference=f"INSTAGRAM-BMPOZUELO-{row['post']}",
+                approved_for_publication=True,
+            ).first()
+            news = section.add_child(
+                instance=NewsPage(
+                    title=post["title"],
+                    slug=row["slug"],
+                    category=row["category"],
+                    summary=row.get("summary", post.get("summary", "")),
+                    body=format_html(
+                        '<p><a href="{}">Publicación original del club</a></p>', post["url"]
+                    ),
+                    published_date=date.fromisoformat(post["published_on"]),
+                    image=image,
+                    image_alt=image.description if image else "",
+                    live=False,
+                )
             )
-        )
+            self.save_page(news, publish)
 
     def replace_placeholder(self, page, images, image_key, publish):
         """Cambia el escudo o cartel puestos de relleno por la foto definitiva."""
@@ -502,6 +539,11 @@ class Command(BaseCommand):
             if row.get("highlight") and hasattr(item, "highlight") and not item.highlight:
                 item.highlight = True
                 changed = True
+            if isinstance(item, StoryMilestone):
+                for field in ("timeline_title", "timeline_label"):
+                    if row.get(field) and not getattr(item, field):
+                        setattr(item, field, row[field])
+                        changed = True
             item.save()
         return changed
 

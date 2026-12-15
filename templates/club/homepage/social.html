@@ -1,47 +1,63 @@
 {% load static wagtailimages_tags %}
 {% if club_settings.instagram_url %}
-<section class="instagram-section sec" id="instagram" aria-labelledby="instagram-title">
-  <div class="wrap">
+<section class="instagram-section" id="instagram" aria-labelledby="instagram-title">
+  <div class="front-wrap">
     <div class="instagram-heading">
-      <h2 class="h2" id="instagram-title">El club en Instagram</h2>
-      <a class="instagram-profile" href="{{ club_settings.instagram_url }}" rel="noopener noreferrer">Ver perfil <span aria-hidden="true">↗</span></a>
+      <h2 id="instagram-title">{% include "club/partials/front_icon.html" with icon="instagram" %} El club en Instagram</h2>
+      <a class="instagram-profile" href="{{ club_settings.instagram_url }}" rel="noopener noreferrer">Seguir en Instagram <span aria-hidden="true">↗</span></a>
     </div>
     {% if instagram_page.object_list %}
-    <div class="instagram-controls" hidden>
-      <button type="button" class="instagram-arrow" data-instagram-scroll="-1" aria-controls="instagram-posts" aria-label="Desplazar publicaciones a la izquierda">←</button>
-      <button type="button" class="instagram-arrow" data-instagram-scroll="1" aria-controls="instagram-posts" aria-label="Desplazar publicaciones a la derecha">→</button>
-    </div>
-    <div class="instagram-grid" id="instagram-posts" tabindex="0" aria-label="Publicaciones de Instagram">
-      {% for post in instagram_page %}
-      {% with thumbnail=None %}
-      <article class="instagram-post">
-        {% if post.image.approved_for_publication %}
-          {% image post.image fill-600x750 format-webp as thumbnail %}
-        {% endif %}
-        <a class="instagram-post-link{% if thumbnail %} instagram-post-photo{% endif %}"
-           href="{{ post.url }}" rel="noopener noreferrer" data-instagram-link
-           {% if not post.title %}aria-label="Abrir publicación del {{ post.published_at|date:'j \d\e F \d\e Y' }} en Instagram"{% endif %}>
-          {% if thumbnail %}
-          <img class="instagram-thumb" src="{{ thumbnail.url }}" width="{{ thumbnail.width }}" height="{{ thumbnail.height }}"
-               alt="{{ post.image.description }}" loading="lazy">
-          {% endif %}
-          <div class="instagram-post-body">
-            <time datetime="{{ post.published_on|date:'Y-m-d' }}">{{ post.published_on|date:"j M Y" }}</time>
-            {% if post.title %}<h3>{{ post.title }}</h3>{% endif %}
-            {% if not thumbnail and post.summary %}<p>{{ post.summary }}</p>{% endif %}
-            <span class="instagram-open" aria-hidden="true">↗</span>
-          </div>
+    <div class="instagram-layout">
+      <div class="instagram-mosaic">
+        <div class="instagram-controls" hidden>
+          <button type="button" class="instagram-arrow" data-instagram-scroll="-1" aria-controls="instagram-posts" aria-label="Publicaciones anteriores">{% include "club/partials/front_icon.html" with icon="prev" %}</button>
+          <button type="button" class="instagram-arrow" data-instagram-scroll="1" aria-controls="instagram-posts" aria-label="Publicaciones siguientes">{% include "club/partials/front_icon.html" with icon="next" %}</button>
+        </div>
+        <div class="instagram-grid" id="instagram-posts" tabindex="0" aria-label="Publicaciones de Instagram">
+          {% for post in instagram_page %}
+          {% with thumbnail=None %}
+          <article class="instagram-post">
+            {% if post.image.approved_for_publication %}
+              {% image post.image fill-640x820 format-webp as thumbnail %}
+            {% endif %}
+            <a class="instagram-post-link{% if thumbnail %} instagram-post-photo{% endif %}"
+               href="{{ post.url }}" rel="noopener noreferrer" data-instagram-link
+               {% if not post.title %}aria-label="Abrir publicación del {{ post.published_on|date:'j \d\e F \d\e Y' }} en Instagram"{% endif %}>
+              {% if thumbnail %}
+                <img class="instagram-thumb" src="{{ thumbnail.url }}" width="{{ thumbnail.width }}" height="{{ thumbnail.height }}"
+                     alt="{{ post.image.description }}" loading="lazy">
+                {% if '/reel/' in post.url %}<span class="instagram-reel" aria-hidden="true">{% include "club/partials/front_icon.html" with icon="play" %}</span>{% endif %}
+              {% endif %}
+              <div class="instagram-post-body">
+                <time datetime="{{ post.published_on|date:'Y-m-d' }}">{{ post.published_on|date:"j M Y" }}</time>
+                {% if post.title %}<h3>{{ post.title }}</h3>{% endif %}
+                {% if not thumbnail and post.summary %}<p>{{ post.summary }}</p>{% endif %}
+              </div>
+            </a>
+          </article>
+          {% endwith %}
+          {% endfor %}
+        </div>
+      </div>
+      <div class="instagram-story" data-instagram-story role="group" aria-label="Publicaciones destacadas" hidden>
+        <a class="instagram-story-link" rel="noopener noreferrer">
+          <img alt="">
+          <span class="instagram-story-title"></span>
+          <span class="instagram-story-external" aria-hidden="true">↗</span>
         </a>
-      </article>
-      {% endwith %}
-      {% endfor %}
+        <div class="instagram-story-steps" aria-label="Elegir publicación destacada"></div>
+        <button type="button" class="instagram-story-toggle" aria-label="Pausar destacados" hidden>
+          <span data-pause-icon>{% include "club/partials/front_icon.html" with icon="pause" %}</span>
+          <span data-play-icon hidden>{% include "club/partials/front_icon.html" with icon="play" %}</span>
+        </button>
+      </div>
     </div>
     <div class="instagram-pagination">
       {% if instagram_page.has_previous %}<a href="?instagram_page={{ instagram_page.previous_page_number }}#instagram">Publicaciones anteriores</a>{% endif %}
       {% if instagram_page.has_next %}<a href="?instagram_page={{ instagram_page.next_page_number }}#instagram" data-instagram-more>Ver más publicaciones</a>{% endif %}
       <span data-instagram-status role="status"></span>
     </div>
-    <script type="module" src="{% static 'club/instagram-feed.js' %}"></script>
+    <script type="module" src="{% static 'club/front-instagram.js' %}"></script>
     {% endif %}
   </div>
 </section>

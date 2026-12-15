@@ -1,5 +1,18 @@
 # Integración del equipo de frontend
 
+## Experiencia de partido
+
+La demo aislada de partido está en `/experiencia/?estado=prepartido`. También admite
+`directo` y `victoria`. El rival, los tiempos y los goles son simulados. Para OBS,
+copiar el enlace «Abrir marcador para OBS» como fuente de navegador de 460 × 130 px.
+El parámetro `inicio` comparte el instante de inicio en segundos Unix entre dispositivos
+con hora sincronizada. El marcador simulado sigue activo aunque se muestre un vídeo real.
+
+La variable opcional `EXPERIENCIA_YOUTUBE_URL` admite enlaces HTTPS de vídeo de YouTube
+(watch, live, embed o youtu.be). El reproductor solo se conecta tras pulsar el botón.
+La demo recuerda la entrada de victoria durante 72 horas en localStorage bajo
+`bmpozuelo.experiencia.demo.victoria.v1`. Reiniciar reproduce la entrada y renueva el plazo.
+
 ## Arranque
 
 Clonar `main` y seguir el README. El comando `bootstrap_club` crea secciones vacías,

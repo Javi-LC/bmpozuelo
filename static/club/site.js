@@ -22,7 +22,8 @@
   navigation.addEventListener('click', event => {
     if (event.target.closest('a')) close();
   });
-  window.matchMedia('(min-width: 901px)').addEventListener('change', event => {
+  const desktop = button.closest('[data-front-header]') ? '(min-width: 1121px)' : '(min-width: 901px)';
+  window.matchMedia(desktop).addEventListener('change', event => {
     if (event.matches) close();
   });
 })();

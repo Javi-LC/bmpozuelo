@@ -228,22 +228,9 @@ async function start() {
   resize();
   if (location.hash === "#piscina") pool.scrollIntoView({behavior:"instant"});
   new ResizeObserver(resize).observe(canvas);
-  const button = pool.querySelector("button");
-  const hint = pool.querySelector("p");
-  const original = [button.innerHTML, hint.textContent];
-  function motion() {
-    if (reduced.matches) {
-      button.textContent = "Mezclar";
-      hint.textContent = "Encuentra el balÃ³n dorado y tÃ³calo para cambiarlo de sitio.";
-      resize();
-    } else {
-      button.innerHTML = original[0];
-      hint.textContent = original[1];
-    }
-  }
-  motion();
-  reduced.addEventListener("change", motion);
-  button.addEventListener("click", launch);
+  reduced.addEventListener("change", () => {
+    if (reduced.matches) resize();
+  });
   canvas.addEventListener("pointermove", push);
   canvas.addEventListener("pointerdown", push);
   let entered = false;
@@ -257,9 +244,9 @@ async function start() {
 }
 
 if (window.ResizeObserver && window.IntersectionObserver) {
-  // Only allocate the GPU resources near the end of the page.
-  const lazy = new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting) init();
+  // Prepare the pool as visitors approach the challenge or the footer.
+  const lazy = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) init();
   }, {rootMargin: "700px"});
   function init() {
     lazy.disconnect();
@@ -269,6 +256,8 @@ if (window.ResizeObserver && window.IntersectionObserver) {
   function checkLink() {
     if (location.hash === "#piscina") init();
   }
+  const challenge = document.getElementById("reto-7-metros");
+  if (challenge) lazy.observe(challenge);
   lazy.observe(document.querySelector("footer") || pool.parentElement);
   window.addEventListener("hashchange", checkLink);
   checkLink();

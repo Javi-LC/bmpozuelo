@@ -1,7 +1,7 @@
 from urllib.parse import urlencode
 
 from django.core.paginator import Paginator
-from django.db.models import F, Q
+from django.db.models import Case, F, Q, When
 from django.utils import timezone
 from wagtail.models import Page, Site
 
@@ -16,6 +16,7 @@ from .models import (
     MatchPage,
     NewsPage,
     ProductPage,
+    PublicImage,
     PublicRosterMember,
     SectionPage,
     SponsorPage,
@@ -23,6 +24,7 @@ from .models import (
 )
 
 NEWS_ORDER = (F("display_order").asc(nulls_last=True), "-published_date", "-pk")
+HOME_NEWS_LIMIT = 4
 
 
 def visible(model, request):
@@ -61,6 +63,13 @@ def site_context(request):
 
 
 FEATURED_TEAM = "primer-equipo-femenino"
+PRIMARY_TEAMS = (FEATURED_TEAM, "primer-equipo-masculino")
+ACADEMY_SLUG = "cantera-y-escuela"
+SHOP_SHOWCASE = {
+    "camiseta-primera-roja": ("ASSETS-20261014-product-primera-roja", "red"),
+    "camiseta-primera-blanca": ("ASSETS-20261014-product-primera-blanca", "white"),
+    "sudadera-oficial": ("ASSETS-20261014-product-sudadera", "black"),
+}
 
 
 def featured_roster(request):
@@ -77,7 +86,19 @@ def featured_roster(request):
 
 def homepage_context(request):
     today = timezone.localdate()
-    matches = visible(MatchPage, request).select_related("team", "opponent_badge")
+    matches = visible(MatchPage, request).select_related("team", "opponent_badge", "image")
+    upcoming_matches = list(
+        matches.filter(starts_at__date__gte=today, status=MatchPage.Status.SCHEDULED).order_by(
+            "starts_at", "pk"
+        )[:3]
+    )
+    past_matches = matches.filter(
+        Q(status=MatchPage.Status.PLAYED)
+        | Q(status=MatchPage.Status.SCHEDULED, starts_at__date__lt=today)
+    ).order_by("-starts_at", "-pk")
+    last_result = past_matches.filter(status=MatchPage.Status.PLAYED).first()
+    featured_match = last_result or past_matches.first()
+    previous_matches = past_matches.exclude(pk=featured_match.pk)[:2] if featured_match else []
     teams = visible(TeamPage, request)
     site = Site.find_for_request(request)
     instagram_page = None
@@ -100,22 +121,113 @@ def homepage_context(request):
         )
     roster = featured_roster(request)
     challenge_keepers = roster.filter(position__iregex=r"^(portera|portero|porter[ií]a)$")
+    front_teams, academy = homepage_team_cards(teams, roster)
+    news = visible(NewsPage, request).select_related("image").order_by(*NEWS_ORDER)
+    home_news = list(news[: 2 * HOME_NEWS_LIMIT])
+    latest_news = home_news[:HOME_NEWS_LIMIT]
+    category = request.GET.get("categoria", "")
+    if category not in NewsPage.Category.values:
+        category = ""
+    if category:
+        news_cards = list(news.filter(category=category)[: HOME_NEWS_LIMIT + 1])
+        has_more_news = len(news_cards) > HOME_NEWS_LIMIT
+    else:
+        # Show additional stories first and fill the row when the archive is small.
+        news_cards = home_news[HOME_NEWS_LIMIT:] + latest_news
+        has_more_news = len(home_news) > HOME_NEWS_LIMIT
     return {
-        "latest_news": visible(NewsPage, request).select_related("image").order_by(*NEWS_ORDER)[:4],
-        "shop_products": visible(ProductPage, request)
-        .exclude(kind=ProductPage.Kind.DONATION)
-        .select_related("image")
-        .order_by("path")[:4],
-        "teams": home_teams(teams),
+        "front_action_photo": PublicImage.objects.filter(
+            rights_reference="ASSETS-20261014-club-lanzamiento", approved_for_publication=True
+        ).first(),
+        "latest_news": latest_news,
+        "front_news_cards": news_cards[:HOME_NEWS_LIMIT],
+        "front_news_has_more": has_more_news,
+        "front_news_category": category,
+        "front_news_categories": [
+            (value, "Escuela" if value == NewsPage.Category.ACADEMY else label)
+            for value, label in NewsPage.Category.choices
+        ],
+        "shop_showcase": homepage_shop_showcase(request),
+        "teams": home_teams(teams).exclude(slug__in=(*PRIMARY_TEAMS, ACADEMY_SLUG)),
+        "front_teams": front_teams,
+        "front_academy": academy,
         "challenge_keepers": challenge_keepers,
         "featured_team": teams.filter(slug="primer-equipo-femenino").first(),
         "featured_roster": roster,
         "instagram_page": instagram_page,
-        "next_match": matches.filter(starts_at__date__gte=today, status="scheduled")
-        .order_by("starts_at")
-        .first(),
-        "last_result": matches.filter(status="played").order_by("-starts_at").first(),
+        "next_match": upcoming_matches[0] if upcoming_matches else None,
+        "upcoming_matches": upcoming_matches,
+        "featured_match": featured_match,
+        "previous_matches": previous_matches,
+        "matchday_photo": PublicImage.objects.filter(
+            rights_reference="ASSETS-20261014-club-aficion", approved_for_publication=True
+        ).first(),
     }
+
+
+def homepage_shop_showcase(request):
+    priority = Case(
+        *(When(slug=slug, then=index) for index, slug in enumerate(SHOP_SHOWCASE)),
+        default=len(SHOP_SHOWCASE),
+    )
+    products = (
+        visible(ProductPage, request)
+        .filter(kind=ProductPage.Kind.PHYSICAL, image__approved_for_publication=True)
+        .select_related("image")
+        .order_by(priority, "path")[:3]
+    )
+    cards = []
+    for product in products:
+        reference, crop = SHOP_SHOWCASE.get(product.slug, ("", ""))
+        cards.append(
+            {
+                "product": product,
+                "crop": crop if product.image.rights_reference == reference else "",
+            }
+        )
+    return cards
+
+
+def homepage_team_cards(teams, roster):
+    pages = {
+        team.slug: team
+        for team in teams.filter(slug__in=(*PRIMARY_TEAMS, ACADEMY_SLUG)).select_related("image")
+    }
+    portraits = {
+        image.rights_reference: image
+        for image in PublicImage.objects.filter(
+            approved_for_publication=True,
+            rights_reference__in=(
+                "INSTAGRAM-BMPOZUELO-DgZqTYHooHI",
+                "ASSETS-20261014-club-campus",
+            ),
+        ).order_by("-pk")
+    }
+    player = roster.filter(portrait__rights_reference="ASSETS-20261014-player-7").first()
+    media = (
+        (player.portrait if player else None, "women"),
+        (portraits.get("INSTAGRAM-BMPOZUELO-DgZqTYHooHI"), "men"),
+    )
+    cards = []
+    for slug, (portrait, crop) in zip(PRIMARY_TEAMS, media, strict=True):
+        if team := pages.get(slug):
+            cards.append(
+                {
+                    "page": team,
+                    "title": team.title,
+                    "image": portrait or team.image,
+                    "crop": crop if portrait else "",
+                    "cta": "Ver plantilla" if team.public_roster.exists() else "Ver equipo",
+                }
+            )
+    academy = {
+        "page": pages.get(ACADEMY_SLUG),
+        "title": "Cantera y escuela",
+        "image": portraits.get("ASSETS-20261014-club-campus"),
+        "crop": "group",
+        "cta": "Conocer equipos",
+    }
+    return cards, academy
 
 
 def home_teams(teams):
