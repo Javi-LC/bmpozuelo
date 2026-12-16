@@ -9,7 +9,9 @@ localmente con sus licencias OFL.
 
 La fotografía de portada muestra a Sol Azcune en un lanzamiento. Procede de la
 página 79 de la Guía RFEBM 2026/27 y se carga con el importador de recursos del club.
-La composición recorta la foto en CSS y usa la imagen editorial de Wagtail si falta
+La silueta se recorta con la máscara `static/club/images/hero-player-mask.webp`, de borde
+suave y con las proporciones de la foto (510 × 600). Si se cambia la foto, hay que generar otra máscara.
+La composición usa la imagen editorial de Wagtail si falta
 la fotografía o se retira su aprobación. Las noticias y el próximo partido se leen
 del CMS. La franja de titulares respeta la preferencia de movimiento reducido.
 El escudo se obtiene de los ajustes del club y se muestra si está aprobado en Wagtail.
