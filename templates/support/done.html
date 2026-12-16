@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load static wagtailcore_tags %}
+{% block title %}Solicitud enviada{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'club/front-forms.css' %}">{% endblock %}
+{% block content %}
+<section class="dark"><div class="wrap page-heading support-done">
+<span class="kicker accent">{% if sponsorship %}Propuesta enviada{% else %}Solicitud enviada{% endif %}</span>
+<h1 class="h2">¡Gracias por apoyar al club!</h1>
+<p>{% if sponsorship %}Hemos recibido tu propuesta de patrocinio.{% else %}Hemos recibido tu solicitud de socio.{% endif %} El club se pondrá en contacto contigo con los datos que nos has facilitado.</p>
+<div class="chips"><a class="btn btn-a" href="/">Volver a la portada</a>{% if navigation_sections.matches %}<a class="btn btn-o" href="{% pageurl navigation_sections.matches %}">Ver próximos partidos</a>{% endif %}</div>
+</div></section>
+{% endblock %}

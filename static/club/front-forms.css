@@ -1,0 +1,306 @@
+/* Formularios de socios y patrocinio */
+.support-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+  align-items: start;
+  gap: clamp(22px, 2.6vw, 52px);
+}
+
+.support-form,
+.support-aside {
+  padding: clamp(22px, 2.5vw, 46px);
+  border-radius: 18px;
+}
+
+.support-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  border: 1px solid #e1e1e7;
+  border-top: 4px solid var(--front-red);
+  background: #fff;
+  box-shadow: 0 14px 40px #0a0a0e12;
+}
+
+.support-form h2,
+.support-aside h2 {
+  margin: 0;
+  font: italic 700 clamp(26px, 2.1vw, 40px)/1.05 var(--front-display);
+  text-transform: uppercase;
+}
+
+.support-form p {
+  margin: 0;
+}
+
+.support-form-head p {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.support-required {
+  color: #c20017;
+}
+
+.support-optional {
+  color: var(--muted);
+  font-size: .88em;
+  font-weight: 400;
+}
+
+.support-form .field-row {
+  align-items: start;
+  gap: 18px;
+}
+
+.support-form :is(.field input:not([type='checkbox']), .field textarea) {
+  min-height: 50px;
+  border-color: #85858f;
+  background: #fafafc;
+}
+
+.support-form .field textarea {
+  resize: vertical;
+}
+
+.support-form .field :is(input, textarea):focus-visible {
+  outline: 3px solid #111114;
+  outline-offset: 2px;
+}
+
+.support-form .has-error :is(input, textarea) {
+  border-color: #b00020;
+  background: #fff6f7;
+}
+
+.support-form .field-check input {
+  width: 22px;
+  height: 22px;
+  accent-color: #c20017;
+}
+
+.support-choices {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.support-choices legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.support-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.support-options label {
+  position: relative;
+  cursor: pointer;
+}
+
+.support-options input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.support-options span {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 9px 18px;
+  border: 1.5px solid #85858f;
+  border-radius: 10px;
+  font-weight: 600;
+  transition: background .2s, border-color .2s, color .2s;
+}
+
+.support-options label:hover span {
+  border-color: var(--front-red);
+}
+
+.support-options input:checked + span {
+  border-color: #c20017;
+  background: #c20017;
+  color: #fff;
+}
+
+.support-options input:focus-visible + span {
+  outline: 3px solid #111114;
+  outline-offset: 2px;
+}
+
+.support-privacy {
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #f3f3f7;
+  color: #44444e;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.support-privacy h3 {
+  margin: 0 0 5px;
+  color: #111114;
+  font: 700 16px/1.2 var(--front-display);
+}
+
+.support-privacy a {
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.support-trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.support-form > .btn {
+  align-self: flex-start;
+}
+
+.support-form .btn svg {
+  width: 1.3em;
+}
+
+.support-aside {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  border-bottom: 0;
+}
+
+.support-aside .rich-content h2 {
+  margin: 0 0 16px;
+  color: #fff;
+}
+
+.support-aside .rich-content ul {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.support-aside .rich-content li {
+  margin: 0;
+  padding: 12px 0;
+  border-top: 1px solid #ffffff2b;
+}
+
+.support-steps {
+  display: grid;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  counter-reset: paso;
+  list-style: none;
+}
+
+.support-steps li {
+  position: relative;
+  min-height: 44px;
+  padding-left: 60px;
+  counter-increment: paso;
+}
+
+.support-steps li::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  background: linear-gradient(165deg, #f70b1c, #b4000b);
+  clip-path: polygon(20% 0, 100% 0, 80% 100%, 0 100%);
+  font: italic 700 20px/1 var(--front-display);
+  content: counter(paso);
+}
+
+.support-steps b,
+.support-steps span {
+  display: block;
+}
+
+.support-steps b {
+  font: 700 19px/1.25 var(--front-display);
+}
+
+.support-steps span,
+.support-note {
+  color: #d6d6df;
+  line-height: 1.5;
+}
+
+.support-note {
+  margin: 0;
+}
+
+.support-note a {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.support-contact {
+  display: grid;
+  gap: 4px;
+  padding-top: 20px;
+  border-top: 1px solid #ffffff38;
+}
+
+.support-contact h3 {
+  margin: 0 0 4px;
+  font: 700 18px/1.2 var(--front-display);
+}
+
+.support-contact a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 38px;
+  overflow-wrap: anywhere;
+}
+
+.support-contact svg {
+  flex: none;
+  width: 20px;
+  color: #ff4454;
+}
+
+.support-done {
+  min-height: 46vh;
+  justify-content: center;
+}
+
+@media (max-width: 900px) {
+  .support-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .support-aside {
+    position: relative;
+    top: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .support-form > .btn,
+  .support-options label {
+    width: 100%;
+  }
+}

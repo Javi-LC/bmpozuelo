@@ -33,6 +33,7 @@ urlpatterns = [
     path("media/images/<path:file_path>", public_image, name="public_image"),
     path("admin/", include(wagtailadmin_urls)),
     path("carrito/", include("shop.urls")),
+    path("", include("support.urls")),
     path("calendario/partidos.ics", team_calendar, name="team_calendar"),
     path("calendario/partido/<int:pk>.ics", match_calendar, name="match_calendar"),
 ]

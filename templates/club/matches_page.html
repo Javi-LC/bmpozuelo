@@ -44,7 +44,7 @@
 <h3 class="osw" id="match-tickets-title">Entradas</h3>
 <p>Acompaña a Las Espartanas en cada jornada. En casa, tu apoyo cuenta.</p>
 {% if club_settings.tickets_url %}<a class="btn btn-a" href="{{ club_settings.tickets_url }}" rel="noopener noreferrer">COMPRAR ENTRADAS</a>{% else %}<p>Enlace de venta pendiente de publicar.</p>{% endif %}
-{% if club_settings.membership_url %}<a class="btn btn-o" href="{{ club_settings.membership_url }}" rel="noopener noreferrer">HAZTE SOCIO</a>{% endif %}
+<a class="btn btn-o" href="{{ membership_href }}" rel="noopener noreferrer">HAZTE SOCIO</a>
 {% if navigation_sections.teams %}<a class="btn btn-o" href="{% pageurl navigation_sections.teams %}">CONOCE A LA PLANTILLA</a>{% endif %}
 </section>
 </aside>

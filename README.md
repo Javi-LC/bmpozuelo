@@ -12,7 +12,7 @@ A responsive website and editorial CMS built for a handball club in Pozuelo de C
 
 [![Desktop homepage showing the demo introduction, handball hero image and fixture cards](docs/portfolio/home-desktop.webp)](docs/portfolio/home-desktop.webp)
 
-The public site connects news, teams, fixture details, results and club information. The school section provides practical information and downloads. News has search and filters, matches have a subscribable calendar, and the homepage includes a five-shot challenge. The shop supports a local order and payment demonstration. Production serves the catalogue with ordering disabled. Real payments, native membership and online registration require separate work.
+The public site connects news, teams, fixture details, results and club information. The school section provides practical information and downloads. News has search and filters, matches have a subscribable calendar, and the homepage includes a five-shot challenge. The shop supports a local order and payment demonstration. Production serves the catalogue with ordering disabled. Membership and sponsorship forms collect contact requests for the club to follow up from the CMS. Real payments and online registration require separate work.
 
 | Tablet | Mobile |
 | --- | --- |

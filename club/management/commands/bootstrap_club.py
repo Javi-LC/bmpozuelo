@@ -99,6 +99,22 @@ class Command(BaseCommand):
                 codename__in=("view_order", "change_order", "change_shopsettings"),
             ),
         )
+        support_group, _ = Group.objects.get_or_create(name="Socios y patrocinio")
+        support_group.permissions.add(
+            access_admin,
+            *Permission.objects.filter(
+                content_type__app_label="support",
+                codename__in=(
+                    "view_membershiprequest",
+                    "change_membershiprequest",
+                    "delete_membershiprequest",
+                    "view_sponsorshiprequest",
+                    "change_sponsorshiprequest",
+                    "delete_sponsorshiprequest",
+                    "change_supportsettings",
+                ),
+            ),
+        )
         self.stdout.write(
             self.style.SUCCESS(
                 "Base creada. Textos legales en borrador. Asigna grupos a cuentas individuales."

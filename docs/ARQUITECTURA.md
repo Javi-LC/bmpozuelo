@@ -52,6 +52,7 @@ administrativo protegido, la configuración no se considera lista para publicaci
 | `SponsorPage` | Información, logo y URL | Sección patrocinadores |
 | `ProductPage` | Ficha, galería, variantes, precios y guía de tallas | Hija de la página de tienda |
 | `ShopSettings`, `Order`, `OrderLine` | Ajustes y pedidos del circuito simulado | Módulo `shop/`. El perfil de producción desactiva los pedidos |
+| `SupportSettings`, `MembershipRequest`, `SponsorshipRequest` | Ajustes y solicitudes de contacto | Módulo `support/`. Fuera de la API; permisos propios en el panel |
 | `PublicImage` | Activo público, crédito y referencia de derechos | Original privado; rendiciones verificadas |
 | `ClubSettings` | Identidad legal y contactos públicos | Ajustes del sitio |
 

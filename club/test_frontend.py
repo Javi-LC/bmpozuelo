@@ -247,7 +247,7 @@ class ImportedFrontendTests(TestCase):
 
     def test_cluber_links_only_appear_when_configured(self):
         response = self.client.get("/")
-        self.assertNotContains(response, "Hazte socio")
+        self.assertContains(response, 'href="/hazte-socio/"')
         self.assertNotContains(response, "COMPRAR ENTRADAS")
         self.assertContains(
             response, 'class="front-button front-header-cta" href="/partidos/#entradas"'
@@ -258,7 +258,8 @@ class ImportedFrontendTests(TestCase):
         config.tickets_url = "https://example.org/entradas"
         config.save()
         response = self.client.get("/")
-        self.assertContains(response, "https://example.org/socios", count=3)
+        self.assertContains(response, "https://example.org/socios", count=4)
+        self.assertNotContains(response, 'href="/hazte-socio/"')
         self.assertContains(
             response, 'class="front-button front-header-cta" href="https://example.org/entradas"'
         )

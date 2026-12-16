@@ -1,0 +1,14 @@
+{% extends "support/form_page.html" %}{% load static wagtailcore_tags %}
+{% block title %}Patrocina al club{% endblock %}
+{% block crumb %}{% if navigation_sections.sponsors %}<a href="{% pageurl navigation_sections.sponsors %}">Patrocinadores</a> / {% endif %}Patrocinar{% endblock %}
+{% block heading %}<span class="kicker accent">Tu marca con las Espartanas</span><h1 class="h2">Patrocina al club</h1><p>Cuéntanos quién eres y qué te interesa. El club te contactará para preparar una propuesta.</p>{% endblock %}
+{% block form_title %}Cuéntanos tu idea{% endblock %}
+{% block fields %}
+<div class="field-row">{% include "support/partials/field.html" with field=form.company %}{% include "support/partials/field.html" with field=form.full_name %}</div>
+<div class="field-row">{% include "support/partials/field.html" with field=form.email %}{% include "support/partials/field.html" with field=form.phone %}</div>
+{% include "support/partials/choices.html" with field=form.interest %}
+{% include "support/partials/field.html" with field=form.message %}
+{% endblock %}
+{% block submit %}Enviar propuesta{% endblock %}
+{% block aside %}{% if navigation_sections.sponsors.body %}<div class="rich-content">{{ navigation_sections.sponsors.body|richtext }}</div>{% else %}<h2>Colabora con el club</h2>{% endif %}
+<a class="btn btn-o" href="{% static 'club/documents/dosier-patrocinio-2026-2027.pdf' %}">Descargar dosier (PDF)</a>{% endblock %}

@@ -19,8 +19,8 @@
 <div class="sponsor-join-actions card">
 <span class="kicker accent">DOSIER 2026/27</span>
 <p>Todas las propuestas, el impacto del club en redes y prensa y lo que consigue tu marca.</p>
-<a class="btn btn-a" href="{% static 'club/documents/dosier-patrocinio-2026-2027.pdf' %}">DESCARGAR DOSIER (PDF)</a>
-{% if club_settings.contact_email %}<a class="btn btn-o" href="mailto:{{ club_settings.contact_email }}?subject=Patrocinio">ESCRIBIR AL CLUB</a>{% endif %}
+<a class="btn btn-a" href="{% url 'support:sponsorship' %}">QUIERO PATROCINAR</a>
+<a class="btn btn-o" href="{% static 'club/documents/dosier-patrocinio-2026-2027.pdf' %}">DESCARGAR DOSIER (PDF)</a>
 {% if club_settings.contact_phone %}<a class="osw underlined" href="tel:{{ club_settings.contact_phone|cut:' ' }}">{{ club_settings.contact_phone }}</a>{% endif %}
 </div>
 </div>

@@ -2,6 +2,7 @@ from urllib.parse import urlencode
 
 from django.core.paginator import Paginator
 from django.db.models import Case, F, Q, When
+from django.urls import reverse
 from django.utils import timezone
 from wagtail.models import Page, Site
 
@@ -49,8 +50,10 @@ def site_context(request):
     pages = visible(SectionPage, request)
     info = visible(InfoPage, request)
     home = visible(HomePage, request).first()
+    club_settings = ClubSettings.for_site(site)
     return {
-        "club_settings": ClubSettings.for_site(site),
+        "club_settings": club_settings,
+        "membership_href": club_settings.membership_url or reverse("support:membership"),
         "club_home": home,
         "navigation_sections": {p.section: p for p in pages},
         "club_information": info.filter(purpose="club").first(),

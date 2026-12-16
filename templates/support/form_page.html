@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% load static wagtailcore_tags %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'club/front-forms.css' %}">{% endblock %}
+{% block content %}
+<section class="dark"><div class="wrap page-heading">
+<div class="crumb"><a href="/">Inicio</a> / {% block crumb %}{% endblock %}</div>
+{% block heading %}{% endblock %}
+</div></section>
+<section class="wrap sec support-layout">
+{% if form %}
+<form method="post" class="support-form" novalidate aria-labelledby="support-form-title">{% csrf_token %}
+<div class="support-form-head"><h2 id="support-form-title">{% block form_title %}{% endblock %}</h2><p>Los campos con <span class="support-required">*</span> son obligatorios.</p></div>
+{% if form.errors %}<div class="form-errors" role="alert">Revisa el formulario.{{ form.non_field_errors }}{% for error in form.started.errors %} {{ error }}{% endfor %}</div>{% endif %}
+{% block fields %}{% endblock %}
+<div class="support-trap" aria-hidden="true">{{ form.website.label_tag }}{{ form.website }}</div>{{ form.started }}
+<div class="support-privacy">
+<h3>Protección de datos</h3>
+{% firstof club_settings.privacy_email club_settings.contact_email as rights_email %}
+<p><b>Responsable:</b> {{ club_settings.legal_name|default:club_settings.club_name }}. <b>Finalidad:</b> atender tu solicitud y contactar contigo. <b>Base:</b> las gestiones previas que nos pides. <b>Destinatarios:</b> no se ceden a terceros, salvo obligación legal. <b>Conservación:</b> 12 meses como máximo.{% if rights_email %} <b>Derechos:</b> acceso, rectificación, supresión y otros, escribiendo a <a href="mailto:{{ rights_email }}">{{ rights_email }}</a>.{% endif %}{% for legal in legal_pages %}{% if legal.kind == "privacy" %} <a href="{% pageurl legal %}">Más información</a>.{% endif %}{% endfor %}</p>
+</div>
+{% if form.adult %}{% include "support/partials/check.html" with field=form.adult %}{% endif %}
+{% include "support/partials/check.html" with field=form.privacy %}
+<button class="btn btn-a" type="submit">{% block submit %}Enviar{% endblock %} {% include "club/partials/front_icon.html" with icon="arrow" %}</button>
+</form>
+{% else %}
+<div class="support-form"><h2>Habla con el club</h2>
+<p>El formulario no está disponible en este momento.{% if club_settings.contact_email or club_settings.contact_phone %} Escríbenos o llámanos y te atendemos directamente.{% endif %}</p>
+<div class="chips">{% if club_settings.contact_email %}<a class="btn btn-a" href="mailto:{{ club_settings.contact_email }}">Escribir al club</a>{% endif %}{% if club_settings.contact_phone %}<a class="btn btn-d" href="tel:{{ club_settings.contact_phone|cut:' ' }}">{{ club_settings.contact_phone }}</a>{% endif %}</div></div>
+{% endif %}
+<aside class="support-aside dark">{% block aside %}{% endblock %}
+{% if club_settings.contact_email or club_settings.contact_phone %}<div class="support-contact"><h3>¿Prefieres hablar?</h3>
+{% if club_settings.contact_phone %}<a href="tel:{{ club_settings.contact_phone|cut:' ' }}">{% include "club/partials/front_icon.html" with icon="phone" %}{{ club_settings.contact_phone }}</a>{% endif %}
+{% if club_settings.contact_email %}<a href="mailto:{{ club_settings.contact_email }}">{% include "club/partials/front_icon.html" with icon="mail" %}{{ club_settings.contact_email }}</a>{% endif %}</div>{% endif %}
+</aside>
+</section>
+{% endblock %}

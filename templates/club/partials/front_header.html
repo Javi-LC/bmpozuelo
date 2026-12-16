@@ -27,14 +27,14 @@
       {% if club_settings.tickets_url or matches_url %}
         <a class="nav-extra" href="{% if club_settings.tickets_url %}{{ club_settings.tickets_url }}{% else %}{{ matches_url }}#entradas{% endif %}" rel="noopener noreferrer">Entradas</a>
       {% endif %}
-      {% if club_settings.membership_url %}<a class="nav-extra" href="{{ club_settings.membership_url }}" rel="noopener noreferrer">Hazte socio</a>{% endif %}
+      {% if membership_href %}<a class="nav-extra" href="{{ membership_href }}" rel="noopener noreferrer">Hazte socio</a>{% endif %}
     </nav>
     <div class="front-header-actions">
       {% if navigation_sections.news %}
         <a class="front-tool" href="{% pageurl navigation_sections.news %}#news-q" aria-label="Buscar noticias">{% include "club/partials/front_icon.html" with icon="search" %}</a>
       {% endif %}
-      {% if club_settings.membership_url %}
-        <a class="front-tool front-member" href="{{ club_settings.membership_url }}" rel="noopener noreferrer" aria-label="Hazte socio">{% include "club/partials/front_icon.html" with icon="member" %}</a>
+      {% if membership_href %}
+        <a class="front-tool front-member" href="{{ membership_href }}" rel="noopener noreferrer" aria-label="Hazte socio">{% include "club/partials/front_icon.html" with icon="member" %}</a>
       {% endif %}
       {% if shop_information and shop_demo_orders %}
         <a class="front-tool cart-link" href="{% url 'shop:cart' %}" aria-label="Carrito{% if cart_count %}: {{ cart_count }} productos{% endif %}">

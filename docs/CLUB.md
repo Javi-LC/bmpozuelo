@@ -42,6 +42,18 @@ En un partido, los goles se rellenan cuando está **Finalizado**. Un cero es vá
 Si se aplaza o cancela, cambiar el estado y retirar los marcadores. Confirmar la fecha y
 hora reales; la aplicación está configurada con la zona horaria de Madrid.
 
+## Solicitudes de socios y patrocinio
+
+- En **Socios y patrocinio** están las solicitudes recibidas en la web. Abre una para cambiar
+  su estado o añadir notas internas. Los listados se pueden exportar.
+- En **Configuración → Formularios de socios y patrocinio** puedes cerrar cada formulario y
+  elegir qué correo recibe los avisos. Si está vacío, se usa el correo público del club.
+- Publica la página **Privacidad** antes de abrir la web al público: sin ella, los formularios
+  de producción solo muestran los datos de contacto.
+- Si rellenas **Enlace para hacerse socio** en **Datos del club**, los botones «Hazte socio»
+  llevan a ese enlace en lugar del formulario.
+- Las solicitudes se borran a los 12 meses. Asigna el grupo **Socios y patrocinio** a quien las atienda.
+
 ## Portada y catálogo
 
 - En **Editar portada → Bloques de la portada**, mueve o elimina los bloques con sus controles.

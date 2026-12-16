@@ -11,11 +11,9 @@
         <p class="front-partners-kicker">Gracias por creer en nosotros</p>
         <h2 id="partners-title">Patrocinadores y colaboradores</h2>
       </div>
-      {% if navigation_sections.sponsors %}
-        <a class="front-button front-partners-cta" href="{% pageurl navigation_sections.sponsors %}">
-          Quiero patrocinar al club {% include "club/partials/front_icon.html" with icon="arrow" %}
-        </a>
-      {% endif %}
+      <a class="front-button front-partners-cta" href="{% url 'support:sponsorship' %}">
+        Quiero patrocinar al club {% include "club/partials/front_icon.html" with icon="arrow" %}
+      </a>
     </header>
 
     {% if footer_sponsors|length > 6 %}
@@ -125,7 +123,8 @@
       <nav class="front-footer-col" aria-label="Colabora con el club">
         <h2>Colabora con el club</h2>
         <ul>
-          {% if club_settings.membership_url %}<li><a href="{{ club_settings.membership_url }}" rel="noopener noreferrer">Hazte socio</a></li>{% endif %}
+          {% if membership_href %}<li><a href="{{ membership_href }}" rel="noopener noreferrer">Hazte socio</a></li>{% endif %}
+          <li><a href="{% url 'support:sponsorship' %}">Patrocina al club</a></li>
           {% if club_settings.tickets_url %}<li><a href="{{ club_settings.tickets_url }}" rel="noopener noreferrer">Entradas</a></li>{% endif %}
           {% if navigation_sections.sponsors %}<li><a href="{% pageurl navigation_sections.sponsors %}">Patrocinadores y colaboradores</a></li>{% endif %}
           {% if shop_information %}<li><a href="{% pageurl shop_information %}">Información de tienda</a></li>{% endif %}

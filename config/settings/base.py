@@ -10,6 +10,8 @@ environ.Env.read_env(BASE_DIR / ".env", overwrite=False)
 SECRET_KEY = env("SECRET_KEY", default="local-development-only-never-use-in-production")
 DEBUG = False
 SHOP_DEMO_ORDERS = False
+# Los formularios de socios y patrocinio exigen la página de privacidad publicada.
+SUPPORT_REQUIRES_PRIVACY_PAGE = True
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1", "[::1]"])
 SITE_URL = env("SITE_URL", default="http://localhost:8000").rstrip("/")
 
@@ -17,6 +19,7 @@ INSTALLED_APPS = [
     "accounts",
     "club",
     "shop",
+    "support",
     "wagtail.contrib.settings",
     "wagtail.contrib.redirects",
     "wagtail.contrib.routable_page",

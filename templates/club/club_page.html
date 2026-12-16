@@ -77,7 +77,7 @@
 <section class="club-cta">
 <div class="wrap row">
 <div><h2 class="h2">Forma parte de la historia</h2><p>Hazte socio, apúntate a la escuela o acompaña al club como patrocinador.</p></div>
-<div class="chips">{% if club_settings.membership_url %}<a class="btn btn-d" href="{{ club_settings.membership_url }}" rel="noopener noreferrer">HAZTE SOCIO</a>{% endif %}{% if membership_information %}<a class="btn btn-o" href="{% pageurl membership_information %}">ESCUELA</a>{% endif %}{% if navigation_sections.sponsors %}<a class="btn btn-o" href="{% pageurl navigation_sections.sponsors %}">PATROCINA</a>{% endif %}</div>
+<div class="chips"><a class="btn btn-d" href="{{ membership_href }}" rel="noopener noreferrer">HAZTE SOCIO</a>{% if membership_information %}<a class="btn btn-o" href="{% pageurl membership_information %}">ESCUELA</a>{% endif %}{% if navigation_sections.sponsors %}<a class="btn btn-o" href="{% pageurl navigation_sections.sponsors %}">PATROCINA</a>{% endif %}</div>
 </div>
 </section>
 {% endwith %}

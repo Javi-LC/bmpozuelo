@@ -1,0 +1,15 @@
+{% extends "support/form_page.html" %}{% load wagtailcore_tags %}
+{% block title %}Hazte socio{% endblock %}
+{% block crumb %}Hazte socio{% endblock %}
+{% block heading %}<span class="kicker accent">Sé parte del club</span><h1 class="h2">Hazte socio</h1><p>Apoya a las Espartanas y a la cantera. Déjanos tus datos y el club te contactará para completar el alta.</p>{% endblock %}
+{% block form_title %}Tu solicitud{% endblock %}
+{% block fields %}
+{% include "support/partials/choices.html" with field=form.kind %}
+{% include "support/partials/field.html" with field=form.full_name %}
+<div class="field-row">{% include "support/partials/field.html" with field=form.email %}{% include "support/partials/field.html" with field=form.phone %}</div>
+{% include "support/partials/field.html" with field=form.message %}
+{% endblock %}
+{% block submit %}Enviar solicitud{% endblock %}
+{% block aside %}<h2>Cómo funciona</h2>
+<ol class="support-steps"><li><b>Envía la solicitud</b><span>Solo necesitamos tu nombre y una forma de contacto.</span></li><li><b>Te contactamos</b><span>El club te explica las cuotas y las opciones disponibles.</span></li><li><b>Completa el alta</b><span>En este formulario no se realiza ningún pago ni cargo.</span></li></ol>
+{% if shop_information %}<p class="support-note">Algunos productos de la <a href="{% pageurl shop_information %}">tienda del club</a> tienen precio especial para socios.</p>{% endif %}{% endblock %}

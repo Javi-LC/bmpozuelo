@@ -1,6 +1,6 @@
 # Privacidad y obligaciones para España
 
-Alcance revisado el 13 de diciembre de 2026. Web institucional con noticias, equipos, partidos, patrocinadores, escuela y catálogo. El circuito de pedido y pago simulado se limita a desarrollo y pruebas. Las altas de socios y la adquisición de entradas dependen de enlaces externos configurables. El reto de 7 metros no requiere cuenta. Al terminar una ronda, guarda el mes y la puntuación en el almacenamiento local del navegador para mostrar su ranking personal. El sitio no recibe esas puntuaciones y se pueden borrar con los datos del sitio en el navegador.
+Alcance revisado el 13 de diciembre de 2026. Web institucional con noticias, equipos, partidos, patrocinadores, escuela y catálogo. El circuito de pedido y pago simulado se limita a desarrollo y pruebas. Los formularios de socios y patrocinio recogen solicitudes de contacto. El alta de socios puede sustituirse por un enlace externo y las entradas dependen de otro enlace configurable. El reto de 7 metros no requiere cuenta. Al terminar una ronda, guarda el mes y la puntuación en el almacenamiento local del navegador para mostrar su ranking personal. El sitio no recibe esas puntuaciones y se pueden borrar con los datos del sitio en el navegador.
 
 Las fichas visibles de equipos sénior pueden contener nombre, dorsal, posición, retrato, Instagram, fecha y lugar de nacimiento, país, medidas y club de procedencia. HTML y API excluyen las fichas privadas, los equipos de formación y escuela y los menores identificados por su fecha de nacimiento. Revisar la mayoría de edad y justificar qué campos se publican, incluidos los casos sin fecha registrada.
 
@@ -73,6 +73,19 @@ Los vídeos, mapas, fuentes, CAPTCHA y widgets remotos pueden comunicar datos a 
 Cada nueva integración cambia el inventario. Los formularios deben definir su base jurídica,
 información, campos mínimos, conservación, antispam y proceso de derechos. Marketing requiere
 su propio análisis y baja; no convertir una solicitud de contacto en suscripción automática.
+
+## Solicitudes de socios y patrocinio
+
+Los formularios `/hazte-socio/` y `/patrocinar/` (módulo `support/`) se añadieron el 16/12/2026 a petición del equipo.
+
+- **Finalidad:** que el club devuelva el contacto. No tramitan el alta, no cobran y no suscriben a comunicaciones.
+- **Datos:** nombre, correo, teléfono opcional y mensaje opcional. Patrocinio añade empresa e interés. No se pide DNI ni cuenta bancaria. La solicitud de socio la hace una persona mayor de edad, sin datos de menores.
+- **Información:** el propio formulario muestra responsable, finalidad, base, destinatarios, conservación y derechos. El club y su asesoría deben revisar ese texto e incluir el tratamiento en la página de privacidad.
+- **Bloqueo:** en producción los formularios solo aceptan datos con la página de privacidad publicada (`SUPPORT_REQUIRES_PRIVACY_PAGE`). Hasta entonces muestran el contacto del club.
+- **Acceso:** panel, con permisos propios. El grupo **Socios y patrocinio** los reúne. La API pública no expone estas solicitudes y el aviso por correo no incluye datos personales.
+- **Conservación propuesta:** 12 meses. `prune_operational_data` borra las más antiguas (`--request-days`, 365 por defecto); requiere la tarea diaria descrita en operaciones.
+- **Antispam:** CSRF, campo trampa, marca de tiempo firmada y tres solicitudes por correo al día. No se guarda la IP ni se usa CAPTCHA externo. El proxy debe aportar la protección volumétrica.
+- **Cookies:** los formularios usan la cookie técnica CSRF.
 
 ## Pedidos de demostración
 

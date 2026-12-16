@@ -17,9 +17,10 @@
       <div class="front-copy">
         <p class="front-kicker">Club Balonmano Pozuelo</p>
         <h1 class="front-headline">El orgullo<br>de las<br><em>Espartanas</em></h1>
-        {% if club_information %}
-          <a class="front-button front-club-cta" href="{% pageurl club_information %}">Conoce el club {% include "club/partials/front_icon.html" with icon="arrow" %}</a>
-        {% endif %}
+        <div class="front-hero-actions">
+          {% if club_information %}<a class="front-button front-club-cta" href="{% pageurl club_information %}">Conoce el club {% include "club/partials/front_icon.html" with icon="arrow" %}</a>{% endif %}
+          <a class="front-button front-button-light front-club-cta" href="{{ membership_href }}" rel="noopener noreferrer">Hazte socio</a>
+        </div>
       </div>
     </div>
   </div>
